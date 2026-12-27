@@ -50,7 +50,7 @@
   /* ═══════════════ i18n (4 learner UI languages: EN · KO · ES · JA) ═══════════════ */
   var I18N = {
     en: {
-      wpText: 'chinese.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.2',
       langAria: 'Learner language',
       streakOne: '🔥 Day 1 streak', streakMany: '🔥 {n}-day streak',
       heroTitle: 'Speak real Chinese,<br>one pop at a time.',
@@ -156,7 +156,7 @@
       gsVocab: '📚 Vocab', gsVibe: '🌡️ Vibe', gsRizz: '💘 Rizz', gsPatterns: '🧩 Patterns', gsSurvival: '🧳 Survival', gsDialects: '🌏 Regional', gsTextbook: '📚 Textbook vs Real',
     },
     ko: {
-      wpText: 'chinese.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.2',
       langAria: '학습 언어',
       streakOne: '🔥 1일 연속', streakMany: '🔥 {n}일 연속',
       heroTitle: '진짜 중국어를,<br>한 음씩.',
@@ -262,7 +262,7 @@
       gsVocab: '📚 단어', gsVibe: '🌡️ 말투', gsRizz: '💘 리즈', gsPatterns: '🧩 패턴', gsSurvival: '🧳 생존 회화', gsDialects: '🌏 지역 비교', gsTextbook: '📚 교과서 vs 현실',
     },
     es: {
-      wpText: 'chinese.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.2',
       langAria: 'Idioma de estudio',
       streakOne: '🔥 Racha de 1 día', streakMany: '🔥 Racha de {n} días',
       heroTitle: 'Habla chino de verdad,<br>pop a pop.',
@@ -367,7 +367,7 @@
       gsVocab: '📚 Vocab', gsVibe: '🌡️ Vibe', gsRizz: '💘 Rizz', gsPatterns: '🧩 Patrones', gsSurvival: '🧳 Supervivencia', gsDialects: '🌏 Regional', gsTextbook: '📚 Libro vs real',
     },
     ja: {
-      wpText: 'chinese.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.2',
       langAria: '学習言語',
       streakOne: '🔥 連続 1 日', streakMany: '🔥 連続 {n} 日',
       heroTitle: '本物の中国語を、<br>ひと口ずつ。',
