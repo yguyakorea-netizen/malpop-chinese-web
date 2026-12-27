@@ -1,6 +1,7 @@
-/* MalPop Chinese v1.0 — app logic
+/* MalPop Chinese v1.1 — app logic
    Pure vanilla JS. No external requests, no CDN.
-   Data files: data-pinyin.js · data-survival.js · data-dialects.js · data-textbook.js
+   Data files: data-pinyin.js · data-patterns.js + data-patterns-pack2.js ·
+   data-survival.js + data-survival-pack2.js · data-dialects.js · data-textbook.js
    TTS: Web Speech API (zh-CN / zh-TW / zh-HK) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -38,15 +39,15 @@
   /* ═══════════════ i18n (4 learner UI languages: EN · KO · ES · JA) ═══════════════ */
   var I18N = {
     en: {
-      wpText: 'Web preview v1.0 — chinese.malpop.com build',
+      wpText: 'chinese.malpop.com · v1.1',
       langAria: 'Learner language',
       streakOne: '🔥 Day 1 streak', streakMany: '🔥 {n}-day streak',
       heroTitle: 'Speak real Chinese,<br>one pop at a time.',
-      heroSub: '4 tones + 40 syllables · 120 patterns · 120 survival phrases · 60 regional swaps · 40 textbook vs real',
+      heroSub: '5 tones + 40 syllables · {pat} patterns · {surv} survival phrases · {dial} regional swaps · {tb} textbook vs real',
       phonTitle: 'Pinyin', phonSample: '“nǐ hǎo” style',
-      tabPinyin: '🔤 Pinyin & Tones', tabPatterns: '🧩 Patterns (120)', tabSurvival: '🧳 Survival (120)', tabDialects: '🌏 Regional (60)', tabTextbook: '📚 Textbook vs Real (40)', tabQuiz: '🎮 Quiz · 5 LV',
+      tabPinyin: '🔤 Pinyin & Tones', tabPatterns: '🧩 Patterns ({pat})', tabSurvival: '🧳 Survival ({surv})', tabDialects: '🌏 Regional ({dial})', tabTextbook: '📚 Textbook vs Real ({tb})', tabQuiz: '🎮 Quiz · 5 LV',
       tabAria: 'Modes',
-      pyTitle: 'Pinyin & Tones — 4 tones + 40 syllables',
+      pyTitle: 'Pinyin & Tones — 5 tones + 40 syllables',
       pySub: 'Tap a tone curve or a syllable tile to hear it. Five tones with sample words and tips, plus 40 essential syllables of Mandarin.',
       pyPillAll: 'All · 45', pyPillTones: 'Tones · 5', pyPillSyl: 'Syllables · 40',
       pyToneSecTitle: 'The 5 tones', pySylSecTitle: '40 essential syllables',
@@ -54,16 +55,16 @@
       pySound: 'Pinyin', pySample: 'Sample word', pyTip: 'Pronunciation tip',
       pyListen: 'Listen', pySlow: 'Slow 0.8x', pyWord: 'Hear word',
       pyFoot: 'Tip: Chinese is a tone language — the same syllable “ma” can mean mom, numb, horse or scold depending on the tone. Learn the 4 tones first, then the syllables come alive.',
-      patTitle: 'Core Patterns — 120 formulas',
-      patSub: 'Beginner 40 · Travel/Daily 40 · Polite/Natural 40. Swap the slots and speak — every pattern comes with two plug-and-play examples.',
+      patTitle: 'Core Patterns — {pat} formulas',
+      patSub: 'Beginner {patB} · Travel/Daily {patT} · Polite/Natural {patD}. Swap the slots and speak — every pattern comes with two plug-and-play examples.',
       patPillAll: 'All · {n}', patSearch: 'Search patterns, pinyin or English…',
       patCount: '{n} patterns', patCountOne: '1 pattern',
       patSlotTag: 'SLOT', patNuanceTag: 'NUANCE',
       patAllDesc: 'All three levels in one list — filter by level or search Chinese, pinyin or your language.',
       patEmptySearch: 'No patterns match your search. Try another word.',
-      proNotePatterns: 'PRO patterns (102 of 120) unlock with MalPop Pro. 18 SAMPLE patterns — 6 per level — are open now.',
-      survTitle: 'Travel Survival — 120 phrases',
-      survSub: '6 real-life situations × 20 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.',
+      proNotePatterns: 'PRO patterns ({patP} of {pat}) unlock with MalPop Pro. {patS} SAMPLE patterns — 9 per level — are open now.',
+      survTitle: 'Travel Survival — {surv} phrases',
+      survSub: '6 real-life situations × 40 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.',
       survAll: 'All · {n}', survSaved: '⭐ Saved · {n}', survSearch: 'Search Chinese, pinyin or English…', survClear: 'Clear search',
       survCount: '{n} phrases', survCountOne: '1 phrase',
       metaHint: '{s} SAMPLE · {p} PRO · tap 🔊 to hear it',
@@ -79,11 +80,11 @@
       starAria: 'Save phrase', starAriaOn: 'Remove from saved',
       catAllDesc: 'Every category in one list — filter by situation or search in your language.',
       catSavedDesc: 'Your starred phrases stay on this device (localStorage).',
-      dialTitle: 'Mainland vs Taiwan & Regional — 60 comparisons',
+      dialTitle: 'Mainland vs Taiwan & Regional — {dial} comparisons',
       dialSub: 'Mainland vs Taiwan · Cantonese · Shanghainese · Beijing. Same meaning, different vibe.',
       dialAll: 'All · {n}', dialMeaning: 'Meaning',
       dialEmpty: 'No comparisons in this region yet.',
-      textbookTitle: 'Textbook vs Real Chinese — 40 cards',
+      textbookTitle: 'Textbook vs Real Chinese — {tb} cards',
       textbookSub: 'What the textbook teaches… and what Chinese people actually say. Original lines only.',
       textbookTextbook: 'Textbook', textbookReal: 'Real life',
       quizTitle: '5-Level Survival Quiz',
@@ -107,27 +108,27 @@
       perMo: '/mo', perYr: '/yr', once: 'once',
       proCta: 'Pro opens at Google Play launch', proFine: 'This web preview is open to browse. Pro unlocks with Google Play billing when the app launches.',
       proNoteGeneric: 'PRO items unlock with MalPop Pro at launch. Everything marked SAMPLE is yours to explore now.',
-      proNoteSurvival: 'PRO phrases (96 of 120) unlock with MalPop Pro. 24 SAMPLE phrases — 4 in every category — are open now.',
-      proNoteDialects: 'PRO regional cards (40 of 60) unlock with MalPop Pro. 20 SAMPLE cards — 5 per region — are open now.',
-      proNoteTextbook: 'PRO textbook-vs-real cards (32 of 40) unlock with MalPop Pro. The first 8 SAMPLE cards are open now.',
+      proNoteSurvival: 'PRO phrases ({survP} of {surv}) unlock with MalPop Pro. {survS} SAMPLE phrases — 6 in every category — are open now.',
+      proNoteDialects: 'PRO regional cards ({dialP} of {dial}) unlock with MalPop Pro. {dialS} SAMPLE cards — 10 Mainland vs Taiwan and 5 in every other region — are open now.',
+      proNoteTextbook: 'PRO textbook-vs-real cards ({tbP} of {tb}) unlock with MalPop Pro. The first {tbS} SAMPLE cards are open now.',
       qaUnlock: 'QA preview: unlock everything on this device', qaLock: 'QA preview: lock again',
       proUnlockedToast: 'Pro preview is on — every PRO item is unlocked.', proLockedToast: 'Pro preview off — SAMPLE limits restored.',
       soonToast: 'Pro opens at launch — enjoy the SAMPLE items for now.',
       close: 'Close',
       footTerms: 'Terms: educational preview. SAMPLE items are open to browse; PRO items unlock with MalPop Pro. All phrases are original content, not copied from textbooks, shows or any publisher.',
-      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.0',
+      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.1',
       ttsUnsupported: 'Speech is not available on this browser — read the pinyin aloud instead.'
     },
     ko: {
-      wpText: '웹 미리보기 v1.0 — chinese.malpop.com 구성',
+      wpText: 'chinese.malpop.com · v1.1',
       langAria: '학습 언어',
       streakOne: '🔥 1일 연속', streakMany: '🔥 {n}일 연속',
       heroTitle: '진짜 중국어를,<br>한 음씩.',
-      heroSub: '성조 4개 + 음절 40 · 패턴 120 · 여행 생존 120문장 · 지역 비교 60 · 교과서 vs 현실 40',
+      heroSub: '성조 5개 + 음절 40 · 패턴 {pat} · 여행 생존 {surv}문장 · 지역 비교 {dial} · 교과서 vs 현실 {tb}',
       phonTitle: '병음', phonSample: '‘nǐ hǎo’ 표기',
-      tabPinyin: '🔤 성조·병음', tabPatterns: '🧩 패턴 (120)', tabSurvival: '🧳 생존 회화 (120)', tabDialects: '🌏 지역 비교 (60)', tabTextbook: '📚 교과서 vs 현실 (40)', tabQuiz: '🎮 퀴즈 · 5단계',
+      tabPinyin: '🔤 성조·병음', tabPatterns: '🧩 패턴 ({pat})', tabSurvival: '🧳 생존 회화 ({surv})', tabDialects: '🌏 지역 비교 ({dial})', tabTextbook: '📚 교과서 vs 현실 ({tb})', tabQuiz: '🎮 퀴즈 · 5단계',
       tabAria: '모드',
-      pyTitle: '성조·병음 — 성조 4개 + 음절 40',
+      pyTitle: '성조·병음 — 성조 5개 + 음절 40',
       pySub: '성조 곡선이나 음절 타일을 탭하면 발음이 들려요. 예시 단어와 발음 요령이 담긴 5개 성조 + 필수 음절 40개.',
       pyPillAll: '전체 · 45', pyPillTones: '성조 · 5', pyPillSyl: '음절 · 40',
       pyToneSecTitle: '5개 성조', pySylSecTitle: '필수 음절 40',
@@ -135,16 +136,16 @@
       pySound: '병음', pySample: '예시 단어', pyTip: '발음 요령',
       pyListen: '듣기', pySlow: '느리게 0.8x', pyWord: '단어 듣기',
       pyFoot: '요령: 중국어는 성조 언어예요 — 같은 음절 ma도 성조에 따라 엄마·마비·말·꾸짖다가 돼요. 먼저 4개 성조를 익히면 음절이 살아나요.',
-      patTitle: '핵심 패턴 — 120개 공식',
-      patSub: '입문 40 · 여행·일상 40 · 공손·자연 40. 빈칸만 바꿔 말해 보세요 — 패턴마다 바로 쓰는 예문 두 개가 함께 있어요.',
+      patTitle: '핵심 패턴 — {pat}개 공식',
+      patSub: '입문 {patB} · 여행·일상 {patT} · 공손·자연 {patD}. 빈칸만 바꿔 말해 보세요 — 패턴마다 바로 쓰는 예문 두 개가 함께 있어요.',
       patPillAll: '전체 · {n}', patSearch: '패턴·병음·한국어로 검색…',
       patCount: '{n}개 패턴', patCountOne: '1개 패턴',
       patSlotTag: '빈칸', patNuanceTag: '뉘앙스',
       patAllDesc: '세 레벨을 한 목록에 — 레벨로 거르거나 중국어·병음·내 언어로 검색하세요.',
       patEmptySearch: '검색 결과가 없어요. 다른 단어로 찾아보세요.',
-      proNotePatterns: 'PRO 패턴(120개 중 102개)은 MalPop Pro로 열려요. SAMPLE 18개(레벨마다 6개)는 지금 열려 있어요.',
-      survTitle: '여행 생존 회화 — 120문장',
-      survSub: '실생활 6가지 상황 × 20문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서.',
+      proNotePatterns: 'PRO 패턴({pat}개 중 {patP}개)은 MalPop Pro로 열려요. SAMPLE {patS}개(레벨마다 9개)는 지금 열려 있어요.',
+      survTitle: '여행 생존 회화 — {surv}문장',
+      survSub: '실생활 6가지 상황 × 40문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서.',
       survAll: '전체 · {n}', survSaved: '⭐ 저장 · {n}', survSearch: '중국어·병음·한국어로 검색…', survClear: '검색 지우기',
       survCount: '{n}문장', survCountOne: '1문장',
       metaHint: 'SAMPLE {s} · PRO {p} · 🔊를 누르면 들려요',
@@ -160,11 +161,11 @@
       starAria: '문장 저장', starAriaOn: '저장 취소',
       catAllDesc: '모든 카테고리를 한 목록에 — 상황별 필터나 내 언어로 검색해 보세요.',
       catSavedDesc: '⭐ 저장한 문장은 이 기기에만 보관돼요(localStorage).',
-      dialTitle: '본토 vs 대만 · 지역 비교 — 60가지',
+      dialTitle: '본토 vs 대만 · 지역 비교 — {dial}가지',
       dialSub: '본토 vs 대만 · 광둥어 · 상하이어 · 베이징 말. 같은 뜻, 완전히 다른 분위기.',
       dialAll: '전체 · {n}', dialMeaning: '뜻',
       dialEmpty: '이 지역의 비교가 아직 없어요.',
-      textbookTitle: '교과서 vs 현실 중국어 — 40장',
+      textbookTitle: '교과서 vs 현실 중국어 — {tb}장',
       textbookSub: '교과서가 가르치는 말… 그리고 중국인이 실제로 하는 말. 모든 문장은 오리지널이에요.',
       textbookTextbook: '교과서', textbookReal: '현실',
       quizTitle: '5단계 생존 퀴즈',
@@ -188,27 +189,27 @@
       perMo: '/월', perYr: '/년', once: '1회',
       proCta: 'Pro는 Google Play 출시와 함께 열려요', proFine: '이 웹 미리보기는 자유롭게 둘러볼 수 있어요. 앱 출시 시 Google Play 결제로 Pro가 열립니다.',
       proNoteGeneric: 'PRO 항목은 출시 시 MalPop Pro로 열려요. SAMPLE 표시된 내용은 지금 바로 볼 수 있어요.',
-      proNoteSurvival: 'PRO 문장(120개 중 96개)은 MalPop Pro로 열려요. SAMPLE 24개(카테고리마다 4개)는 지금 열려 있어요.',
-      proNoteDialects: 'PRO 지역 카드(60개 중 40개)는 MalPop Pro로 열려요. SAMPLE 20개(지역마다 5개)는 지금 열려 있어요.',
-      proNoteTextbook: 'PRO 교과서 vs 현실 카드(40개 중 32개)는 MalPop Pro로 열려요. 앞의 8개 SAMPLE 카드는 지금 열려 있어요.',
+      proNoteSurvival: 'PRO 문장({surv}개 중 {survP}개)은 MalPop Pro로 열려요. SAMPLE {survS}개(카테고리마다 6개)는 지금 열려 있어요.',
+      proNoteDialects: 'PRO 지역 카드({dial}개 중 {dialP}개)는 MalPop Pro로 열려요. SAMPLE {dialS}개(본토 vs 대만 10개, 다른 지역 각 5개)는 지금 열려 있어요.',
+      proNoteTextbook: 'PRO 교과서 vs 현실 카드({tb}개 중 {tbP}개)는 MalPop Pro로 열려요. 앞의 {tbS}개 SAMPLE 카드는 지금 열려 있어요.',
       qaUnlock: 'QA 미리보기: 이 기기에서 전부 잠금 해제', qaLock: 'QA 미리보기: 다시 잠금',
       proUnlockedToast: 'Pro 미리보기가 켜졌어요 — 모든 PRO 항목이 열렸어요.', proLockedToast: 'Pro 미리보기를 껐어요 — SAMPLE 제한이 돌아왔어요.',
       soonToast: 'Pro는 출시와 함께 열려요 — 지금은 SAMPLE 항목을 즐겨 주세요.',
       close: '닫기',
       footTerms: '약관: 교육용 미리보기입니다. SAMPLE 항목은 누구나 볼 수 있고 PRO 항목은 MalPop Pro로 열려요. 모든 문장은 직접 만든 오리지널 콘텐츠이며 교재·방송·출판사의 글을 복제하지 않았어요.',
-      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.0',
+      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.1',
       ttsUnsupported: '이 브라우저에서는 음성 재생이 안 돼요 — 병음을 소리 내어 읽어 보세요.'
     },
     es: {
-      wpText: 'Vista previa web v1.0 — versión chinese.malpop.com',
+      wpText: 'chinese.malpop.com · v1.1',
       langAria: 'Idioma de estudio',
       streakOne: '🔥 Racha de 1 día', streakMany: '🔥 Racha de {n} días',
       heroTitle: 'Habla chino de verdad,<br>pop a pop.',
-      heroSub: '4 tonos + 40 sílabas · 120 patrones · 120 frases de supervivencia · 60 comparaciones regionales · 40 libro vs realidad',
+      heroSub: '5 tonos + 40 sílabas · {pat} patrones · {surv} frases de supervivencia · {dial} comparaciones regionales · {tb} libro vs realidad',
       phonTitle: 'Pinyin', phonSample: 'estilo «nǐ hǎo»',
-      tabPinyin: '🔤 Pinyin y tonos', tabPatterns: '🧩 Patrones (120)', tabSurvival: '🧳 Supervivencia (120)', tabDialects: '🌏 Regional (60)', tabTextbook: '📚 Libro vs real (40)', tabQuiz: '🎮 Quiz · 5 NV',
+      tabPinyin: '🔤 Pinyin y tonos', tabPatterns: '🧩 Patrones ({pat})', tabSurvival: '🧳 Supervivencia ({surv})', tabDialects: '🌏 Regional ({dial})', tabTextbook: '📚 Libro vs real ({tb})', tabQuiz: '🎮 Quiz · 5 NV',
       tabAria: 'Modos',
-      pyTitle: 'Pinyin y tonos — 4 tonos + 40 sílabas',
+      pyTitle: 'Pinyin y tonos — 5 tonos + 40 sílabas',
       pySub: 'Toca una curva de tono o una sílaba para oírla. Cinco tonos con palabras de ejemplo y consejos, más 40 sílabas esenciales del mandarín.',
       pyPillAll: 'Todo · 45', pyPillTones: 'Tonos · 5', pyPillSyl: 'Sílabas · 40',
       pyToneSecTitle: 'Los 5 tonos', pySylSecTitle: '40 sílabas esenciales',
@@ -216,15 +217,15 @@
       pySound: 'Pinyin', pySample: 'Palabra de ejemplo', pyTip: 'Consejo de pronunciación',
       pyListen: 'Escuchar', pySlow: 'Lento 0.8x', pyWord: 'Oír palabra',
       pyFoot: 'Consejo: el chino es una lengua tonal — la misma sílaba «ma» puede significar mamá, entumecido, caballo o regañar según el tono. Aprende primero los 4 tonos y las sílabas cobran vida.',
-      patTitle: 'Patrones clave — 120 fórmulas',
-      patSub: 'Principiante 40 · Viaje/día a día 40 · Cortés/natural 40. Cambia los huecos y habla: cada patrón trae dos ejemplos listos para usar.',
+      patTitle: 'Patrones clave — {pat} fórmulas',
+      patSub: 'Principiante {patB} · Viaje/día a día {patT} · Cortés/natural {patD}. Cambia los huecos y habla: cada patrón trae dos ejemplos listos para usar.',
       patPillAll: 'Todos · {n}', patSearch: 'Busca patrones, pinyin o español…',
       patCount: '{n} patrones', patCountOne: '1 patrón',
       patSlotTag: 'HUECO', patNuanceTag: 'MATIZ',
       patAllDesc: 'Los tres niveles en una lista: filtra por nivel o busca en chino, pinyin o tu idioma.',
       patEmptySearch: 'Ningún patrón coincide con tu búsqueda. Prueba otra palabra.',
-      proNotePatterns: 'Los patrones PRO (102 de 120) se desbloquean con MalPop Pro. 18 SAMPLE — 6 por nivel — ya están abiertos.',
-      survTitle: 'Supervivencia viajera — 120 frases', survSub: '6 situaciones reales × 20 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar.',
+      proNotePatterns: 'Los patrones PRO ({patP} de {pat}) se desbloquean con MalPop Pro. {patS} SAMPLE — 9 por nivel — ya están abiertos.',
+      survTitle: 'Supervivencia viajera — {surv} frases', survSub: '6 situaciones reales × 40 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar.',
       survAll: 'Todas · {n}', survSaved: '⭐ Guardadas · {n}', survSearch: 'Busca en chino, pinyin o español…', survClear: 'Borrar búsqueda',
       survCount: '{n} frases', survCountOne: '1 frase',
       metaHint: '{s} SAMPLE · {p} PRO · toca 🔊 para oírlo',
@@ -240,11 +241,11 @@
       starAria: 'Guardar frase', starAriaOn: 'Quitar de guardadas',
       catAllDesc: 'Todas las categorías en una lista: filtra por situación o busca en tu idioma.',
       catSavedDesc: 'Tus frases marcadas se quedan en este dispositivo (localStorage).',
-      dialTitle: 'China continental vs Taiwán y regional — 60 comparaciones',
+      dialTitle: 'China continental vs Taiwán y regional — {dial} comparaciones',
       dialSub: 'China continental vs Taiwán · cantonés · shanghainés · Pekín. Mismo significado, otra vibra.',
       dialAll: 'Todos · {n}', dialMeaning: 'Significado',
       dialEmpty: 'Aún no hay comparaciones en esta región.',
-      textbookTitle: 'Libro vs chino real — 40 tarjetas',
+      textbookTitle: 'Libro vs chino real — {tb} tarjetas',
       textbookSub: 'Lo que enseña el libro… y lo que dicen de verdad los chinos. Frases originales.',
       textbookTextbook: 'Libro', textbookReal: 'Vida real',
       quizTitle: 'Quiz de supervivencia en 5 niveles',
@@ -268,27 +269,27 @@
       perMo: '/mes', perYr: '/año', once: 'único',
       proCta: 'Pro abre con el lanzamiento en Google Play', proFine: 'Esta vista previa web es libre de explorar. Pro se desbloquea con la facturación de Google Play cuando salga la app.',
       proNoteGeneric: 'Los elementos PRO se desbloquean con MalPop Pro al lanzarse. Todo lo marcado como SAMPLE ya es tuyo.',
-      proNoteSurvival: 'Las frases PRO (96 de 120) se desbloquean con MalPop Pro. 24 frases SAMPLE — 4 por categoría — ya están abiertas.',
-      proNoteDialects: 'Las tarjetas regionales PRO (40 de 60) se desbloquean con MalPop Pro. 20 SAMPLE — 5 por región — ya están abiertas.',
-      proNoteTextbook: 'Las tarjetas libro-vs-real PRO (32 de 40) se desbloquean con MalPop Pro. Las primeras 8 SAMPLE ya están abiertas.',
+      proNoteSurvival: 'Las frases PRO ({survP} de {surv}) se desbloquean con MalPop Pro. {survS} frases SAMPLE — 6 por categoría — ya están abiertas.',
+      proNoteDialects: 'Las tarjetas regionales PRO ({dialP} de {dial}) se desbloquean con MalPop Pro. {dialS} SAMPLE — 10 de China continental vs Taiwán y 5 en cada otra región — ya están abiertas.',
+      proNoteTextbook: 'Las tarjetas libro-vs-real PRO ({tbP} de {tb}) se desbloquean con MalPop Pro. Las primeras {tbS} SAMPLE ya están abiertas.',
       qaUnlock: 'Vista previa QA: desbloquear todo en este dispositivo', qaLock: 'Vista previa QA: bloquear de nuevo',
       proUnlockedToast: 'Vista previa Pro activada: todo el contenido PRO está abierto.', proLockedToast: 'Vista previa Pro desactivada: vuelven los límites SAMPLE.',
       soonToast: 'Pro abre en el lanzamiento: disfruta por ahora de los elementos SAMPLE.',
       close: 'Cerrar',
       footTerms: 'Términos: vista previa educativa. Los elementos SAMPLE son de acceso libre; los PRO se desbloquean con MalPop Pro. Todas las frases son contenido original, no copiado de libros, programas ni editoriales.',
-      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.0',
+      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.1',
       ttsUnsupported: 'La voz no está disponible en este navegador: lee el pinyin en voz alta.'
     },
     ja: {
-      wpText: 'ウェブプレビュー v1.0 — chinese.malpop.com ビルド',
+      wpText: 'chinese.malpop.com · v1.1',
       langAria: '学習言語',
       streakOne: '🔥 連続 1 日', streakMany: '🔥 連続 {n} 日',
       heroTitle: '本物の中国語を、<br>ひと口ずつ。',
-      heroSub: '声調4＋音節40 · パターン120 · 旅行サバイバル120フレーズ · 地域比較60 · 教科書 vs リアル40',
+      heroSub: '声調5＋音節40 · パターン{pat} · 旅行サバイバル{surv}フレーズ · 地域比較{dial} · 教科書 vs リアル{tb}',
       phonTitle: 'ピンイン', phonSample: '「nǐ hǎo」表記',
-      tabPinyin: '🔤 声調・ピンイン', tabPatterns: '🧩 パターン (120)', tabSurvival: '🧳 サバイバル (120)', tabDialects: '🌏 地域比較 (60)', tabTextbook: '📚 教科書 vs リアル (40)', tabQuiz: '🎮 クイズ · 5 LV',
+      tabPinyin: '🔤 声調・ピンイン', tabPatterns: '🧩 パターン ({pat})', tabSurvival: '🧳 サバイバル ({surv})', tabDialects: '🌏 地域比較 ({dial})', tabTextbook: '📚 教科書 vs リアル ({tb})', tabQuiz: '🎮 クイズ · 5 LV',
       tabAria: 'モード',
-      pyTitle: '声調・ピンイン — 声調4＋音節40',
+      pyTitle: '声調・ピンイン — 声調5＋音節40',
       pySub: '声調のカーブか音節タイルをタップすると発音が聞こえます。例語とコツ付きの5声調＋必須音節40。',
       pyPillAll: 'すべて · 45', pyPillTones: '声調 · 5', pyPillSyl: '音節 · 40',
       pyToneSecTitle: '5つの声調', pySylSecTitle: '必須音節40',
@@ -296,15 +297,15 @@
       pySound: 'ピンイン', pySample: '例語', pyTip: '発音のコツ',
       pyListen: '聞く', pySlow: 'ゆっくり 0.8x', pyWord: '例語を聞く',
       pyFoot: 'コツ：中国語は声調言語 — 同じ音節「ma」でも声調しだいで「お母さん・しびれる・馬・叱る」になります。まず4声調を覚えると音節が生きてきます。',
-      patTitle: 'コアパターン — 120の公式',
-      patSub: '入門40 · 旅行・日常40 · 丁寧・自然40。空欄を入れ替えるだけ — 各パターンにすぐ使える例文が2つ付いています。',
+      patTitle: 'コアパターン — {pat}の公式',
+      patSub: '入門{patB} · 旅行・日常{patT} · 丁寧・自然{patD}。空欄を入れ替えるだけ — 各パターンにすぐ使える例文が2つ付いています。',
       patPillAll: 'すべて · {n}', patSearch: 'パターン・ピンイン・日本語で検索…',
       patCount: '{n} パターン', patCountOne: '1 パターン',
       patSlotTag: '空欄', patNuanceTag: 'ニュアンス',
       patAllDesc: '3レベルを1つのリストに — レベルで絞り込み、中国語・ピンイン・日本語で検索できます。',
       patEmptySearch: '検索に合うパターンがありません。別の言葉で試してください。',
-      proNotePatterns: 'PRO パターン（120中102）は MalPop Pro で開放。SAMPLE 18（各レベル6つ）は今すぐ見られます。',
-      survTitle: '旅行サバイバル — 120フレーズ', survSub: '6つの実場面 × 20フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。',
+      proNotePatterns: 'PRO パターン（{pat}中{patP}）は MalPop Pro で開放。SAMPLE {patS}（各レベル9つ）は今すぐ見られます。',
+      survTitle: '旅行サバイバル — {surv}フレーズ', survSub: '6つの実場面 × 40フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。',
       survAll: 'すべて · {n}', survSaved: '⭐ 保存 · {n}', survSearch: '中国語・ピンイン・日本語で検索…', survClear: '検索をクリア',
       survCount: '{n} フレーズ', survCountOne: '1 フレーズ',
       metaHint: 'SAMPLE {s} · PRO {p} · 🔊で聞けます',
@@ -320,11 +321,11 @@
       starAria: 'フレーズを保存', starAriaOn: '保存を解除',
       catAllDesc: '全カテゴリを1つのリストに — 場面で絞り込み、あなたの言語で検索できます。',
       catSavedDesc: '⭐ 保存したフレーズはこの端末だけに残ります（localStorage）。',
-      dialTitle: '中国本土 vs 台湾・地域比較 — 60組',
+      dialTitle: '中国本土 vs 台湾・地域比較 — {dial}組',
       dialSub: '中国本土 vs 台湾 · 広東語 · 上海語 · 北京弁。同じ意味、まったく違うニュアンス。',
       dialAll: 'すべて · {n}', dialMeaning: '意味',
       dialEmpty: 'この地域の比較はまだありません。',
-      textbookTitle: '教科書 vs リアル中国語 — 40カード',
+      textbookTitle: '教科書 vs リアル中国語 — {tb}カード',
       textbookSub: '教科書が教える言い方…そして中国人が実際に言う言葉。すべてオリジナルです。',
       textbookTextbook: '教科書', textbookReal: 'リアル',
       quizTitle: '5級サバイバルクイズ',
@@ -348,23 +349,23 @@
       perMo: '/月', perYr: '/年', once: '一回',
       proCta: 'Pro は Google Play リリース時に開放', proFine: 'このウェブプレビューは自由に閲覧できます。アプリのリリース時に Google Play 課金で Pro が開放されます。',
       proNoteGeneric: 'PRO 項目はリリース時に MalPop Pro で開放されます。SAMPLE 表示の内容は今すぐ見られます。',
-      proNoteSurvival: 'PRO フレーズ（120中96）は MalPop Pro で開放。SAMPLE 24（各カテゴリ4つ）は今すぐ見られます。',
-      proNoteDialects: 'PRO 地域カード（60中40）は MalPop Pro で開放。SAMPLE 20（各地域5つ）は今すぐ見られます。',
-      proNoteTextbook: 'PRO 教科書vsリアルカード（40中32）は MalPop Pro で開放。最初の8枚の SAMPLE は今すぐ見られます。',
+      proNoteSurvival: 'PRO フレーズ（{surv}中{survP}）は MalPop Pro で開放。SAMPLE {survS}（各カテゴリ6つ）は今すぐ見られます。',
+      proNoteDialects: 'PRO 地域カード（{dial}中{dialP}）は MalPop Pro で開放。SAMPLE {dialS}（本土 vs 台湾10、他の地域各5）は今すぐ見られます。',
+      proNoteTextbook: 'PRO 教科書vsリアルカード（{tb}中{tbP}）は MalPop Pro で開放。最初の{tbS}枚の SAMPLE は今すぐ見られます。',
       qaUnlock: 'QA プレビュー：この端末で全部解禁', qaLock: 'QA プレビュー：再びロック',
       proUnlockedToast: 'Pro プレビューがオン — すべての PRO 項目が解禁されました。', proLockedToast: 'Pro プレビューをオフ — SAMPLE 制限に戻りました。',
       soonToast: 'Pro はリリース時に開放 — 今は SAMPLE 項目をお楽しみください。',
       close: '閉じる',
       footTerms: '規約：教育用プレビュー。SAMPLE 項目は自由に閲覧でき、PRO 項目は MalPop Pro で開放されます。すべてのフレーズはオリジナルで、教科書・番組・出版社の文章を複製していません。',
-      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.0',
+      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.1',
       ttsUnsupported: 'このブラウザでは音声再生ができません — ピンインを声に出して読んでみましょう。'
     }
   };
 
   function t(key) {
     var d = I18N[state.lang] || I18N.en;
-    if (d[key] != null) return d[key];
-    return I18N.en[key] != null ? I18N.en[key] : key;
+    var v = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+    return fmtCounts(v);
   }
   function fmt(key, vars) {
     var s = t(key);
@@ -417,6 +418,28 @@
     return patCache;
   }
   function patLevel(id) { var r = null; patternsData().levels.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+
+  /* Live counts — every number shown in the UI is computed from the data files. */
+  function tierCount(list) { var n = 0; list.forEach(function (x) { if (x.tier === 'sample') n++; }); return n; }
+  function dataCounts() {
+    var py = pinyinData(), sv = survival().items, pt = patternsData().items, dl = dialectData().items, tb = textbookData().items;
+    var lv = { beginner: 0, travel: 0, daily: 0 };
+    pt.forEach(function (x) { if (lv[x.level] != null) lv[x.level]++; });
+    return {
+      tones: (py.tones || []).length, syl: (py.syllables || []).length,
+      pat: pt.length, patS: tierCount(pt), patP: pt.length - tierCount(pt),
+      patB: lv.beginner, patT: lv.travel, patD: lv.daily,
+      surv: sv.length, survS: tierCount(sv), survP: sv.length - tierCount(sv),
+      dial: dl.length, dialS: tierCount(dl), dialP: dl.length - tierCount(dl),
+      tb: tb.length, tbS: tierCount(tb), tbP: tb.length - tierCount(tb)
+    };
+  }
+  function fmtCounts(str) {
+    var c = dataCounts();
+    return String(str).replace(/\{(tones|syl|patB|patT|patD|patS|patP|pat|survS|survP|surv|dialS|dialP|dial|tbS|tbP|tb)\}/g, function (m, k) {
+      return c[k] != null ? c[k] : m;
+    });
+  }
 
   /* ═══════════════ TTS (Web Speech API zh-CN / zh-TW / zh-HK, safe fallback) ═══════════════ */
   var voiceCache = {};

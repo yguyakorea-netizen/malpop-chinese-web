@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""MalPop Chinese v1.0 — self-contained QA & visual preview.
+"""MalPop Chinese v1.1 — self-contained QA & visual preview.
 
 Runs headless Chromium (Playwright) against a local HTTP server on the repo folder.
 
@@ -9,17 +9,18 @@ Checks
   • Language switcher: UI + card translations for en / ko / es / ja, persisted in localStorage
   • Counts (source of truth + DOM):
       – Pinyin & Tones: 5 tones + 40 syllables = 45 tiles
-      – Core Patterns: 120 (Beginner 40 · Travel/Daily 40 · Polite/Natural 40), 18 SAMPLE / 102 PRO,
+      – Core Patterns: 180 (Beginner 60 · Travel/Daily 60 · Polite/Natural 60), 27 SAMPLE / 153 PRO,
         2 plug-and-play examples per pattern, 4-language slot + nuance + example translations
-      – Travel Survival: 120 (6 × 20), 24 SAMPLE / 96 PRO
-      – Mainland vs Taiwan & Regional: 60 (tw 30 · cantonese 10 · shanghai 10 · beijing 10), 20 / 40
-      – Textbook vs Real: 40, 8 / 32
+      – Travel Survival: 240 (6 × 40), 36 SAMPLE / 204 PRO (modular pack2 +120)
+      – Mainland vs Taiwan & Regional: 100 (tw 50 · cantonese 20 · shanghai 15 · beijing 15), 25 / 75
+      – Textbook vs Real: 60, 12 / 48
   • Patterns UX: level pills, search (Hanzi, tone-stripped pinyin, active language), example TTS
   • Survival UX: category pills, search across Hanzi / pinyin / UI language, TTS, bookmark persistence
   • Quiz: 5 levels, correct answers score, wrong answers do not, result card + best score saved
   • Pro toggle unlocks every gated card (patterns / survival / regional / textbook)
   • Zero FREE / 무료 / gratis / 無料 / 免費 overclaiming text (4 languages × 6 tabs)
-  • Writes downloads/malpop-chinese-v1-preview-2026-12-28.png (stitched preview)
+  • Live v1.1 polish: canonical + OG/Twitter meta, og-card.png, chinese.malpop.com · v1.1 label, live hero/tab/heading counts
+  • Writes downloads/malpop-chinese-v1-1-preview-2026-12-28.png (stitched preview)
 
 Usage:  python3 qa/verify_site.py [--no-preview] [--report qa/out/report.txt]
 """
@@ -28,7 +29,7 @@ import argparse, functools, http.server, json, os, re, socketserver, sys, thread
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
-PREVIEW = '/workspace/downloads/malpop-chinese-v1-preview-2026-12-28.png'
+PREVIEW = '/workspace/downloads/malpop-chinese-v1-1-preview-2026-12-28.png'
 
 results = []
 def check(name, ok, detail=''):
@@ -88,27 +89,34 @@ def main():
         page.wait_for_selector('.py-tile')
 
         # ───────── 1. Data counts (source of truth) ─────────
-        data = page.evaluate('''() => ({
+        data = page.evaluate('''() => {
+            const PAT = (window.MALPOP_ZH_PATTERNS.items||[]).concat(...(window.MALPOP_ZH_PATTERNS_PACKS||[]).map(p => p.items||[]));
+            const SURV = (window.MALPOP_ZH_SURVIVAL.items||[]).concat(...(window.MALPOP_ZH_SURVIVAL_PACKS||[]).map(p => p.items||[]));
+            const PAT2 = (window.MALPOP_ZH_PATTERNS_PACKS||[]).reduce((n, p) => n + (p.items||[]).length, 0);
+            const SURV2 = (window.MALPOP_ZH_SURVIVAL_PACKS||[]).reduce((n, p) => n + (p.items||[]).length, 0);
+            return {
             py: { tones: (window.MALPOP_ZH_PINYIN.tones||[]).length, syl: (window.MALPOP_ZH_PINYIN.syllables||[]).length,
                   langsOk: (window.MALPOP_ZH_PINYIN.tones||[]).concat(window.MALPOP_ZH_PINYIN.syllables||[]).every(x => ['en','ko','es','ja'].every(l => x.meaning[l] && x.tip[l])),
                   tLangsOk: (window.MALPOP_ZH_PINYIN.tones||[]).every(x => ['en','ko','es','ja'].every(l => x.name[l])) },
-            pat: { total: (window.MALPOP_ZH_PATTERNS.items||[]).length,
+            pat: { total: PAT.length,
                    levels: (window.MALPOP_ZH_PATTERNS.levels||[]).length,
-                   perLevel: (window.MALPOP_ZH_PATTERNS.levels||[]).map(lv => (window.MALPOP_ZH_PATTERNS.items||[]).filter(x => x.level === lv.id).length),
-                   sample: (window.MALPOP_ZH_PATTERNS.items||[]).filter(x => x.tier === 'sample').length,
-                   pro: (window.MALPOP_ZH_PATTERNS.items||[]).filter(x => x.tier === 'pro').length,
-                   samplePerLevel: (window.MALPOP_ZH_PATTERNS.levels||[]).map(lv => (window.MALPOP_ZH_PATTERNS.items||[]).filter(x => x.level === lv.id && x.tier === 'sample').length),
-                   ex2: (window.MALPOP_ZH_PATTERNS.items||[]).every(x => Array.isArray(x.ex) && x.ex.length === 2),
-                   langsOk: (window.MALPOP_ZH_PATTERNS.items||[]).every(x => ['en','ko','es','ja'].every(l => x.slot[l] && x.nuance[l])),
-                   exLangsOk: (window.MALPOP_ZH_PATTERNS.items||[]).every(x => x.ex.every(e => e.h && e.p && ['en','ko','es','ja'].every(l => e.t[l]))),
-                   slotExample: (window.MALPOP_ZH_PATTERNS.items||[]).some(x => x.formula.indexOf('[') !== -1 && x.pinyin.indexOf('[') !== -1),
+                   perLevel: (window.MALPOP_ZH_PATTERNS.levels||[]).map(lv => PAT.filter(x => x.level === lv.id).length),
+                   sample: PAT.filter(x => x.tier === 'sample').length,
+                   pro: PAT.filter(x => x.tier === 'pro').length,
+                   samplePerLevel: (window.MALPOP_ZH_PATTERNS.levels||[]).map(lv => PAT.filter(x => x.level === lv.id && x.tier === 'sample').length),
+                   ex2: PAT.every(x => Array.isArray(x.ex) && x.ex.length === 2),
+                   langsOk: PAT.every(x => ['en','ko','es','ja'].every(l => x.slot[l] && x.nuance[l])),
+                   exLangsOk: PAT.every(x => x.ex.every(e => e.h && e.p && ['en','ko','es','ja'].every(l => e.t[l]))),
+                   slotExample: PAT.some(x => x.formula.indexOf('[') !== -1 && x.pinyin.indexOf('[') !== -1),
+                   pack2: PAT2,
                    packs: Array.isArray(window.MALPOP_ZH_PATTERNS_PACKS) },
-            surv: { total: (window.MALPOP_ZH_SURVIVAL.items||[]).length,
+            surv: { total: SURV.length,
                     cats: (window.MALPOP_ZH_SURVIVAL.categories||[]).length,
-                    sample: (window.MALPOP_ZH_SURVIVAL.items||[]).filter(x => x.tier === 'sample').length,
-                    pro: (window.MALPOP_ZH_SURVIVAL.items||[]).filter(x => x.tier === 'pro').length,
-                    perCat: (window.MALPOP_ZH_SURVIVAL.categories||[]).map(c => (window.MALPOP_ZH_SURVIVAL.items||[]).filter(x => x.cat === c.id).length),
-                    langsOk: (window.MALPOP_ZH_SURVIVAL.items||[]).every(x => x.t && ['en','ko','es','ja'].every(l => x.t[l] && x.tip && x.tip[l])) },
+                    sample: SURV.filter(x => x.tier === 'sample').length,
+                    pro: SURV.filter(x => x.tier === 'pro').length,
+                    perCat: (window.MALPOP_ZH_SURVIVAL.categories||[]).map(c => SURV.filter(x => x.cat === c.id).length),
+                    pack2: SURV2,
+                    langsOk: SURV.every(x => x.t && ['en','ko','es','ja'].every(l => x.t[l] && x.tip && x.tip[l])) },
             dial: { total: (window.MALPOP_ZH_DIALECTS.items||[]).length,
                     tw: (window.MALPOP_ZH_DIALECTS.items||[]).filter(x => x.region === 'tw').length,
                     cantonese: (window.MALPOP_ZH_DIALECTS.items||[]).filter(x => x.region === 'cantonese').length,
@@ -120,18 +128,54 @@ def main():
                   sample: (window.MALPOP_ZH_TEXTBOOK.items||[]).filter(x => x.tier === 'sample').length,
                   langsOk: (window.MALPOP_ZH_TEXTBOOK.items||[]).every(x => ['en','ko','es','ja'].every(l => x.meaning[l] && x.note[l] && x.scene[l])) },
             packs: Array.isArray(window.MALPOP_ZH_SURVIVAL_PACKS)
+        }; }''')
+
+        # ───────── 1a. v1.1 production polish, SEO & live counts ─────────
+        seo = page.evaluate('''() => ({
+            canonical: (document.querySelector('link[rel=canonical]')||{}).href || '',
+            ogType: (document.querySelector('meta[property="og:type"]')||{}).content || '',
+            ogUrl: (document.querySelector('meta[property="og:url"]')||{}).content || '',
+            ogTitle: (document.querySelector('meta[property="og:title"]')||{}).content || '',
+            ogDesc: (document.querySelector('meta[property="og:description"]')||{}).content || '',
+            ogImage: (document.querySelector('meta[property="og:image"]')||{}).content || '',
+            ogW: (document.querySelector('meta[property="og:image:width"]')||{}).content || '',
+            ogH: (document.querySelector('meta[property="og:image:height"]')||{}).content || '',
+            twCard: (document.querySelector('meta[name="twitter:card"]')||{}).content || '',
+            twImage: (document.querySelector('meta[name="twitter:image"]')||{}).content || ''
         })''')
+        check('Canonical link → https://chinese.malpop.com/', seo['canonical'] == 'https://chinese.malpop.com/', seo['canonical'])
+        check('Open Graph tags complete (type/url/title/description/image 1200×630)',
+              seo['ogType'] == 'website' and seo['ogUrl'] == 'https://chinese.malpop.com/' and bool(seo['ogTitle']) and bool(seo['ogDesc'])
+              and seo['ogImage'] == 'https://chinese.malpop.com/assets/og-card.png' and seo['ogW'] == '1200' and seo['ogH'] == '630',
+              (seo['ogType'], seo['ogImage'], seo['ogW'], seo['ogH']))
+        check('Twitter Card tags (summary_large_image + og-card.png)', seo['twCard'] == 'summary_large_image' and seo['twImage'] == 'https://chinese.malpop.com/assets/og-card.png', (seo['twCard'], seo['twImage']))
+        from PIL import Image as _Img
+        _ogp = os.path.join(ROOT, 'assets', 'og-card.png')
+        _og = _Img.open(_ogp) if os.path.exists(_ogp) else None
+        check('og-card.png exists · 1200×630', bool(_og) and _og.size == (1200, 630), _og.size if _og else None)
+        check('Live bar label is chinese.malpop.com · v1.1', page.locator('.wp-txt').inner_text().strip() == 'chinese.malpop.com · v1.1' and 'v1.1' in page.locator('.foot-brand').inner_text() and 'v1.1' in page.locator('.foot-copy').inner_text(), (page.locator('.wp-txt').inner_text(), page.locator('.foot-copy').inner_text()))
+        hero_sub = page.locator('#heroSub').inner_text()
+        check('Hero subtitle shows live counts 180 patterns · 240 survival · 100 regional · 60 textbook',
+              all(n in hero_sub for n in ['180', '240', '100', '60']) and '{' not in hero_sub, hero_sub)
+        tab_txt = [page.locator(f'#tab-{t}').inner_text() for t in ('patterns', 'survival', 'dialects', 'textbook')]
+        check('Tab labels show live counts (180 / 240 / 100 / 60)',
+              '180' in tab_txt[0] and '240' in tab_txt[1] and '100' in tab_txt[2] and '60' in tab_txt[3], tab_txt)
+        heads = page.evaluate("""() => ({pat: document.querySelector('#panel-patterns h2').textContent, surv: document.querySelector('#panel-survival h2').textContent, dial: document.querySelector('#panel-dialects h2').textContent, tb: document.querySelector('#panel-textbook h2').textContent})""")
+        check('Panel headings show live counts (180 / 240 / 100 / 60)',
+              all(n in heads[k] for k, n in (('pat', '180'), ('surv', '240'), ('dial', '100'), ('tb', '60'))), heads)
         check('Pinyin data: 5 tones + 40 syllables · 4-language meanings/tips', data['py']['tones'] == 5 and data['py']['syl'] == 40 and data['py']['langsOk'] and data['py']['tLangsOk'], data['py'])
-        check('Patterns 120 · 3 levels × 40 (Beginner · Travel/Daily · Polite/Natural)', data['pat']['total'] == 120 and data['pat']['levels'] == 3 and data['pat']['perLevel'] == [40, 40, 40], data['pat']['perLevel'])
-        check('Patterns tiers 18 SAMPLE / 102 PRO (6 SAMPLE per level)', data['pat']['sample'] == 18 and data['pat']['pro'] == 102 and data['pat']['samplePerLevel'] == [6, 6, 6], (data['pat']['sample'], data['pat']['pro'], data['pat']['samplePerLevel']))
+        check('Patterns 180 · 3 levels × 60 (Beginner · Travel/Daily · Polite/Natural)', data['pat']['total'] == 180 and data['pat']['levels'] == 3 and data['pat']['perLevel'] == [60, 60, 60], data['pat']['perLevel'])
+        check('Patterns tiers 27 SAMPLE / 153 PRO (9 SAMPLE per level)', data['pat']['sample'] == 27 and data['pat']['pro'] == 153 and data['pat']['samplePerLevel'] == [9, 9, 9], (data['pat']['sample'], data['pat']['pro'], data['pat']['samplePerLevel']))
+        check('Patterns pack2 modular file loaded (+60 items)', data['pat']['pack2'] == 60, data['pat']['pack2'])
         check('Patterns: 2 examples each · Hanzi + pinyin + 4-language slot/nuance/examples', data['pat']['ex2'] and data['pat']['langsOk'] and data['pat']['exLangsOk'] and data['pat']['slotExample'])
         check('Patterns pack schema is modular (MALPOP_ZH_PATTERNS_PACKS array ready)', data['pat']['packs'] is True)
-        check('Survival 120 phrases · 6 categories × 20', data['surv']['total'] == 120 and data['surv']['cats'] == 6 and data['surv']['perCat'] == [20] * 6, data['surv']['perCat'])
-        check('Survival tiers 24 SAMPLE / 96 PRO', data['surv']['sample'] == 24 and data['surv']['pro'] == 96, (data['surv']['sample'], data['surv']['pro']))
+        check('Survival 240 phrases · 6 categories × 40', data['surv']['total'] == 240 and data['surv']['cats'] == 6 and data['surv']['perCat'] == [40] * 6, data['surv']['perCat'])
+        check('Survival tiers 36 SAMPLE / 204 PRO', data['surv']['sample'] == 36 and data['surv']['pro'] == 204, (data['surv']['sample'], data['surv']['pro']))
+        check('Survival pack2 modular file loaded (+120 items)', data['surv']['pack2'] == 120, data['surv']['pack2'])
         check('Survival has 4-language translations + tips on every item', data['surv']['langsOk'])
-        check('Regional 60 (tw 30 · cantonese 10 · shanghai 10 · beijing 10) · 20 SAMPLE / 40 PRO', data['dial']['total'] == 60 and data['dial']['tw'] == 30 and data['dial']['cantonese'] == 10 and data['dial']['shanghai'] == 10 and data['dial']['beijing'] == 10 and data['dial']['sample'] == 20, data['dial'])
+        check('Regional 100 (tw 50 · cantonese 20 · shanghai 15 · beijing 15) · 25 SAMPLE / 75 PRO', data['dial']['total'] == 100 and data['dial']['tw'] == 50 and data['dial']['cantonese'] == 20 and data['dial']['shanghai'] == 15 and data['dial']['beijing'] == 15 and data['dial']['sample'] == 25, data['dial'])
         check('Regional 4-language meaning + vibe note on every item', data['dial']['langsOk'])
-        check('Textbook vs Real 40 · 8 SAMPLE / 32 PRO · 4-language', data['tb']['total'] == 40 and data['tb']['sample'] == 8 and data['tb']['langsOk'], data['tb'])
+        check('Textbook vs Real 60 · 12 SAMPLE / 48 PRO · 4-language', data['tb']['total'] == 60 and data['tb']['sample'] == 12 and data['tb']['langsOk'], data['tb'])
         check('Survival pack schema is modular (MALPOP_ZH_SURVIVAL_PACKS array ready)', data['packs'] is True)
 
         # ───────── 2. Pinyin & Tones tab ─────────
@@ -182,14 +226,14 @@ def main():
         # ───────── 4. Core Patterns tab (mobile) ─────────
         page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_timeout(200)
         pat_pills = page.locator('#patPills .pill').all_inner_texts()
-        check('Patterns pills: All · 120 + Beginner 40 + Travel/Daily 40 + Polite/Natural 40', len(pat_pills) == 4 and '120' in pat_pills[0] and '40' in pat_pills[1] and '40' in pat_pills[2] and '40' in pat_pills[3], pat_pills)
+        check('Patterns pills: All · 180 + Beginner 60 + Travel/Daily 60 + Polite/Natural 60', len(pat_pills) == 4 and '180' in pat_pills[0] and '60' in pat_pills[1] and '60' in pat_pills[2] and '60' in pat_pills[3], pat_pills)
         check('Patterns search bar is present with placeholder', page.locator('#patSearch').count() == 1 and 'Search patterns' in (page.locator('#patSearch').get_attribute('placeholder') or ''))
         n_cards = page.locator('.pat-card').count()
         n_samp = page.locator('.pat-card .sample-badge').count()
         n_pro = page.locator('.pat-card .pro-badge').count()
-        check('All 120 pattern cards render (18 SAMPLE / 102 PRO badges)', n_cards == 120 and n_samp == 18 and n_pro == 102, (n_cards, n_samp, n_pro))
+        check('All 180 pattern cards render (27 SAMPLE / 153 PRO badges)', n_cards == 180 and n_samp == 27 and n_pro == 153, (n_cards, n_samp, n_pro))
         locked = page.locator('.pat-card.is-locked').count()
-        check('Non-Pro: 102 PRO pattern cards gated (blur + lock row)', locked == 102 and page.locator('.pat-card .lock-row').count() == 102, locked)
+        check('Non-Pro: 153 PRO pattern cards gated (blur + lock row)', locked == 153 and page.locator('.pat-card .lock-row').count() == 153, locked)
         c0 = page.locator('.pat-card').first
         c0txt = c0.inner_text()
         c0_html = c0.inner_html()
@@ -202,13 +246,13 @@ def main():
         check('Pattern example Listen 1.0x / Slow 0.8x buttons click without errors', True)
         # level filter
         page.locator('#patPills .pill[data-pat-level="beginner"]').click(); page.wait_for_timeout(120)
-        check('Beginner pill filters to 40 patterns', page.locator('.pat-card').count() == 40 and '40' in page.locator('#patCount').inner_text(), page.locator('#patCount').inner_text())
+        check('Beginner pill filters to 60 patterns', page.locator('.pat-card').count() == 60 and '60' in page.locator('#patCount').inner_text(), page.locator('#patCount').inner_text())
         page.locator('#patPills .pill[data-pat-level="travel"]').click(); page.wait_for_timeout(120)
-        check('Travel/Daily pill filters to 40 patterns', page.locator('.pat-card').count() == 40)
+        check('Travel/Daily pill filters to 60 patterns', page.locator('.pat-card').count() == 60)
         page.locator('#patPills .pill[data-pat-level="daily"]').click(); page.wait_for_timeout(120)
-        check('Polite/Natural pill filters to 40 patterns', page.locator('.pat-card').count() == 40)
+        check('Polite/Natural pill filters to 60 patterns', page.locator('.pat-card').count() == 60)
         page.locator('#patPills .pill[data-pat-level="all"]').click(); page.wait_for_timeout(120)
-        check('All pill restores 120 patterns', page.locator('.pat-card').count() == 120)
+        check('All pill restores 180 patterns', page.locator('.pat-card').count() == 180)
         # search: Hanzi, tone-stripped pinyin, English, Korean
         ps = page.locator('#patSearch')
         ps.fill('在哪儿'); page.wait_for_timeout(180)
@@ -218,16 +262,19 @@ def main():
         ps.fill('how much'); page.wait_for_timeout(180)
         ids3 = page.locator('.pat-card').evaluate_all('els => els.map(e => e.dataset.id)')
         check('Patterns search: 在哪儿 / zai nar (tone-stripped pinyin) / how much', ('pt-b-36' in ids1) and ('pt-b-36' in ids2) and ('pt-b-10' in ids3), (ids1[:3], ids2[:3], ids3[:3]))
+        ps.fill('明天去北京'); page.wait_for_timeout(160)
+        ids_p2 = page.locator('.pat-card').evaluate_all('els => els.map(e => e.dataset.id)')
+        check('Patterns search finds pack2 pattern 我明天去北京 (pt-b-41)', 'pt-b-41' in ids_p2, ids_p2[:4])
         ps.fill('zzzznotfound'); page.wait_for_timeout(140)
         check('Patterns empty search state is shown', page.locator('#patEmpty').is_visible(), page.locator('#patEmpty').inner_text()[:60])
         page.locator('#patSearchClear').click(); page.wait_for_timeout(140)
-        check('Patterns search clear restores 120 cards', page.locator('.pat-card').count() == 120 and page.locator('#patSearch').input_value() == '')
+        check('Patterns search clear restores 180 cards', page.locator('.pat-card').count() == 180 and page.locator('#patSearch').input_value() == '')
 
         # ───────── 5. Survival tab (mobile) ─────────
         page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(180)
         surv_pills = page.locator('#survPills .pill').all_inner_texts()
         check('Survival pills: All + 6 categories + Saved = 8 pills', len(surv_pills) == 8, surv_pills)
-        check('Survival pill "All · 120"', any('120' in x for x in surv_pills[:1]), surv_pills[:1])
+        check('Survival pill "All · 240"', any('240' in x for x in surv_pills[:1]), surv_pills[:1])
         cats_expected = ['Food & Ordering', 'Taxi & Subway', 'Shopping & Alipay / WeChat Pay', 'Hotel & Check-in', 'Cafe & Bubble Tea', 'Greetings & Emergency']
         check('6 survival categories named as specified', all(any(c in x for x in surv_pills) for c in cats_expected), surv_pills)
         first_card = page.locator('.surv-card').first
@@ -235,7 +282,7 @@ def main():
         check('Survival card has Hanzi + pinyin + translation + tip + Listen 1.0x + Slow 0.8x',
               all(s in fc_txt for s in ['Listen 1.0x', 'Slow 0.8x', 'TIP']) and 'Qǐng gěi wǒ càidān' in fc_txt, fc_txt[:90].replace('\n', ' | '))
         check('Survival card shows SAMPLE / PRO badge', page.locator('.surv-card .sample-badge, .surv-card .pro-badge').count() >= 12)
-        for _ in range(12):
+        for _ in range(30):
             more = page.locator('#survMore')
             if more.is_hidden():
                 break
@@ -243,9 +290,9 @@ def main():
         n_cards = page.locator('.surv-card').count()
         n_samp = page.locator('.surv-card .sample-badge').count()
         n_pro = page.locator('.surv-card .pro-badge').count()
-        check('All 120 survival cards render (24 SAMPLE / 96 PRO badges)', n_cards == 120 and n_samp == 24 and n_pro == 96, (n_cards, n_samp, n_pro))
+        check('All 240 survival cards render (36 SAMPLE / 204 PRO badges)', n_cards == 240 and n_samp == 36 and n_pro == 204, (n_cards, n_samp, n_pro))
         locked = page.locator('.surv-card.is-locked').count()
-        check('Non-Pro: 96 PRO survival cards gated (blur + lock row)', locked == 96 and page.locator('.surv-card .lock-row').count() == 96, locked)
+        check('Non-Pro: 204 PRO survival cards gated (blur + lock row)', locked == 204 and page.locator('.surv-card .lock-row').count() == 204, locked)
         page.locator('.surv-card .act').nth(0).click(); page.wait_for_timeout(70)
         page.locator('.surv-card .act').nth(1).click(); page.wait_for_timeout(70)
         check('Survival Listen 1.0x / Slow 0.8x buttons click without errors', True)
@@ -254,7 +301,7 @@ def main():
         for _ in range(4):
             if page.locator('#survMore').is_hidden(): break
             page.locator('#survMore').click(); page.wait_for_timeout(50)
-        check('Food & Ordering category shows 20 cards', page.locator('.surv-card').count() == 20 and '20' in page.locator('#survCount').inner_text(), page.locator('#survCount').inner_text())
+        check('Food & Ordering category shows 40 cards', page.locator('.surv-card').count() == 40 and '40' in page.locator('#survCount').inner_text(), page.locator('#survCount').inner_text())
         page.locator('#survPills .pill[data-surv-cat="all"]').click(); page.wait_for_timeout(120)
         # Search: Hanzi, tone-stripped pinyin, active-language
         seq = page.locator('#survSearch')
@@ -265,6 +312,9 @@ def main():
         seq.fill('restroom'); page.wait_for_timeout(150)
         ids3 = page.locator('.surv-card').evaluate_all('els => els.map(e => e.dataset.id)')
         check('Search finds Hanzi 洗手间, pinyin xishoujian, English restroom → sv-emg-10', ('sv-emg-10' in ids1) and ('sv-emg-10' in ids2) and ('sv-emg-10' in ids3), (ids1[:3], ids2[:3], ids3[:3]))
+        seq.fill('鸳鸯锅'); page.wait_for_timeout(150)
+        ids_s2 = page.locator('.surv-card').evaluate_all('els => els.map(e => e.dataset.id)')
+        check('Survival search finds pack2 phrase 鸳鸯锅 (sv2-food-01)', 'sv2-food-01' in ids_s2, ids_s2[:4])
         page.locator('#survSearchClear').click(); page.wait_for_timeout(120)
         check('Search clear restores the category list', page.locator('.surv-card').count() == 12)
         seq.fill('zzzznotfound'); page.wait_for_timeout(120)
@@ -289,25 +339,30 @@ def main():
         # ───────── 6. Regional / Textbook / Quiz DOM counts ─────────
         page.locator('.mode-tab[data-tab="dialects"]').click(); page.wait_for_timeout(160)
         dp = page.locator('#dialPills .pill').all_inner_texts()
-        check('Regional pills: All · 60 + 4 regions (30 · 10 · 10 · 10)', len(dp) == 5 and '60' in dp[0] and '30' in dp[1] and '10' in dp[2] and '10' in dp[3] and '10' in dp[4], dp)
-        check('Regional tab renders 60 comparison cards', page.locator('.cmp-card').count() == 60, page.locator('.cmp-card').count())
+        check('Regional pills: All · 100 + 4 regions (50 · 20 · 15 · 15)', len(dp) == 5 and '100' in dp[0] and '50' in dp[1] and '20' in dp[2] and '15' in dp[3] and '15' in dp[4], dp)
+        check('Regional tab renders 100 comparison cards', page.locator('.cmp-card').count() == 100, page.locator('.cmp-card').count())
+        dl_last = page.locator('.cmp-card').last.get_attribute('data-dial')
+        page.locator('#dialPills .pill[data-dial-region="beijing"]').click(); page.wait_for_timeout(100)
+        bj_cards = page.locator('.cmp-card').count()
+        page.locator('#dialPills .pill[data-dial-region="all"]').click(); page.wait_for_timeout(100)
+        check('Regional new pack2 items present (last card dl-beijing-15 · Beijing filter 15)', dl_last == 'dl-beijing-15' and bj_cards == 15, (dl_last, bj_cards))
         open_body = page.locator('.cmp-card.is-open .cmp-body').inner_text()
         ob_l = open_body.lower()
         check('Comparison card expands with Mainland row + Taiwan row + meaning + VIBE + TTS', ('mainland' in ob_l) and ('taiwan' in ob_l) and ('chūzūchē' in ob_l) and ('jìchéngchē' in ob_l) and ('meaning' in ob_l) and ('vibe' in ob_l) and ('🔊' in open_body), open_body[:110].replace('\n', ' | '))
         page.locator('.cmp-card .cmp-head').nth(1).click(); page.wait_for_timeout(100)
         check('Accordion switches open card', page.locator('.cmp-card.is-open').count() == 1)
-        check('Regional 20 SAMPLE / 40 PRO badges', page.locator('.cmp-card .sample-badge').count() == 20 and page.locator('.cmp-card .pro-badge').count() == 40)
-        check('Non-Pro: 40 PRO regional cards gated', page.locator('.cmp-card.is-locked').count() == 40, page.locator('.cmp-card.is-locked').count())
+        check('Regional 25 SAMPLE / 75 PRO badges', page.locator('.cmp-card .sample-badge').count() == 25 and page.locator('.cmp-card .pro-badge').count() == 75, (page.locator('.cmp-card .sample-badge').count(), page.locator('.cmp-card .pro-badge').count()))
+        check('Non-Pro: 75 PRO regional cards gated', page.locator('.cmp-card.is-locked').count() == 75, page.locator('.cmp-card.is-locked').count())
         page.locator('#dialPills .pill[data-dial-region="tw"]').click(); page.wait_for_timeout(120)
-        check('Mainland vs Taiwan filter shows 30 cards', page.locator('.cmp-card').count() == 30 and '30' in page.locator('#dialCount').inner_text())
+        check('Mainland vs Taiwan filter shows 50 cards', page.locator('.cmp-card').count() == 50 and '50' in page.locator('#dialCount').inner_text())
         page.locator('#dialPills .pill[data-dial-region="all"]').click(); page.wait_for_timeout(100)
 
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(160)
-        check('Textbook vs Real renders 40 cards (8 SAMPLE / 32 PRO)', page.locator('.tb-card').count() == 40 and page.locator('.tb-card .sample-badge').count() == 8 and page.locator('.tb-card .pro-badge').count() == 32)
+        check('Textbook vs Real renders 60 cards (12 SAMPLE / 48 PRO)', page.locator('.tb-card').count() == 60 and page.locator('.tb-card .sample-badge').count() == 12 and page.locator('.tb-card .pro-badge').count() == 48, (page.locator('.tb-card').count(), page.locator('.tb-card .sample-badge').count(), page.locator('.tb-card .pro-badge').count()))
         an0 = page.locator('.tb-card').first.inner_text()
         a0l = an0.lower()
         check('Textbook card shows Textbook row + Real life row + meaning + note', ('textbook' in a0l) and ('real life' in a0l) and ('note' in a0l), an0[:90].replace('\n', ' | '))
-        check('Non-Pro: 32 PRO textbook cards gated', page.locator('.tb-card.is-locked').count() == 32, page.locator('.tb-card.is-locked').count())
+        check('Non-Pro: 48 PRO textbook cards gated', page.locator('.tb-card.is-locked').count() == 48, page.locator('.tb-card.is-locked').count())
 
         page.locator('.mode-tab[data-tab="quiz"]').click(); page.wait_for_timeout(160)
         check('Quiz shows 5 level cards', page.locator('.quiz-lv').count() == 5, page.locator('.quiz-lv').count())
@@ -324,8 +379,13 @@ def main():
         page.locator('.mode-tab[data-tab="dialects"]').click(); page.wait_for_timeout(150)
         check('Pro unlocks regional lock rows', page.locator('.cmp-card.is-locked').count() == 0 and page.locator('.cmp-card .lock-row').count() == 0)
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(150)
-        check('Pro unlocks all 40 textbook vs real cards', page.locator('.tb-card.is-locked').count() == 0)
+        check('Pro unlocks all 60 textbook vs real cards', page.locator('.tb-card.is-locked').count() == 0)
         page.evaluate('() => window.MalPopZH._setPro(false)'); page.wait_for_timeout(100)
+        page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_timeout(140)
+        page.locator('.pat-card.is-locked .lock-row').first.click(); page.wait_for_timeout(160)
+        note_txt = page.locator('#proNote').inner_text()
+        page.locator('#proCloseBtn').click(); page.wait_for_timeout(100)
+        check('Pro sheet note reflects live counts (27 SAMPLE / 153 PRO of 180)', '27' in note_txt and '153' in note_txt and '180' in note_txt, note_txt[:110])
 
         # ───────── 8. Quiz scoring (LV1 all correct → 8/8) ─────────
         page.locator('.mode-tab[data-tab="quiz"]').click(); page.wait_for_timeout(140)
@@ -572,7 +632,7 @@ def main():
     total = len(results)
     print(f'\n=== SUMMARY: {passed}/{total} checks passed ===')
     with open(args.report, 'w', encoding='utf-8') as f:
-        f.write(f'MalPop Chinese v1.0 QA — {passed}/{total} PASS\n\n')
+        f.write(f'MalPop Chinese v1.1 QA — {passed}/{total} PASS\n\n')
         for name, ok, detail in results:
             f.write(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)) if detail else '') + '\n')
     sys.exit(0 if passed == total else 1)
@@ -599,9 +659,9 @@ def build_preview(shots):
 
     dw = (W - pad * 2 - gap) // 2
     dh = int(dw * 1200 / 1280)
-    dshots = [('d_pinyin', '1 · Hero + Pinyin & Tones (desktop 1280)'), ('d_patterns', '2 · Core Patterns 120 (desktop)'),
-              ('d_surv', '3 · Travel Survival 120 (desktop)'), ('d_dial', '4 · Mainland vs Taiwan & Regional 60 (desktop)'),
-              ('d_textbook', '5 · Textbook vs Real 40 (desktop)'), ('d_quiz', '6 · 5-Level Quiz (desktop)'),
+    dshots = [('d_pinyin', '1 · Hero + Pinyin & Tones (desktop 1280)'), ('d_patterns', '2 · Core Patterns 180 (desktop)'),
+              ('d_surv', '3 · Travel Survival 240 (desktop)'), ('d_dial', '4 · Mainland vs Taiwan & Regional 100 (desktop)'),
+              ('d_textbook', '5 · Textbook vs Real 60 (desktop)'), ('d_quiz', '6 · 5-Level Quiz (desktop)'),
               ('d_pro', '7 · Pro sheet (QA preview toggle)')]
     mshots = [('m_pinyin', 'Hero + Pinyin'), ('m_patterns', 'Core Patterns'), ('m_surv', 'Survival'),
               ('m_dial', 'Regional (TW)'), ('m_textbook', 'Textbook vs Real'), ('m_quiz', 'Quiz · feedback'), ('m_result', 'Quiz · result')]
@@ -619,9 +679,9 @@ def build_preview(shots):
     canvas = Image.new('RGB', (W, H), bg)
     dr = ImageDraw.Draw(canvas)
     dr.rectangle([0, 0, W, 12], fill=(255, 94, 26))
-    dr.text((pad, 28), 'MalPop Chinese v1.0 — Web preview', font=f_title, fill=ink)
-    dr.text((pad, 90), 'Pinyin & Tones 45 (5+40) · Core Patterns 120 · Travel Survival 120 · Mainland vs Taiwan & Regional 60 · Textbook vs Real 40 · 5-Level Quiz', font=f_sub, fill=accent)
-    dr.text((pad, 122), 'EN · 한국어 · ES · 日本語  |  chinese.malpop.com (build)', font=f_sub, fill=accent)
+    dr.text((pad, 28), 'MalPop Chinese v1.1 — Live preview', font=f_title, fill=ink)
+    dr.text((pad, 90), 'Pinyin & Tones 45 (5+40) · Core Patterns 180 · Travel Survival 240 · Mainland vs Taiwan & Regional 100 · Textbook vs Real 60 · 5-Level Quiz', font=f_sub, fill=accent)
+    dr.text((pad, 122), 'EN · 한국어 · ES · 日本語  |  chinese.malpop.com · v1.1', font=f_sub, fill=accent)
 
     y = header_h + 20
     for i, (k, cap) in enumerate(dshots):
