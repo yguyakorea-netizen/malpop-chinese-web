@@ -1,11 +1,11 @@
-# MalPop Chinese v1.2 — web app (chinese.malpop.com)
+# MalPop Chinese v1.2 — web app (cn.malpop.com)
 
 Standalone, mobile-first Mandarin Chinese-learning web app built by Onvia Trading Inc. (MalPop).
 Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — the folder can be
-served as static files from GitHub Pages (`chinese.malpop.com`, see `CNAME`) or wrapped in
+served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v1.2 LIVE** — https://chinese.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> Status: **v1.2 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
 
 ## What's inside (v1.2)
 
@@ -25,7 +25,7 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 | 🔁 3x Loop | Cake-style repeat play on every **Survival**, **Pattern example** and **Rizz** card: `🔁 3x` speaks the phrase 3 times in a row (`1.0x → 0.8x → 1.0x`, chained via Web Speech `onend` + length-based fallback timer). Tap again to stop; any other listen cancels it; graceful fallback toast when speech is unavailable |
 | Honest gating | `SAMPLE`: 50 vocab (5/category) · 10 vibe (first per category) · 6 rizz (2 per group) · 45 patterns (15/level) · 36 survival (6/category) · 25 regional (10 TW, 5 in every other region) · 12 textbook cards. Everything else shows `👑 PRO` and blurs reading/tip behind `🔒 Unlock with MalPop Pro` → Pro sheet. Pinyin chart and all 5 quiz levels are open |
 | Pro sheet | $6.99/mo · $49.99/yr · $24.99 launch lifetime (same as MalPop Korean / Japanese), CTA says “Pro opens at Google Play launch” — no payment on the website. QA link “QA preview: unlock everything on this device” (also `window.MalPopZH._setPro(true)`) |
-| SEO / production polish | `link rel=canonical` → https://chinese.malpop.com/ · Open Graph + Twitter Card tags (`og:image` = `assets/og-card.png`, 1200×630) · clean live label `chinese.malpop.com · v1.2` · OG card regenerated (1200×630, v1.2 counts) · every count in the UI (hero subtitle, tab labels, headings, Pro notes) computed live from the data files |
+| SEO / production polish | `link rel=canonical` → https://cn.malpop.com/ · Open Graph + Twitter Card tags (`og:image` = `assets/og-card.png`, 1200×630) · clean live label `cn.malpop.com · v1.2` · OG card regenerated (1200×630, v1.2 counts) · every count in the UI (hero subtitle, tab labels, headings, Pro notes) computed live from the data files |
 | Extras | 🔥 streak badge, Pinyin on/off switch (persisted), light + **dark** theme via `prefers-color-scheme`, touch targets ≥ 44px, 8 tabs (4×2 grid on mobile, 8 columns ≥ 900px), desktop 2-column card grids, 4-language privacy policy, terms footer |
 
 ## Files
@@ -49,9 +49,9 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 | `privacy.html` | Privacy Policy — EN · 한국어 · ES · 日本語, Onvia Trading Inc. · onviatrading365@gmail.com |
 | `assets/` | `malpop-logo.webp` (brand icon), `malpop-mascot.webp` (3D Malpopi mascot), `og-card.png` (1200×630 social card), `icon-192/512`, `icon-maskable-512`, `apple-touch-icon` |
 | `manifest.json` · `capacitor.config.json` · `package.json` | PWA manifest + Capacitor 6 Android-ready config (`appId: com.onvia.malpopchinese`, `webDir: "."`) |
-| `CNAME` · `robots.txt` · `sitemap.xml` · `.nojekyll` | GitHub Pages custom domain `chinese.malpop.com` (Gabia DNS CNAME `chinese` → `yguyakorea-netizen.github.io.`) |
+| `CNAME` · `robots.txt` · `sitemap.xml` · `.nojekyll` | GitHub Pages custom domain `cn.malpop.com` (Gabia DNS CNAME `cn` → `yguyakorea-netizen.github.io.`) |
 | `qa/verify_site.py` | Self-contained Playwright QA + stitched preview (`downloads/malpop-chinese-v1-2-preview-2026-12-28.png`) |
-| `qa/verify_live.py` | Live-site verification on https://chinese.malpop.com/ + stitched live screenshot (`downloads/malpop-chinese-v1-2-live-2026-12-28.png`) |
+| `qa/verify_live.py` | Live-site verification on https://cn.malpop.com/ + stitched live screenshot (`downloads/malpop-chinese-v1-2-live-2026-12-28.png`) |
 
 ## Scaling the packs (no UI refactor)
 
@@ -87,14 +87,14 @@ window.MALPOP_ZH_PATTERNS_PACKS.push({
 cd repos/malpop-chinese-web
 python3 qa/verify_site.py              # local checks + preview stitched to downloads/
 python3 qa/verify_site.py --no-preview
-python3 qa/verify_live.py              # verifies https://chinese.malpop.com/ + live screenshot
+python3 qa/verify_live.py              # verifies https://cn.malpop.com/ + live screenshot
 ```
 
 The local script starts a local HTTP server on an ephemeral port and drives headless Chromium
 (Playwright) at **390×844** and **1280×800**:
 
 - counts: 5 tones + 40 syllables · 500 vocab (10×50; 50 SAMPLE / 450 PRO) · 50 vibe (10×5; 150 levels; 10/40) · 30 rizz (cute/smooth/drama × 10; 6/24) · 300 patterns (100/100/100 = 120 + 60 + 120; 45/255) · 240 survival (120 + 120; 36/204) · 100 regional (50/20/15/15; 25/75) · 60 textbook (12/48) · 4-language fields on every item
-- SEO: canonical · OG/Twitter tags · `assets/og-card.png` 1200×630 · live label `chinese.malpop.com · v1.2` · hero subtitle 500 / 50 / 30 / 300 / 240 / 100 / 60 · 8 tabs
+- SEO: canonical · OG/Twitter tags · `assets/og-card.png` 1200×630 · live label `cn.malpop.com · v1.2` · hero subtitle 500 / 50 / 30 / 300 / 240 / 100 / 60 · 8 tabs
 - vocab UX: 12 pills, 500 cards (50/450), card fields, search Hanzi / pinyin / EN, clear + empty state, bookmark + reload persistence, locked card → Pro sheet, Pro unlocks all 500
 - vibe + rizz UX: segmented switch, 12 + 5 pills, 50 vibe cards (10/40) with slider / stop level switch (casual ↔ polite ↔ formal), 30 rizz cards (6/24), group filter, bookmark, locked → Pro sheet, Pro unlocks all
 - quest UX: fresh 0/3 → 3 listens + 1 bookmark + 1 quiz → 3/3 complete badge + localStorage + reload persistence
@@ -117,5 +117,5 @@ Live screenshot: `downloads/malpop-chinese-v1-2-live-2026-12-28.png`.
 ## Live deployment
 
 - GitHub repo: `yguyakorea-netizen/malpop-chinese-web` (public, `main` → GitHub Pages `/`)
-- Custom domain: `chinese.malpop.com` (Gabia DNS: CNAME `chinese` → `yguyakorea-netizen.github.io.`, TTL 3600)
+- Custom domain: `cn.malpop.com` (Gabia DNS: CNAME `cn` → `yguyakorea-netizen.github.io.`, TTL 3600)
 - HTTPS: Let's Encrypt certificate, **Enforce HTTPS ON**
