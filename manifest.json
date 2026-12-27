@@ -1,0 +1,18 @@
+{
+  "name": "MalPop Chinese — Real Chinese, Pinyin, Patterns & Survival",
+  "short_name": "MalPop Chinese",
+  "description": "Learn real Mandarin Chinese one pop at a time: 4-tone guide + 40 syllables, 120 Core Patterns with plug-and-play examples, 120 Travel Survival phrases across 6 situations, 60 Mainland vs Taiwan & regional comparisons, 40 Textbook vs Real cards and a 5-level Survival Quiz — EN · 한국어 · ES · 日本語.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF5EA",
+  "theme_color": "#FF5E1A",
+  "lang": "en",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
