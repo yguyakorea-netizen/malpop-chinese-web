@@ -1,4 +1,18 @@
-# MalPop Chinese v2.1 — web app (cn.malpop.com) · 10 learner UI languages · 🔗 Glue Words 100
+# MalPop Chinese v2.2 — web app (cn.malpop.com) · 10 learner UI languages · 🏆 10,000-item club
+
+## What's new in v2.2 (2026-12-28) — the 10,000-item club
+
+| Area | v2.2 |
+| --- | --- |
+| 📚 **Vocab 4,000** (`3,000 → 4,000`, **+1,000**) | `data-vocab-pack5.js` (**lazy-loaded** — never on the initial screen; `ensureVocabPack` loads it the first time the 📚 tab, 🔍 Search or 🎧 Hands-free needs it) — ids `vc-<cat>-301…400` across the same 10 categories (food · shop · place · verb · adj · time · home · health · people · work) → **10 categories × 400** · `{zh, pinyin, t{en,ko,es,ja}, ex{zh, pinyin, t{en,ko,es,ja}}, tier}` · **50 SAMPLE** (first 5 of every category) / 950 PRO → totals **250 SAMPLE / 3,750 PRO** · 1,000 unique examples with 0 collisions vs the 3,000 · 4-language meaning + example |
+| 🧳 **Survival 1,000** (`400 → 1,000`, **+600**) | `data-survival-pack4.js` (**lazy-loaded**, `ensureSurvivalPack`) — ids `sv4-<cat>-01…75` in the same 8 categories (food · taxi · shop · hotel · cafe · emg · airport · hospital) → **8 × 125** · all PRO (sample stays 48) · `{hanzi, pinyin, t{en,ko,es,ja}, tip{en,ko,es,ja}, tier, packId:'pack4-600'}` |
+| 🌏 **Regional & Dialects 400** (`200 → 400`, **+200**) | `data-dialects-pack3.js` (eager, loaded right after `data-dialects-pack2.js`) — ids `dl-<region>-…`: tw +70 (85→**155**) · cantonese +30 (36→**66**) · shanghai +25 (**50**) · beijing +25 (**50**) · sichuan +25 (**40**) · dongbei +25 (**39**) · 4-language scene/meaning/note · sample stays 35 |
+| 📚 **Textbook vs Real 300** (`100 → 300`, **+200**) | `data-textbook-pack2.js` (eager) — ids `tb-101…300` · all PRO (sample stays 20) · `{scene, textbook{hanzi,pinyin,lang}, real{hanzi,pinyin,lang}, meaning{4}, note{4}}` |
+| 🔗 **Glue Words 300** (`100 → 300`, **+200**) | `data-connectors-pack2.js` (lazy — loaded right after `data-connectors-100.js` inside `ensureConnectors`) — ids `cg-101…300`: 40 connectors · 40 adverbs · 40 particles · 40 fillers · 40 casual↔polite pairs → **5 categories × 60** · all PRO (the 15 SAMPLE stay on pack 1) · 4-language `t` + `easy` + example |
+| 🔍 **Global search** | 7,800 → **10,000 items** (vocab 4,000 · vibe 100 · rizz 200 · patterns 3,000 · survival 1,000 · dialects 400 · textbook 300 · places 30 · cfood 30 · business 140 · humor 300 · literal 200 · connectors 300) · 13 groups |
+| 🧮 **Fallback totals** | `VOC_PACK5_TOTAL = 1000` (+50 SAMPLE) and `SURV_PACK4_TOTAL = 600` keep every count on the first screen at **4,000 / 1,000** before the two lazy core chunks arrive (`dataCounts()` merges them until `pack5-1000` / `pack4-600` is loaded) |
+| 🌐 **Layout / copy** | All 15 tabs, the symmetric grid, hero subtitle, meta/OG/Twitter copy, `package.json 2.2.0`, `manifest.json`, live bar `cn.malpop.com · v2.2`, footer v2.2 and the 10-language UI strings updated (Vocab `10 categories × 400` · Survival `8 situations × 125` · Glue Words 300 / 15 sample / 285 Pro) |
+| ✅ **QA** | `python3 qa/verify_v22.py` — **126 checks** (v2.1 114 + 12 new: lazy core packs · first-screen fallback counts · tab labels · Vocab 4,000 / Survival 1,000 / Textbook 300 / Glue 300 data · 10,000 search index · new-item search hits) · `python3 qa/verify_live_v22.py` — **69 checks** against https://cn.malpop.com/ + evidence `downloads/malpop-cn-10k-live-2026-12-28.png` · chart `downloads/malpop-chinese-v2-2-preview-2026-12-28.png` |
 
 ## What's new in v2.1 (2026-12-28)
 
@@ -39,7 +53,7 @@ Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — 
 served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v2.1 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> Status: **v2.2 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
 > v1.4 mascot: 3D **바오팝 (Baopop)** holding a mini Chinese flag — `downloads/malpop-3d-handflag-china-2026-12-28.png` → logo / hero card / favicon / apple-touch-icon / PWA icons / OG card.
 
 ## What's inside (v1.4)
@@ -75,6 +89,11 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 | `data-patterns.js` · pack2 · pack3 · pack4 | core-120 · +60 · +120 · +300 → 600 |
 | **`data-patterns-pack5.js`** | **+400** (`pack5-400`, `pt-b-201…340` · `pt-t-201…330` · `pt-d-201…330`, 42 SAMPLE) → **1,000** |
 | `data-survival*.js` · `data-dialects.js` · `data-textbook.js` | 400 survival · 160 regional · 100 textbook-vs-real |
+| **`data-vocab-pack5.js`** (lazy) | **+1,000** (`pack5-1000`, ids `vc-<cat>-301…400`, 50 SAMPLE) → **4,000** (10 × 400) |
+| **`data-survival-pack4.js`** (lazy) | **+600** (`pack4-600`, ids `sv4-<cat>-01…75`, all PRO) → **1,000** (8 × 125) |
+| **`data-dialects-pack3.js`** (eager) | **+200** (tw +70 · cantonese +30 · shanghai/beijing/sichuan/dongbei +25 each) → **400** |
+| **`data-textbook-pack2.js`** (eager) | **+200** (`tb-101…300`, all PRO) → **300** |
+| **`data-connectors-pack2.js`** (lazy) | **+200** (`cg-101…300`, 40 per category, all PRO) → **300** Glue Words (5 × 60) |
 | `data-vibe.js` · `data-rizz.js` · `data-pinyin.js` | 50 politeness trios · 30 rizz lines · 5 tones + 40 syllables |
 | **`data-places-cn.js`** | `window.MALPOP_ZH_PLACES = { count:30, items[30] }` — `pl-01…30`, `{zh, pinyin, name{4}, city{4}, sum{4}, tip{4}, phrase{zh,pinyin,t{4}}}` |
 | **`data-cfood.js`** | `window.MALPOP_ZH_CFOOD = { count:30, items[30] }` — `cf-01…30`, `{zh, pinyin, name{4}, what{4}, tip{4}, spice 0-3, order{zh,pinyin,t{4}}, check{zh,pinyin,t{4}}}` |
@@ -82,6 +101,8 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 | `assets/` | Baopop (Chinese-flag 3D) logo `malpop-logo.webp`, `malpop-mascot.webp`, `baopop-mascot.png`, `apple-touch-icon.png`, `icon-192/512/maskable-512.png`, `og-card.png` (1200×630, v1.4) |
 | `manifest.json` · `capacitor.config.json` · `package.json` | PWA manifest (v1.4 description) · Capacitor 6 Android-ready · version `1.4.0` |
 | `CNAME` · `robots.txt` · `sitemap.xml` · `.nojekyll` | GitHub Pages custom domain `cn.malpop.com` |
+| **`qa/verify_v22.py`** | v2.2 local QA (**126 checks**, `qa/out/report_v22.txt` · preview `downloads/malpop-chinese-v2-2-preview-2026-12-28.png`) |
+| **`qa/verify_live_v22.py`** | v2.2 live QA on https://cn.malpop.com/ (**69 checks** · evidence `downloads/malpop-cn-10k-live-2026-12-28.png`) |
 | `qa/verify_site.py` | Self-contained Playwright QA (**112 checks**, mobile 390×844 + desktop 1280×900 + dark emulation + ko UI · 10 languages · emergency tel: bar · wallpaper generator) + stitched preview `downloads/malpop-chinese-v1-4-preview-2026-12-28.png` + `downloads/malpop-cn-v1-4-ko-pinyin-2026-12-28.png` |
 | `qa/verify_live.py` | Live-site verification on https://cn.malpop.com/ (**42 checks** · 10 languages · emergency bar · wallpaper) + stitched live evidence screenshot `downloads/malpop-cn-10langs-live-2026-12-28.png` |
 

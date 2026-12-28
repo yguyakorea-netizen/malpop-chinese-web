@@ -1,9 +1,12 @@
-/* MalPop Chinese v2.1 — app logic
+/* MalPop Chinese v2.2 — app logic
    Pure vanilla JS. No external requests, no CDN.
    Data files: data-pinyin.js · data-patterns.js + pack2..pack5 (1,000) · data-places-cn.js (30) · data-cfood.js (30) ·
    data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
                · data-vocab.js + pack2 + pack3 + pack4 (3,000 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
    v2.1: 🔗 Glue Words 100 (connectors · adverbs · particles · fillers · casual↔polite pairs · data-connectors-100.js lazy · 15 SAMPLE / 85 PRO) · global search 7,700 → 7,800 · 15 tabs · search badge labels fixed (GS_LABEL · 10 UI languages)
+   v2.2: 10,000-item club — 📚 Vocab 3,000 → 4,000 (+1,000 lazily loaded data-vocab-pack5.js · vc-<cat>-301..400 · 50 SAMPLE) · 🧳 Survival 400 → 1,000 (+600 lazily loaded data-survival-pack4.js · 8 categories × 125) ·
+         🌏 Regional 200 → 400 (+200 data-dialects-pack3.js eager) · 📚 Textbook vs Real 100 → 300 (+200 data-textbook-pack2.js eager) · 🔗 Glue Words 100 → 300 (+200 data-connectors-pack2.js lazy after data-connectors-100.js) ·
+         global search 7,800 → 10,000 · fallback totals for the two lazy core packs (VOC_PACK5_TOTAL · SURV_PACK4_TOTAL) so every count reads 4,000 / 1,000 before the chunks arrive
    TTS: Web Speech API (zh-CN / zh-TW / zh-HK) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -80,7 +83,7 @@
       patEmptySearch: 'No patterns match your search. Try another word.',
       proNotePatterns: 'PRO patterns ({patP} of {pat}) unlock with MalPop Pro. {patS} SAMPLE patterns are open now.',
       survTitle: 'Travel Survival — {surv} phrases',
-      survSub: '8 real-life situations × 50 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.',
+      survSub: '8 real-life situations × 125 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.',
       survAll: 'All · {n}', survSaved: '⭐ Saved · {n}', survSearch: 'Search Chinese, pinyin or English…', survClear: 'Clear search',
       survCount: '{n} phrases', survCountOne: '1 phrase',
       metaHint: '{s} SAMPLE · {p} PRO · tap 🔊 to hear it',
@@ -138,7 +141,7 @@
       questListen: 'Listen 3 times', questSave: 'Save 1 bookmark', questQuiz: 'Finish 1 quiz',
       questDone: 'Quest complete! 🎉 Come back tomorrow.',
       tabVocab: '📚 Vocab ({voc})', tabVibe: '🌡️ Vibe ({vb})',
-      vocTitle: 'Vocab — {voc} essential words', vocSub: '10 categories × 100 high-frequency words. Tap 🔊 to hear the word, then the example phrase at 1.0x or 0.8x. ⭐ saves for later.',
+      vocTitle: 'Vocab — {voc} essential words', vocSub: '10 categories × 400 high-frequency words. Tap 🔊 to hear the word, then the example phrase at 1.0x or 0.8x. ⭐ saves for later.',
       vocSearch: 'Search Chinese, pinyin or your language…', vocAll: 'All · {n}', vocSaved: '⭐ Saved · {n}',
       vocCount: '{n} words', vocCountOne: '1 word', vocExLabel: 'EXAMPLE',
       vocEmptySearch: 'No words match your search. Try another word.', vocEmptySaved: 'No saved words yet — tap ⭐ on any word to keep it here.', vocEmptyCat: 'No words in this category yet.',
@@ -201,7 +204,7 @@
       patEmptySearch: '검색 결과가 없어요. 다른 단어로 찾아보세요.',
       proNotePatterns: 'PRO 패턴({pat}개 중 {patP}개)은 MalPop Pro로 열려요. SAMPLE {patS}개는 지금 열려 있어요.',
       survTitle: '여행 생존 회화 — {surv}문장',
-      survSub: '실생활 8가지 상황 × 50문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서.',
+      survSub: '실생활 8가지 상황 × 125문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서.',
       survAll: '전체 · {n}', survSaved: '⭐ 저장 · {n}', survSearch: '중국어·병음·한국어로 검색…', survClear: '검색 지우기',
       survCount: '{n}문장', survCountOne: '1문장',
       metaHint: 'SAMPLE {s} · PRO {p} · 🔊를 누르면 들려요',
@@ -259,7 +262,7 @@
       questListen: '3번 듣기', questSave: '북마크 1개 저장', questQuiz: '퀴즈 1개 완료',
       questDone: '퀘스트 완료! 🎉 내일 또 만나요.',
       tabVocab: '📚 단어 ({voc})', tabVibe: '🌡️ 말투 ({vb})',
-      vocTitle: '단어장 — 필수 중국어 {voc}개', vocSub: '10개 카테고리 × 100개 고빈도 단어. 🔊로 단어를 듣고 예문을 1.0x·0.8x로 들어 보세요. ⭐는 저장.',
+      vocTitle: '단어장 — 필수 중국어 {voc}개', vocSub: '10개 카테고리 × 400개 고빈도 단어. 🔊로 단어를 듣고 예문을 1.0x·0.8x로 들어 보세요. ⭐는 저장.',
       vocSearch: '중국어·병음·내 언어로 검색…', vocAll: '전체 · {n}', vocSaved: '⭐ 저장 · {n}',
       vocCount: '{n}개 단어', vocCountOne: '1개 단어', vocExLabel: '예문',
       vocEmptySearch: '검색 결과가 없어요. 다른 단어로 찾아보세요.', vocEmptySaved: '저장한 단어가 아직 없어요 — 단어의 ⭐를 누르면 여기에 모여요.', vocEmptyCat: '이 카테고리에는 아직 단어가 없어요.',
@@ -321,7 +324,7 @@
       patAllDesc: 'Los tres niveles en una lista: filtra por nivel o busca en chino, pinyin o tu idioma.',
       patEmptySearch: 'Ningún patrón coincide con tu búsqueda. Prueba otra palabra.',
       proNotePatterns: 'Los patrones PRO ({patP} de {pat}) se desbloquean con MalPop Pro. {patS} SAMPLE ya están abiertos.',
-      survTitle: 'Supervivencia viajera — {surv} frases', survSub: '8 situaciones reales × 50 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar.',
+      survTitle: 'Supervivencia viajera — {surv} frases', survSub: '8 situaciones reales × 125 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar.',
       survAll: 'Todas · {n}', survSaved: '⭐ Guardadas · {n}', survSearch: 'Busca en chino, pinyin o español…', survClear: 'Borrar búsqueda',
       survCount: '{n} frases', survCountOne: '1 frase',
       metaHint: '{s} SAMPLE · {p} PRO · toca 🔊 para oírlo',
@@ -379,7 +382,7 @@
       questListen: 'Escuchar 3 veces', questSave: 'Guardar 1 favorito', questQuiz: 'Completar 1 quiz',
       questDone: '¡Misión completada! 🎉 Vuelve mañana.',
       tabVocab: '📚 Vocab ({voc})', tabVibe: '🌡️ Vibe ({vb})',
-      vocTitle: 'Vocab — {voc} palabras esenciales', vocSub: '10 categorías × 100 palabras frecuentes. Toca 🔊 para oír la palabra y la frase de ejemplo a 1.0x o 0.8x. ⭐ guarda para después.',
+      vocTitle: 'Vocab — {voc} palabras esenciales', vocSub: '10 categorías × 400 palabras frecuentes. Toca 🔊 para oír la palabra y la frase de ejemplo a 1.0x o 0.8x. ⭐ guarda para después.',
       vocSearch: 'Busca en chino, pinyin o tu idioma…', vocAll: 'Todas · {n}', vocSaved: '⭐ Guardadas · {n}',
       vocCount: '{n} palabras', vocCountOne: '1 palabra', vocExLabel: 'EJEMPLO',
       vocEmptySearch: 'Ninguna palabra coincide con tu búsqueda. Prueba otra.', vocEmptySaved: 'Aún no tienes palabras guardadas: toca ⭐ en cualquier palabra.', vocEmptyCat: 'Todavía no hay palabras en esta categoría.',
@@ -441,7 +444,7 @@
       patAllDesc: '3レベルを1つのリストに — レベルで絞り込み、中国語・ピンイン・日本語で検索できます。',
       patEmptySearch: '検索に合うパターンがありません。別の言葉で試してください。',
       proNotePatterns: 'PRO パターン（{pat}中{patP}）は MalPop Pro で開放。SAMPLE {patS} は今すぐ見られます。',
-      survTitle: '旅行サバイバル — {surv}フレーズ', survSub: '8つの実場面 × 50フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。',
+      survTitle: '旅行サバイバル — {surv}フレーズ', survSub: '8つの実場面 × 125フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。',
       survAll: 'すべて · {n}', survSaved: '⭐ 保存 · {n}', survSearch: '中国語・ピンイン・日本語で検索…', survClear: '検索をクリア',
       survCount: '{n} フレーズ', survCountOne: '1 フレーズ',
       metaHint: 'SAMPLE {s} · PRO {p} · 🔊で聞けます',
@@ -499,7 +502,7 @@
       questListen: '3回聞く', questSave: 'ブックマーク1件保存', questQuiz: 'クイズ1回完了',
       questDone: 'クエスト完了！🎉 また明日。',
       tabVocab: '📚 単語 ({voc})', tabVibe: '🌡️ 語気 ({vb})',
-      vocTitle: '単語帳 — 必須中国語 {voc}語', vocSub: '10カテゴリ × 100個の頻出単語。🔊で単語を聞き、例文を1.0x・0.8xで。⭐で保存。',
+      vocTitle: '単語帳 — 必須中国語 {voc}語', vocSub: '10カテゴリ × 400個の頻出単語。🔊で単語を聞き、例文を1.0x・0.8xで。⭐で保存。',
       vocSearch: '中国語・ピンイン・日本語で検索…', vocAll: 'すべて · {n}', vocSaved: '⭐ 保存 · {n}',
       vocCount: '{n} 単語', vocCountOne: '1 単語', vocExLabel: '例文',
       vocEmptySearch: '検索に合う単語がありません。別の言葉で試してください。', vocEmptySaved: '保存した単語はまだありません — ⭐を押すとここに集まります。', vocEmptyCat: 'このカテゴリにはまだ単語がありません。',
@@ -585,7 +588,7 @@
       "patEmptySearch": "Không có mẫu câu nào khớp tìm kiếm. Hãy thử từ khác.",
       "proNotePatterns": "Mẫu câu PRO ({patP}/{pat}) mở khóa với MalPop Pro. {patS} mẫu câu SAMPLE đang mở ngay.",
       "survTitle": "Sinh tồn du lịch — {surv} câu",
-      "survSub": "8 tình huống đời thực × 50 câu. Chạm 🔊 để nghe, 🐢 để nghe chậm, ⭐ để lưu lại.",
+      "survSub": "8 tình huống đời thực × 125 câu. Chạm 🔊 để nghe, 🐢 để nghe chậm, ⭐ để lưu lại.",
       "survAll": "Tất cả · {n}",
       "survSaved": "⭐ Đã lưu · {n}",
       "survSearch": "Tìm chữ Hán, bính âm hoặc tiếng Việt…",
@@ -709,7 +712,7 @@
       "tabVocab": "📚 Từ vựng ({voc})",
       "tabVibe": "🌡️ Sắc thái ({vb})",
       "vocTitle": "Từ vựng — {voc} từ thiết yếu",
-      "vocSub": "10 chủ đề × 100 từ thông dụng. Chạm 🔊 để nghe từ, rồi nghe câu ví dụ ở tốc độ 1.0x hoặc 0.8x. ⭐ để lưu lại.",
+      "vocSub": "10 chủ đề × 400 từ thông dụng. Chạm 🔊 để nghe từ, rồi nghe câu ví dụ ở tốc độ 1.0x hoặc 0.8x. ⭐ để lưu lại.",
       "vocSearch": "Tìm chữ Hán, bính âm hoặc tiếng Việt…",
       "vocAll": "Tất cả · {n}",
       "vocSaved": "⭐ Đã lưu · {n}",
@@ -857,7 +860,7 @@
       "patEmptySearch": "ไม่พบสำนวนที่ตรงกับการค้นหา ลองคำอื่นดู",
       "proNotePatterns": "สำนวน PRO ({patP} จาก {pat}) ปลดล็อกด้วย MalPop Pro ตอนนี้เปิดให้ดู {patS} สำนวน SAMPLE",
       "survTitle": "เอาตัวรอดตอนเที่ยว — {surv} ประโยค",
-      "survSub": "8 สถานการณ์จริง × 50 ประโยค แตะ 🔊 เพื่อฟัง 🐢 เพื่อฟังช้า ⭐ เพื่อบันทึกไว้ดูทีหลัง",
+      "survSub": "8 สถานการณ์จริง × 125 ประโยค แตะ 🔊 เพื่อฟัง 🐢 เพื่อฟังช้า ⭐ เพื่อบันทึกไว้ดูทีหลัง",
       "survAll": "ทั้งหมด · {n}",
       "survSaved": "⭐ บันทึกแล้ว · {n}",
       "survSearch": "ค้นหาอักษรจีน พินอิน หรือภาษาไทย…",
@@ -981,7 +984,7 @@
       "tabVocab": "📚 คำศัพท์ ({voc})",
       "tabVibe": "🌡️ น้ำเสียง ({vb})",
       "vocTitle": "คำศัพท์ — {voc} คำสำคัญ",
-      "vocSub": "10 หมวด × 100 คำที่ใช้บ่อย แตะ 🔊 เพื่อฟังคำ แล้วฟังวลีตัวอย่างที่ 1.0x หรือ 0.8x ⭐ บันทึกไว้ดูทีหลัง",
+      "vocSub": "10 หมวด × 400 คำที่ใช้บ่อย แตะ 🔊 เพื่อฟังคำ แล้วฟังวลีตัวอย่างที่ 1.0x หรือ 0.8x ⭐ บันทึกไว้ดูทีหลัง",
       "vocSearch": "ค้นหาอักษรจีน พินอิน หรือภาษาไทย…",
       "vocAll": "ทั้งหมด · {n}",
       "vocSaved": "⭐ บันทึกแล้ว · {n}",
@@ -1129,7 +1132,7 @@
       "patEmptySearch": "Aucune structure ne correspond à votre recherche. Essayez un autre mot.",
       "proNotePatterns": "Les structures PRO ({patP} sur {pat}) se débloquent avec MalPop Pro. {patS} structures SAMPLE sont ouvertes dès maintenant.",
       "survTitle": "Survie en voyage — {surv} phrases",
-      "survSub": "8 situations réelles × 50 phrases. Touchez 🔊 pour écouter, 🐢 pour ralentir, ⭐ pour garder pour plus tard.",
+      "survSub": "8 situations réelles × 125 phrases. Touchez 🔊 pour écouter, 🐢 pour ralentir, ⭐ pour garder pour plus tard.",
       "survAll": "Tout · {n}",
       "survSaved": "⭐ Enregistrés · {n}",
       "survSearch": "Rechercher chinois, pinyin ou français…",
@@ -1253,7 +1256,7 @@
       "tabVocab": "📚 Vocabulaire ({voc})",
       "tabVibe": "🌡️ Registre ({vb})",
       "vocTitle": "Vocabulaire — {voc} mots essentiels",
-      "vocSub": "10 catégories × 100 mots fréquents. Touchez 🔊 pour entendre le mot, puis la phrase d’exemple à 1.0x ou 0.8x. ⭐ garde pour plus tard.",
+      "vocSub": "10 catégories × 400 mots fréquents. Touchez 🔊 pour entendre le mot, puis la phrase d’exemple à 1.0x ou 0.8x. ⭐ garde pour plus tard.",
       "vocSearch": "Rechercher chinois, pinyin ou français…",
       "vocAll": "Tout · {n}",
       "vocSaved": "⭐ Enregistrés · {n}",
@@ -1401,7 +1404,7 @@
       "patEmptySearch": "Keine Muster passen zu deiner Suche. Versuche ein anderes Wort.",
       "proNotePatterns": "PRO-Muster ({patP} von {pat}) werden mit MalPop Pro freigeschaltet. {patS} SAMPLE-Muster sind jetzt offen.",
       "survTitle": "Reise-Überleben — {surv} Sätze",
-      "survSub": "8 Alltagssituationen × 50 Sätze. Tippe auf 🔊 zum Hören, 🐢 für langsam, ⭐ zum Speichern.",
+      "survSub": "8 Alltagssituationen × 125 Sätze. Tippe auf 🔊 zum Hören, 🐢 für langsam, ⭐ zum Speichern.",
       "survAll": "Alle · {n}",
       "survSaved": "⭐ Gespeichert · {n}",
       "survSearch": "Chinesisch, Pinyin oder Deutsch suchen…",
@@ -1525,7 +1528,7 @@
       "tabVocab": "📚 Wortschatz ({voc})",
       "tabVibe": "🌡️ Tonfall ({vb})",
       "vocTitle": "Wortschatz — {voc} wichtige Wörter",
-      "vocSub": "10 Kategorien × 100 häufig verwendete Wörter. Tippe auf 🔊 für das Wort und dann den Beispielsatz mit 1.0x oder 0.8x. ⭐ speichert für später.",
+      "vocSub": "10 Kategorien × 400 häufig verwendete Wörter. Tippe auf 🔊 für das Wort und dann den Beispielsatz mit 1.0x oder 0.8x. ⭐ speichert für später.",
       "vocSearch": "Chinesisch, Pinyin oder Deutsch suchen…",
       "vocAll": "Alle · {n}",
       "vocSaved": "⭐ Gespeichert · {n}",
@@ -1673,7 +1676,7 @@
       "patEmptySearch": "Tidak ada pola yang cocok dengan pencarian. Coba kata lain.",
       "proNotePatterns": "Pola PRO ({patP} dari {pat}) terbuka dengan MalPop Pro. {patS} pola SAMPLE sekarang terbuka.",
       "survTitle": "Bertahan Hidup Saat Jalan-jalan — {surv} frasa",
-      "survSub": "8 situasi nyata × 50 frasa. Ketuk 🔊 untuk mendengar, 🐢 untuk pelan, ⭐ untuk disimpan.",
+      "survSub": "8 situasi nyata × 125 frasa. Ketuk 🔊 untuk mendengar, 🐢 untuk pelan, ⭐ untuk disimpan.",
       "survAll": "Semua · {n}",
       "survSaved": "⭐ Tersimpan · {n}",
       "survSearch": "Cari Mandarin, pinyin, atau bahasa Indonesia…",
@@ -1797,7 +1800,7 @@
       "tabVocab": "📚 Kosakata ({voc})",
       "tabVibe": "🌡️ Gaya bicara ({vb})",
       "vocTitle": "Kosakata — {voc} kata penting",
-      "vocSub": "10 kategori × 100 kata yang sering dipakai. Ketuk 🔊 untuk mendengar kata, lalu frasa contohnya di 1.0x atau 0.8x. ⭐ menyimpan untuk nanti.",
+      "vocSub": "10 kategori × 400 kata yang sering dipakai. Ketuk 🔊 untuk mendengar kata, lalu frasa contohnya di 1.0x atau 0.8x. ⭐ menyimpan untuk nanti.",
       "vocSearch": "Cari Mandarin, pinyin, atau bahasa Indonesia…",
       "vocAll": "Semua · {n}",
       "vocSaved": "⭐ Tersimpan · {n}",
@@ -1945,7 +1948,7 @@
       "patEmptySearch": "Nenhum padrão corresponde à busca. Tente outra palavra.",
       "proNotePatterns": "Padrões PRO ({patP} de {pat}) são liberados com o MalPop Pro. {patS} padrões SAMPLE estão abertos agora.",
       "survTitle": "Sobrevivência em viagem — {surv} frases",
-      "survSub": "8 situações reais × 50 frases. Toque em 🔊 para ouvir, 🐢 para lento, ⭐ para salvar.",
+      "survSub": "8 situações reais × 125 frases. Toque em 🔊 para ouvir, 🐢 para lento, ⭐ para salvar.",
       "survAll": "Todos · {n}",
       "survSaved": "⭐ Salvos · {n}",
       "survSearch": "Buscar chinês, pinyin ou português…",
@@ -2069,7 +2072,7 @@
       "tabVocab": "📚 Vocabulário ({voc})",
       "tabVibe": "🌡️ Registro ({vb})",
       "vocTitle": "Vocabulário — {voc} palavras essenciais",
-      "vocSub": "10 categorias × 100 palavras frequentes. Toque em 🔊 para ouvir a palavra e depois a frase de exemplo a 1.0x ou 0.8x. ⭐ salva para depois.",
+      "vocSub": "10 categorias × 400 palavras frequentes. Toque em 🔊 para ouvir a palavra e depois a frase de exemplo a 1.0x ou 0.8x. ⭐ salva para depois.",
       "vocSearch": "Buscar chinês, pinyin ou português…",
       "vocAll": "Todos · {n}",
       "vocSaved": "⭐ Salvos · {n}",
@@ -2474,6 +2477,13 @@
     extend(I18N[l], I18N_V21[l]);
     I18N[l].proNoteConnectors = (I18N[l].glueProNoteT || '') + ' ' + (I18N[l].glueProNoteS || '');
   });
+  /* ═══════════════ i18n · v2.2 — 10,000-item club numbers (Glue Words 100 → 300 · Vocab × 400 · Survival × 125 · v2.2 live bar) ═══════════════ */
+  var I18N_V22 = {"en": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Glue Words (300)", "glueHeroKicker": "🔗 GLUE WORDS · 300 CONNECTORS, ADVERBS & PARTICLES", "glueHeroSub": "300 glue words — connectors, adverbs, particles, fillers and casual ↔ polite pairs. Each card gives a one-line plain meaning and a real example.", "glueHeroStats": "300 glue words · 5 categories · 15 sample words", "glueMetaHint": "15 sample words open to try · 285 more with Pro", "glueMetaPro": "All 300 glue words unlocked with Pro", "glueProNoteT": "Unlock the other 285 glue words with Pro", "glueProNoteS": "15 sample words are open to try — 285 more across 5 categories.", "glueLockAria": "Unlock this word and 284 more with MalPop Pro"}, "ko": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 연결어 (300)", "glueHeroKicker": "🔗 연결어 300 · 접속사·부사·조사·추임새·편한 말↔정중한 말", "glueHeroSub": "연결어 300개 — 접속사·부사·조사·추임새, 편한 말 ↔ 정중한 말 짝까지. 카드마다 한 줄 쉬운 뜻풀이와 실전 예문이 있어요.", "glueHeroStats": "연결어 300개 · 5개 분류 · 샘플 15개", "glueMetaHint": "샘플 15개는 지금 열려 있어요 · 285개는 Pro로", "glueMetaPro": "Pro로 300개 연결어 모두 열림", "glueProNoteT": "Pro로 나머지 285개 연결어 잠금 해제", "glueProNoteS": "샘플 15개가 열려 있어요 — 5개 분류에 285개가 더 있어요.", "glueLockAria": "MalPop Pro로 이 단어와 나머지 284개를 잠금 해제하세요"}, "ja": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 つなぎ言葉 (300)", "glueHeroKicker": "🔗 つなぎ言葉 300 · 接続詞・副詞・助詞・つなぎ表現・くだけた↔丁寧", "glueHeroSub": "つなぎ言葉 300 個 — 接続詞・副詞・助詞・つなぎ表現、くだけた言い方 ↔ 丁寧な言い方のペアまで。各カードに一行のやさしい意味と実例つき。", "glueHeroStats": "つなぎ言葉 300 個 · 5 カテゴリ · サンプル 15 個", "glueMetaHint": "サンプル 15 個は試せます · 残り 285 個は Pro で", "glueMetaPro": "Pro で 300 個すべてのつなぎ言葉が解放", "glueProNoteT": "Pro で残り 285 個のつなぎ言葉を解放", "glueProNoteS": "サンプル 15 個が試せます — 5 カテゴリにもう 285 個あります。", "glueLockAria": "MalPop Pro でこの言葉と残り 284 個を解放"}, "es": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Conectores (300)", "glueHeroKicker": "🔗 CONECTORES · 300 CONECTORES, ADVERBIOS Y PARTÍCULAS", "glueHeroSub": "300 palabras de enlace: conectores, adverbios, partículas, muletillas y pares informal ↔ formal. Cada tarjeta trae una explicación sencilla en una línea y un ejemplo real.", "glueHeroStats": "300 palabras de enlace · 5 categorías · 15 de muestra", "glueMetaHint": "15 palabras de muestra abiertas para probar · 285 más con Pro", "glueMetaPro": "Las 300 palabras de enlace desbloqueadas con Pro", "glueProNoteT": "Desbloquea las otras 285 palabras de enlace con Pro", "glueProNoteS": "15 palabras de muestra abiertas para probar — 285 más en 5 categorías.", "glueLockAria": "Desbloquea esta palabra y 284 más con MalPop Pro"}, "vi": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Từ nối (300)", "glueHeroKicker": "🔗 TỪ NỐI · 300 TỪ NỐI, TRẠNG TỪ & TRỢ TỪ", "glueHeroSub": "300 từ nối — từ nối, trạng từ, trợ từ, từ đệm và các cặp thân mật ↔ lịch sự. Mỗi thẻ có một dòng nghĩa bình thường và một ví dụ thực tế.", "glueHeroStats": "300 từ nối · 5 nhóm · 15 từ xem thử", "glueMetaHint": "15 từ xem thử · 285 từ nữa với Pro", "glueMetaPro": "Đã mở khóa cả 300 từ nối với Pro", "glueProNoteT": "Mở khóa 285 từ nối còn lại với Pro", "glueProNoteS": "15 từ xem thử đang mở — 285 từ nữa thuộc 5 nhóm.", "glueLockAria": "Mở khóa từ này và 284 từ nữa với MalPop Pro"}, "th": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 คำเชื่อม (300)", "glueHeroKicker": "🔗 คำเชื่อม · 300 คำเชื่อม คำวิเศษณ์ และคำช่วย", "glueHeroSub": "300 คำเชื่อม — คำเชื่อม คำวิเศษณ์ คำช่วย คำเติม และคู่กันเอง ↔ สุภาพ แต่ละการ์ดมีคำอธิบายสั้น ๆ หนึ่งบรรทัดและตัวอย่างจริง", "glueHeroStats": "300 คำเชื่อม · 5 หมวด · 15 ตัวอย่าง", "glueMetaHint": "15 คำตัวอย่างเปิดให้ลอง · อีก 285 ด้วย Pro", "glueMetaPro": "ปลดล็อกครบทั้ง 300 คำเชื่อมด้วย Pro", "glueProNoteT": "ปลดล็อกอีก 285 คำเชื่อมด้วย Pro", "glueProNoteS": "15 คำตัวอย่างเปิดให้ลอง — อีก 285 อยู่ใน 5 หมวด", "glueLockAria": "ปลดล็อกคำนี้และอีก 284 ด้วย MalPop Pro"}, "fr": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Mots-liens (300)", "glueHeroKicker": "🔗 MOTS-LIENS · 300 CONNECTEURS, ADVERBES ET PARTICULES", "glueHeroSub": "300 mots-liens — connecteurs, adverbes, particules, tics de langage et paires familier ↔ poli. Chaque carte donne une explication simple en une ligne et un exemple réel.", "glueHeroStats": "300 mots-liens · 5 catégories · 15 aperçus", "glueMetaHint": "15 mots d'aperçu à essayer · 285 de plus avec Pro", "glueMetaPro": "Les 300 mots-liens débloqués avec Pro", "glueProNoteT": "Débloquez les 285 autres mots-liens avec Pro", "glueProNoteS": "15 mots d'aperçu ouverts à l'essai — 285 de plus dans 5 catégories.", "glueLockAria": "Débloquez ce mot et 284 autres avec MalPop Pro"}, "de": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Bindewörter (300)", "glueHeroKicker": "🔗 BINDEWÖRTER · 300 KONNEKTOREN, ADVERBIEN & PARTIKELN", "glueHeroSub": "300 Bindewörter — Konnektoren, Adverbien, Partikeln, Füllwörter und Paare lässig ↔ höflich. Jede Karte gibt eine einfache Erklärung in einer Zeile und ein echtes Beispiel.", "glueHeroStats": "300 Bindewörter · 5 Kategorien · 15 Proben", "glueMetaHint": "15 Probenwörter zum Ausprobieren · 285 weitere mit Pro", "glueMetaPro": "Alle 300 Bindewörter mit Pro freigeschaltet", "glueProNoteT": "Die anderen 285 Bindewörter mit Pro freischalten", "glueProNoteS": "15 Probenwörter sind offen zum Ausprobieren — 285 weitere in 5 Kategorien.", "glueLockAria": "Dieses Wort und 284 weitere mit MalPop Pro freischalten"}, "id": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Kata Sambung (300)", "glueHeroKicker": "🔗 KATA SAMBUNG · 300 KATA SAMBUNG, KATA KETERANGAN & PARTIKEL", "glueHeroSub": "300 kata sambung — kata sambung, kata keterangan, partikel, kata pengisi, dan pasangan santai ↔ sopan. Tiap kartu memberi penjelasan singkat satu baris dan contoh nyata.", "glueHeroStats": "300 kata sambung · 5 kategori · 15 contoh", "glueMetaHint": "15 kata contoh bisa dicoba · 285 lagi dengan Pro", "glueMetaPro": "Semua 300 kata sambung terbuka dengan Pro", "glueProNoteT": "Buka 285 kata sambung lainnya dengan Pro", "glueProNoteS": "15 kata contoh terbuka untuk dicoba — 285 lagi di 5 kategori.", "glueLockAria": "Buka kata ini dan 284 lainnya dengan MalPop Pro"}, "pt": {"wpText": "cn.malpop.com · v2.2", "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.2", "tabConnectors": "🔗 Conectivos (300)", "glueHeroKicker": "🔗 CONECTIVOS · 300 CONECTIVOS, ADVÉRBIOS E PARTÍCULAS", "glueHeroSub": "300 conectivos — conectivos, advérbios, partículas, muletas e pares informal ↔ formal. Cada carta traz uma explicação simples em uma linha e um exemplo real.", "glueHeroStats": "300 conectivos · 5 categorias · 15 amostras", "glueMetaHint": "15 palavras de amostra abertas para testar · 285 mais com Pro", "glueMetaPro": "As 300 palavras liberadas com Pro", "glueProNoteT": "Libere os outros 285 conectivos com Pro", "glueProNoteS": "15 palavras de amostra abertas para testar — 285 mais em 5 categorias.", "glueLockAria": "Libere esta palavra e mais 284 com MalPop Pro"}};
+  LANGS.forEach(function (l) {
+    if (!I18N_V22[l]) return;
+    extend(I18N[l], I18N_V22[l]);
+    I18N[l].proNoteConnectors = (I18N[l].glueProNoteT || '') + ' ' + (I18N[l].glueProNoteS || '');
+  });
   function t(key) {
     var d = I18N[state.lang] || I18N.en;
     var v = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
@@ -2517,11 +2527,24 @@
     /* v2.0 · Regional & Dialects 160 → 200: +40 pack (data-dialects-pack2.js, loaded eagerly before app.js) */
     var pk = window.MALPOP_ZH_DIALECTS_PACK;
     if (pk && pk.items) pk.items.forEach(function (it) { items.push(it); });
+    /* v2.2 · Regional & Dialects 200 → 400: +200 pack (data-dialects-pack3.js, loaded eagerly before app.js) */
+    var pk3 = window.MALPOP_ZH_DIALECTS_PACK3;
+    if (pk3 && pk3.items) pk3.items.forEach(function (it) { items.push(it); });
     dialCache = { regions: base.regions || [], items: items };
     return dialCache;
   }
   function dialectRegion(id) { var r = null; dialectData().regions.forEach(function (x) { if (x.id === id) r = x; }); return r; }
-  function textbookData() { return window.MALPOP_ZH_TEXTBOOK || { items: [] }; }
+  var tbCache = null;
+  function textbookData() {
+    if (tbCache) return tbCache;
+    var base = window.MALPOP_ZH_TEXTBOOK || { items: [] };
+    var items = (base.items || []).slice();
+    /* v2.2 · Textbook vs Real 100 → 300: +200 pack (data-textbook-pack2.js, loaded eagerly before app.js) */
+    var pk2 = window.MALPOP_ZH_TEXTBOOK_PACK2;
+    if (pk2 && pk2.items) pk2.items.forEach(function (it) { items.push(it); });
+    tbCache = { items: items };
+    return tbCache;
+  }
   function placesData() { return window.MALPOP_ZH_PLACES || { items: [] }; }
   function cfoodData() { return window.MALPOP_ZH_CFOOD || { items: [] }; }
 
@@ -2620,14 +2643,19 @@
     var lv = { beginner: 0, travel: 0, daily: 0 };
     pt.forEach(function (x) { if (lv[x.level] != null) lv[x.level]++; });
     var patAll = pt.length + ((window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items) ? 0 : PAT_EXT_TOTAL);
+    /* v2.2 · lazy core packs (Vocab pack 5 +1,000 · Survival pack 4 +600): counts already show the full totals */
+    var v5 = vocabPack5Loaded() ? 0 : VOC_PACK5_TOTAL, v5s = vocabPack5Loaded() ? 0 : VOC_PACK5_SAMPLE;
+    var s4 = survPack4Loaded() ? 0 : SURV_PACK4_TOTAL, s4s = survPack4Loaded() ? 0 : SURV_PACK4_SAMPLE;
+    var vocAll = v.length + v5, vocSAll = tierCount(v) + v5s;
+    var survAll = sv.length + s4, survSAll = tierCount(sv) + s4s;
     return {
       tones: (py.tones || []).length, syl: (py.syllables || []).length,
       pat: patAll, patS: tierCount(pt), patP: patAll - tierCount(pt),
       patB: lv.beginner, patT: lv.travel, patD: lv.daily,
-      surv: sv.length, survS: tierCount(sv), survP: sv.length - tierCount(sv),
+      surv: survAll, survS: survSAll, survP: survAll - survSAll,
       dial: dl.length, dialS: tierCount(dl), dialP: dl.length - tierCount(dl),
       tb: tb.length, tbS: tierCount(tb), tbP: tb.length - tierCount(tb),
-      voc: v.length, vocS: tierCount(v), vocP: v.length - tierCount(v),
+      voc: vocAll, vocS: vocSAll, vocP: vocAll - vocSAll,
       vb: vb.length, vbS: tierCount(vb), vbP: vb.length - tierCount(vb),
       rz: rz.length, rzS: tierCount(rz), rzP: rz.length - tierCount(rz),
       pl: pl.length, cf: cf.length
@@ -2996,10 +3024,10 @@
   var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal', 'connectors', 'review', 'quiz'];
   function renderTab(tab) {
     if (tab === 'pinyin') renderPy();
-    else if (tab === 'vocab') renderVocab();
+    else if (tab === 'vocab') { if (vocabPack5Loaded()) renderVocab(); else ensureVocabPack(renderVocab); }
     else if (tab === 'vibe') renderVibe();
     else if (tab === 'patterns') renderPatterns();
-    else if (tab === 'survival') renderSurv();
+    else if (tab === 'survival') { if (survPack4Loaded()) renderSurv(); else ensureSurvivalPack(renderSurv); }
     else if (tab === 'dialects') renderDialects();
     else if (tab === 'textbook') renderTextbook();
     else if (tab === 'places') renderPlaces();
@@ -4178,6 +4206,21 @@
        data-literal-200.js (window.MALPOP_ZH_LITERAL · 200 pairs · 20 SAMPLE)
      data-rizz-200.js (window.MALPOP_ZH_RIZZ_PACKS · +170 lines → Love & Rizz 200) is loaded eagerly. */
   var PAT_EXT_TOTAL = 2000;
+  /* v2.2 · lazy core packs — fallback totals until the chunk arrives */
+  var VOC_PACK5_TOTAL = 1000, VOC_PACK5_SAMPLE = 50;
+  var SURV_PACK4_TOTAL = 600, SURV_PACK4_SAMPLE = 0;
+  var vocPackLoading = false, vocPackWaiters = [];
+  var survPackLoading = false, survPackWaiters = [];
+  function vocabPack5Loaded() {
+    var ps = window.MALPOP_ZH_VOCAB_PACKS || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'pack5-1000') return true;
+    return false;
+  }
+  function survPack4Loaded() {
+    var ps = window.MALPOP_ZH_SURVIVAL_PACKS || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'pack4-600') return true;
+    return false;
+  }
   var KLOOK_URL = 'https://saleinfo.co.kr/rO5HgH';
   var BZ = null, HM = null, LT = null, GL = null;
   var bizReady = false, bizLoading = false, bizWaiters = [];
@@ -4266,12 +4309,42 @@
     if (glueLoading) return;
     glueLoading = true;
     loadLazyScript('data-connectors-100.js', function () {
-      glueLoading = false; GL = window.MALPOP_ZH_CONNECTORS; glueReady = true;
-      var ws = glueWaiters; glueWaiters = [];
-      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[connectors]', e); } });
-      gsInvalidate();
-      document.dispatchEvent(new Event('malpop:connectors-ready'));
+      /* v2.2 · Glue Words 100 → 300: then load the +200 pack (data-connectors-pack2.js) */
+      loadLazyScript('data-connectors-pack2.js', function () {
+        glueLoading = false; GL = window.MALPOP_ZH_CONNECTORS; glueReady = true;
+        var ws = glueWaiters; glueWaiters = [];
+        ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[connectors]', e); } });
+        gsInvalidate();
+        document.dispatchEvent(new Event('malpop:connectors-ready'));
+      }, function () { glueLoading = false; console.error('MalPop Chinese: data-connectors-pack2.js failed to load'); });
     }, function () { glueLoading = false; console.error('MalPop Chinese: data-connectors-100.js failed to load'); });
+  }
+  /* ── v2.2 · lazy core packs: 📚 Vocab pack 5 (+1,000 → 4,000) · 🧳 Survival pack 4 (+600 → 1,000) ── */
+  function ensureVocabPack(cb) {
+    if (vocabPack5Loaded()) { if (cb) cb(); return; }
+    if (cb) vocPackWaiters.push(cb);
+    if (vocPackLoading) return;
+    vocPackLoading = true;
+    loadLazyScript('data-vocab-pack5.js', function () {
+      vocPackLoading = false; vocCache = null;
+      var ws = vocPackWaiters; vocPackWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-pack5]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:vocab-pack5-ready'));
+    }, function () { vocPackLoading = false; console.error('MalPop Chinese: data-vocab-pack5.js failed to load'); });
+  }
+  function ensureSurvivalPack(cb) {
+    if (survPack4Loaded()) { if (cb) cb(); return; }
+    if (cb) survPackWaiters.push(cb);
+    if (survPackLoading) return;
+    survPackLoading = true;
+    loadLazyScript('data-survival-pack4.js', function () {
+      survPackLoading = false; survCache = null;
+      var ws = survPackWaiters; survPackWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[survival-pack4]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:survival-pack4-ready'));
+    }, function () { survPackLoading = false; console.error('MalPop Chinese: data-survival-pack4.js failed to load'); });
   }
 
   /* ── 🔖 Bookmarks (this browser only · localStorage malpop_zh_bookmarks_v1) ── */
@@ -4304,7 +4377,13 @@
   function bizList() { return (BZ && BZ.items) ? BZ.items : []; }
   function humList() { return (HM && HM.items) ? HM.items : []; }
   function litList() { return (LT && LT.items) ? LT.items : []; }
-  function glueList() { return (GL && GL.items) ? GL.items : []; }
+  function glueList() {
+    var out = (GL && GL.items) ? GL.items.slice() : [];
+    /* v2.2 · Glue Words 100 → 300: +200 pack (data-connectors-pack2.js) */
+    var p2 = window.MALPOP_ZH_CONNECTORS_PACK2;
+    if (p2 && p2.items) p2.items.forEach(function (it) { out.push(it); });
+    return out;
+  }
   function bizCatLabel(cid) { return (BIZ_ICONS[cid] || '💼') + ' ' + t('bizCat_' + cid); }
   function humCatLabel(cid) { return (HUM_ICONS[cid] || '😂') + ' ' + t('humCat_' + cid); }
   function litCatLabel(cid) { return (LIT_ICONS[cid] || '🔄') + ' ' + t('litCat_' + cid); }
@@ -4705,6 +4784,7 @@
     if (!q.length) {
       /* the list may still be on its lazy file (Business · Humor · Natural · Patterns +2,000) — load then start */
       var waiting = (src === 'business' && !bizReady) || (src === 'humor' && !humReady) || (src === 'literal' && !litReady) || (src === 'connectors' && !glueReady) ||
+                    (src === 'vocab' && !vocabPack5Loaded()) || (src === 'survival' && !survPack4Loaded()) ||
                     (src === 'patterns' && !(window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items));
       if (waiting) {
         var again = function () { hfStart(src); };
@@ -4712,6 +4792,8 @@
         else if (src === 'humor') ensureHumor(again);
         else if (src === 'literal') ensureLiteral(again);
         else if (src === 'connectors') ensureConnectors(again);
+        else if (src === 'vocab') ensureVocabPack(again);
+        else if (src === 'survival') ensureSurvivalPack(again);
         else ensurePatExt(again);
         return;
       }
@@ -4896,6 +4978,8 @@
     ensureHumor(gsInvalidate);
     ensureLiteral(gsInvalidate);
     ensureConnectors(gsInvalidate);
+    ensureVocabPack(gsInvalidate);
+    ensureSurvivalPack(gsInvalidate);
     gsRender();
     var inp = $('#gSearchInput');
     if (inp) { try { inp.focus(); } catch (e) {} }
@@ -5924,6 +6008,10 @@
     /* v2.1 */
     ensureConnectors: ensureConnectors, glueList: glueList, renderConnectors: renderConnectors, glueFiltered: glueFiltered,
     connectorsData: function () { return GL; }, connectorsReady: function () { return glueReady; }, GS_LABEL: GS_LABEL,
+    /* v2.2 */
+    ensureVocabPack: ensureVocabPack, ensureSurvivalPack: ensureSurvivalPack,
+    vocabPack5Loaded: vocabPack5Loaded, survPack4Loaded: survPack4Loaded,
+    survivalData: survival, textbookData: textbookData,
     bmHas: bmHas, toggleBookmark: toggleBookmark, readBookmarks: readBookmarks,
     hfState: hf, hfStart: hfStart, hfPlay: hfPlay, hfClose: hfClose, hfPrev: hfPrev, hfNext: hfNext, hfCycleSpeed: hfCycleSpeed,
     micStart: micStart, micStop: micStop, micSupported: micSupported, MIC_LOCALE: MIC_LOCALE,
