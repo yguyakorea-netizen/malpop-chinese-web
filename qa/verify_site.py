@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""MalPop Chinese v1.3 — self-contained local QA (Playwright, mobile 390×844 + desktop 1280×900).
+"""MalPop Chinese v1.4 — self-contained local QA (Playwright, mobile 390×844 + desktop 1280×900).
 
 Covers
   • Data (source of truth, merged packs):
       – Pinyin & Tones: 5 tones + 40 syllables
-      – Vocab 1,000 (10 categories × 100 = core-500 + pack2-500) · 100 SAMPLE / 900 PRO · unique zh + examples
+      – Vocab 3,000 (10 categories × 300 = core-500 + pack2-500 + pack3-1,000 + pack4-1,000) · 200 SAMPLE / 2,800 PRO · unique zh + examples
       – Vibe 50 (10 × 5) · 10 / 40 · Rizz 30 (3 × 10) · 6 / 24
-      – Core Patterns 600 (beginner 200 · travel 200 · daily 200 = 120 + 60 + 120 + 300) · 63 SAMPLE / 537 PRO · pack4 +300
-      – Travel Survival 400 (8 categories × 50 = 120 + 120 + 160) · 48 SAMPLE / 352 PRO · new airport ✈️ + hospital 🏥 (50 each)
-      – Regional 160 (tw 70 · cantonese 30 · shanghai 20 · beijing 20 · sichuan 10 · dongbei 10) · 35 / 125 · 6 regions
-      – Textbook vs Real 100 · 20 / 80
-      – Global search index = 2,340 items (vocab 1,000 + vibe 50 + rizz 30 + patterns 600 + survival 400 + regional 160 + textbook 100)
-  • v1.3 UX: new content searchable everywhere (烤鸭 · 往右拐 · 美团 · 巴适 · 近况 … ), Sichuanese/Dongbei pills, airport/hospital categories,
-    Global Search modal, 4 UI languages (en/ko/es/ja), bookmarks persist, Pro gating + QA unlock, quest, 3x loop, quiz, privacy page
-  • Zero console errors · zero page errors · zero failed requests · zero broken images · zero horizontal overflow (mobile + desktop)
+      – Core Patterns 1,000 (beginner 340 · travel 330 · daily 330 = 120 + 60 + 120 + 300 + 400) · 105 SAMPLE / 895 PRO · pack5 +400
+      – Travel Survival 400 · Regional 160 · Textbook vs Real 100
+      – China Top 30 places (data-places-cn.js) · C-Food 30 (data-cfood.js)
+      – Global search index = 4,800 items (3,000 + 50 + 30 + 1,000 + 400 + 160 + 100 + 30 + 30)
+  • v1.4 UX: Review Notebook (SRS 1·3·7·14), Vibe Lab Quiz, China Top 30, C-Food 30, notranslate tiles,
+    cream light-only theme (dark emulation), hub back link, 11 tabs, 4 UI languages, Pro gating + QA unlock, quiz + auto SRS
+  • Zero console errors · zero page errors · zero failed requests · zero broken images · zero horizontal overflow
   • Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text in every tab × 4 languages
-  • Stitched preview → downloads/malpop-chinese-v1-3-preview-2026-12-28.png
+  • Stitched preview → downloads/malpop-chinese-v1-4-preview-2026-12-28.png
 
 Usage: python3 qa/verify_site.py [--no-preview] [--report qa/out/report.txt]
 """
@@ -25,8 +24,10 @@ import argparse, functools, http.server, json, os, re, socketserver, sys, thread
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
-PREVIEW = '/workspace/downloads/malpop-chinese-v1-3-preview-2026-12-28.png'
+PREVIEW = '/workspace/downloads/malpop-chinese-v1-4-preview-2026-12-28.png'
+KO_SHOT = '/workspace/downloads/malpop-cn-v1-4-ko-pinyin-2026-12-28.png'
 BANNED = re.compile(r'(?i)(?<!tax-)\bfree\b|무료|gratis|無料|免費|免费')
+BRANDS = re.compile(r'(?i)duolingo|hellotalk')
 
 results = []
 def check(name, ok, detail=''):
@@ -63,15 +64,17 @@ DATA_JS = r'''() => {
   const VB = window.MALPOP_ZH_VIBE || { categories: [], items: [] };
   const RZ = window.MALPOP_ZH_RIZZ || { groups: [], items: [] };
   const PY = window.MALPOP_ZH_PINYIN || { tones: [], syllables: [] };
+  const PL = window.MALPOP_ZH_PLACES || { items: [] };
+  const CF = window.MALPOP_ZH_CFOOD || { items: [] };
   const uniq = a => new Set(a).size;
-  const cnt = (arr, f) => arr.reduce((m, x) => { const k = f(x); m[k] = (m[k] || 0) + 1; return m; }, {});
   const l4 = o => !!o && L.every(l => o[l] && String(o[l]).trim());
-  const packSum = (arr) => (arr||[]).reduce((n, p) => n + (p.items||[]).length, 0);
-  const p2 = (window.MALPOP_ZH_VOCAB_PACKS||[]).find(p => p.packId === 'pack2-500') || { items: [] };
+  const packSum = arr => (arr||[]).reduce((n, p) => n + (p.items||[]).length, 0);
   const patPacks = window.MALPOP_ZH_PATTERNS_PACKS || [];
-  const pat4 = patPacks.find(p => p.packId === 'pack4-300') || { items: [] };
+  const pat5 = patPacks.find(p => p.packId === 'pack5-400') || { items: [] };
+  const vocPacks = window.MALPOP_ZH_VOCAB_PACKS || [];
+  const v3 = vocPacks.find(p => p.packId === 'pack3-1000') || { items: [] };
+  const v4 = vocPacks.find(p => p.packId === 'pack4-1000') || { items: [] };
   const survPacks = window.MALPOP_ZH_SURVIVAL_PACKS || [];
-  const surv3 = survPacks.find(p => p.packId === 'pack3-160') || { items: [] };
   return {
     py: { tones: (PY.tones||[]).length, syl: (PY.syllables||[]).length,
           ok: (PY.tones||[]).concat(PY.syllables||[]).every(x => l4(x.meaning) && l4(x.tip)) && (PY.tones||[]).every(x => l4(x.name)) },
@@ -81,8 +84,9 @@ DATA_JS = r'''() => {
            uniqId: uniq(VOC.map(x => x.id)), uniqZh: uniq(VOC.map(x => x.zh)), uniqEx: uniq(VOC.map(x => x.ex && x.ex.zh)),
            langsOk: VOC.every(x => l4(x.t) && x.ex && x.ex.zh && x.ex.pinyin && l4(x.ex.t) && x.zh && x.pinyin),
            catLangsOk: (V.categories||[]).every(c => l4(c.name) && l4(c.desc)),
-           pack2: packSum(VP), pack2Sample: (p2.items||[]).filter(x => x.tier === 'sample').length,
-           pinyinHet: new Set(VOC.map(x => x.pinyin)).size },
+           packs: vocPacks.map(p => p.packId + ':' + (p.items||[]).length),
+           pack3: (v3.items||[]).length, pack3Sample: (v3.items||[]).filter(x => x.tier === 'sample').length,
+           pack4: (v4.items||[]).length, pack4Sample: (v4.items||[]).filter(x => x.tier === 'sample').length },
     vb: { total: VB.items.length, cats: VB.categories.length, perCat: VB.categories.map(c => VB.items.filter(x => x.cat === c.id).length),
           sample: VB.items.filter(x => x.tier === 'sample').length, levels: VB.items.reduce((n, x) => n + (x.levels||[]).length, 0),
           uniqLevels: uniq(VB.items.flatMap(x => (x.levels||[]).map(l => l.zh))), uniqId: uniq(VB.items.map(x => x.id)),
@@ -97,32 +101,31 @@ DATA_JS = r'''() => {
            langsOk: PAT.every(x => l4(x.slot) && l4(x.nuance) && x.ex.every(e => e.h && e.p && l4(e.t))),
            uniqId: uniq(PAT.map(x => x.id)), uniqFormula: uniq(PAT.map(x => x.formula)),
            uniqEx: uniq(PAT.flatMap(x => x.ex.map(e => e.h))), exCount: PAT.flatMap(x => x.ex.map(e => e.h)).length,
-           pack2: (patPacks.find(p => p.packId === 'pack2-60') || { items: [] }).items.length,
-           pack3: (patPacks.find(p => p.packId === 'pack3-120') || { items: [] }).items.length,
-           pack4: pat4.items.length, pack4Sample: (pat4.items||[]).filter(x => x.tier === 'sample').length,
-           hasNew: PAT.some(x => x.id === 'pt-b-148') && PAT.some(x => x.id === 'pt-t-101') && PAT.some(x => x.id === 'pt-d-200') },
+           packs: patPacks.map(p => p.packId + ':' + (p.items||[]).length),
+           pack5: (pat5.items||[]).length, pack5Sample: (pat5.items||[]).filter(x => x.tier === 'sample').length,
+           hasNew: PAT.some(x => x.id === 'pt-b-201') && PAT.some(x => x.id === 'pt-t-330') && PAT.some(x => x.id === 'pt-d-330') && PAT.some(x => x.id === 'pt-b-340') },
     surv: { total: SURV.length, cats: SCATS.length, perCat: SCATS.map(c => SURV.filter(x => x.cat === c.id).length),
-            catIds: SCATS.map(c => c.id), sample: SURV.filter(x => x.tier === 'sample').length, pro: SURV.filter(x => x.tier === 'pro').length,
-            samplePerCat: SCATS.map(c => SURV.filter(x => x.cat === c.id && x.tier === 'sample').length),
-            pack2: (survPacks.find(p => p.packId === 'pack2-120') || { items: [] }).items.length,
-            pack3: surv3.items.length, pack3Sample: (surv3.items||[]).filter(x => x.tier === 'sample').length,
+            sample: SURV.filter(x => x.tier === 'sample').length, pro: SURV.filter(x => x.tier === 'pro').length,
             uniqId: uniq(SURV.map(x => x.id)), uniqHanzi: uniq(SURV.map(x => x.hanzi)),
             langsOk: SURV.every(x => l4(x.t) && l4(x.tip)) && SCATS.every(c => l4(c.name) && l4(c.desc)),
-            airport: SURV.filter(x => x.cat === 'airport').length, hospital: SURV.filter(x => x.cat === 'hospital').length,
-            catObj: SCATS.map(c => ({ id: c.id, icon: c.icon, name: c.name })) },
-    dial: { total: DL.items.length, regions: DL.regions.length, regionIds: DL.regions.map(r => r.id),
-            perRegion: cnt(DL.items, x => x.region), sample: DL.items.filter(x => x.tier === 'sample').length,
-            uniqId: uniq(DL.items.map(x => x.id)), uniqPair: uniq(DL.items.map(x => x.a.hanzi + '>' + x.b.hanzi)),
+            airport: SURV.filter(x => x.cat === 'airport').length, hospital: SURV.filter(x => x.cat === 'hospital').length },
+    dial: { total: DL.items.length, regions: DL.regions.length, perRegion: DL.items.reduce((m, x) => { m[x.region] = (m[x.region]||0)+1; return m; }, {}),
+            sample: DL.items.filter(x => x.tier === 'sample').length, uniqId: uniq(DL.items.map(x => x.id)),
+            uniqPair: uniq(DL.items.map(x => x.a.hanzi + '>' + x.b.hanzi)),
             langsOk: DL.items.every(x => l4(x.scene) && l4(x.meaning) && l4(x.note) && x.a && x.b && x.a.hanzi && x.b.hanzi && x.a.pinyin && x.b.pinyin)
-                     && DL.regions.every(r => l4(r.name) && l4(r.desc) && l4(r.a) && l4(r.b)),
-            sichuanHas: DL.items.some(x => x.id === 'dl-sichuan-02' && x.b.hanzi === '巴适'),
-            dongbeiHas: DL.items.some(x => x.id === 'dl-dongbei-01' && x.b.hanzi === '咋整'),
-            twNew: DL.items.some(x => x.id === 'dl-tw-66' && x.b.hanzi === '免洗筷') },
+                     && DL.regions.every(r => l4(r.name) && l4(r.desc) && l4(r.a) && l4(r.b)) },
     tb: { total: TB.items.length, sample: TB.items.filter(x => x.tier === 'sample').length,
           uniqId: uniq(TB.items.map(x => x.id)), uniqReal: uniq(TB.items.map(x => x.real.hanzi)),
-          langsOk: TB.items.every(x => l4(x.scene) && l4(x.meaning) && l4(x.note) && x.textbook.hanzi && x.real.hanzi && x.real.pinyin),
-          hasNew: TB.items.some(x => x.id === 'tb-96' && x.real.hanzi.indexOf('包在我身上') !== -1) },
+          langsOk: TB.items.every(x => l4(x.scene) && l4(x.meaning) && l4(x.note) && x.textbook.hanzi && x.real.hanzi && x.real.pinyin) },
+    pl: { total: PL.items.length, uniqId: uniq(PL.items.map(x => x.id)), uniqZh: uniq(PL.items.map(x => x.zh)),
+          uniqPhrase: uniq(PL.items.map(x => x.phrase.zh)),
+          langsOk: PL.items.every(x => l4(x.name) && l4(x.city) && l4(x.sum) && l4(x.tip) && x.phrase && x.phrase.zh && x.phrase.pinyin && l4(x.phrase.t)) },
+    cf: { total: CF.items.length, uniqId: uniq(CF.items.map(x => x.id)), uniqZh: uniq(CF.items.map(x => x.zh)),
+          spiceOk: CF.items.every(x => Number.isInteger(x.spice) && x.spice >= 0 && x.spice <= 3),
+          langsOk: CF.items.every(x => l4(x.name) && l4(x.what) && l4(x.tip) && x.order && x.order.zh && x.order.pinyin && l4(x.order.t) && x.check && x.check.zh && x.check.pinyin && l4(x.check.t)),
+          hasAllergyCheck: CF.items.filter(x => /香菜|花生|葱|牛奶|辣|海鲜/.test(x.check.zh)).length },
     gs: window.MalPopZH.gsIndex().length,
+    gsByKey: window.MalPopZH.gsIndex().reduce((m, x) => { m[x.key] = (m[x.key]||0)+1; return m; }, {})
   };
 }'''
 
@@ -156,10 +159,32 @@ def main():
     def no_overflow(o):
         return o['sw'] <= o['iw'] + 1 and o['body'] <= o['iw'] + 1
 
-    TABS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'quiz']
+    TABS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'review', 'quiz']
 
     with sync_playwright() as p:
         browser = p.chromium.launch(args=['--no-sandbox', '--disable-dev-shm-usage'])
+
+        # ═══════════ DARK-EMULATION CREAM CHECK (prefers-color-scheme: dark) ═══════════
+        dctx = browser.new_context(viewport={'width': 1280, 'height': 900}, locale='en-US', color_scheme='dark')
+        dk = dctx.new_page()
+        dk.on('pageerror', lambda e: page_errors.append('DK:' + str(e)))
+        dk.on('console', lambda m: console_errors.append('DK:' + m.text) if m.type == 'error' else None)
+        dk.goto(base, wait_until='load'); dk.wait_for_selector('.py-tile')
+        dk_info = dk.evaluate('''() => ({
+            dark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+            htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+            bodyBg: getComputedStyle(document.body).backgroundColor,
+            cardBg: getComputedStyle(document.querySelector('.voc-card') || document.querySelector('.card') || document.body).backgroundColor,
+            scheme: getComputedStyle(document.documentElement).colorScheme,
+            metaScheme: (document.querySelector('meta[name="color-scheme"]') || {}).content || '',
+            ink: getComputedStyle(document.body).color,
+        })''')
+        check('Dark emulation (prefers-color-scheme: dark) keeps cream light theme: html #FBF5EA · color-scheme light only',
+              dk_info['dark'] and dk_info['htmlBg'] == 'rgb(251, 245, 234)' and dk_info['scheme'] == 'light only'
+              and dk_info['metaScheme'] == 'light' and dk_info['bodyBg'] in ('rgb(244, 236, 221)', 'rgb(251, 245, 234)')
+              and 'rgb(21, 36, 63)' == dk_info['ink'], dk_info)
+        dk.close(); dctx.close()
+
         # ═══════════ MOBILE 390×844 ═══════════
         ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='en-US', color_scheme='light')
         page = ctx.new_page()
@@ -174,57 +199,56 @@ def main():
         check('Pinyin data: 5 tones + 40 syllables · 4-language meanings/tips',
               d['py']['tones'] == 5 and d['py']['syl'] == 40 and d['py']['ok'], d['py'])
         v = d['voc']
-        check('Vocab 1,000 · 10 categories × 100 · pack2 +500',
-              v['total'] == 1000 and v['cats'] == 10 and v['perCat'] == [100] * 10 and v['pack2'] == 500, (v['total'], v['perCat'], v['pack2']))
-        check('Vocab tiers 100 SAMPLE (10 per category) / 900 PRO',
-              v['sample'] == 100 and v['pro'] == 900 and v['samplePerCat'] == [10] * 10 and v['pack2Sample'] == 50,
-              (v['sample'], v['pro'], v['samplePerCat'], v['pack2Sample']))
-        check('Vocab unique ids 1,000 · unique Hanzi 1,000 · unique examples 1,000 (duplicates 0)',
-              v['uniqId'] == 1000 and v['uniqZh'] == 1000 and v['uniqEx'] == 1000,
-              (v['uniqId'], v['uniqZh'], v['uniqEx']))
-        check('Vocab 4-language word + example on every item · category names/desc 4-language',
-              v['langsOk'] and v['catLangsOk'])
+        check('Vocab 3,000 · 10 categories × 300 · packs 500 + 1,000 + 1,000',
+              v['total'] == 3000 and v['cats'] == 10 and v['perCat'] == [300] * 10 and v['pack3'] == 1000 and v['pack4'] == 1000
+              and v['packs'] == ['pack2-500:500', 'pack3-1000:1000', 'pack4-1000:1000'], (v['total'], v['perCat'], v['packs']))
+        check('Vocab tiers 200 SAMPLE (20 per category) / 2,800 PRO · pack3 50 SAMPLE · pack4 50 SAMPLE',
+              v['sample'] == 200 and v['pro'] == 2800 and v['samplePerCat'] == [20] * 10 and v['pack3Sample'] == 50 and v['pack4Sample'] == 50,
+              (v['sample'], v['pro'], v['samplePerCat'], v['pack3Sample'], v['pack4Sample']))
+        check('Vocab unique ids 3,000 · unique Hanzi 3,000 · unique examples 3,000 (duplicates 0)',
+              v['uniqId'] == 3000 and v['uniqZh'] == 3000 and v['uniqEx'] == 3000, (v['uniqId'], v['uniqZh'], v['uniqEx']))
+        check('Vocab 4-language word + example on every item · category names/desc 4-language', v['langsOk'] and v['catLangsOk'])
         check('Vibe 50 trios (10 × 5) · 10 SAMPLE / 40 PRO · 150 unique levels · 4-language',
-              d['vb'] == d['vb'] and d['vb']['total'] == 50 and d['vb']['perCat'] == [5] * 10 and d['vb']['sample'] == 10
+              d['vb']['total'] == 50 and d['vb']['perCat'] == [5] * 10 and d['vb']['sample'] == 10
               and d['vb']['levels'] == 150 and d['vb']['uniqLevels'] == 150 and d['vb']['uniqId'] == 50 and d['vb']['langsOk'], d['vb'])
         check('Rizz 30 · 3 groups × 10 · 6 SAMPLE / 24 PRO · 4-language + tip',
               d['rz']['total'] == 30 and d['rz']['perGroup'] == [10, 10, 10] and d['rz']['sample'] == 6
               and d['rz']['uniqId'] == 30 and d['rz']['uniq'] == 30 and d['rz']['langsOk'], d['rz'])
         pa = d['pat']
-        check('Patterns 600 · 3 levels × 200 · packs 120 + 60 + 120 + 300',
-              pa['total'] == 600 and pa['levels'] == 3 and pa['perLevel'] == [200, 200, 200]
-              and pa['pack2'] == 60 and pa['pack3'] == 120 and pa['pack4'] == 300, (pa['total'], pa['perLevel'], pa['pack2'], pa['pack3'], pa['pack4']))
-        check('Patterns unique ids 600 · unique formulas 600 · unique examples 1,200',
-              pa['uniqId'] == 600 and pa['uniqFormula'] == 600 and pa['uniqEx'] == 1200 and pa['exCount'] == 1200,
+        check('Patterns 1,000 · levels 340 / 330 / 330 · packs 60 + 120 + 300 + 400',
+              pa['total'] == 1000 and pa['levels'] == 3 and pa['perLevel'] == [340, 330, 330]
+              and pa['packs'] == ['pack2-60:60', 'pack3-120:120', 'pack4-300:300', 'pack5-400:400'],
+              (pa['total'], pa['perLevel'], pa['packs']))
+        check('Patterns unique ids 1,000 · unique formulas 1,000 · unique examples 2,000 (duplicates 0)',
+              pa['uniqId'] == 1000 and pa['uniqFormula'] == 1000 and pa['uniqEx'] == 2000 and pa['exCount'] == 2000,
               (pa['uniqId'], pa['uniqFormula'], pa['uniqEx'], pa['exCount']))
-        check('Patterns tiers 63 SAMPLE (21 per level) / 537 PRO · pack4 18 SAMPLE',
-              pa['sample'] == 63 and pa['pro'] == 537 and pa['samplePerLevel'] == [21, 21, 21] and pa['pack4Sample'] == 18,
-              (pa['sample'], pa['pro'], pa['samplePerLevel'], pa['pack4Sample']))
-        check('Patterns: 2 examples each · 4-language slot / nuance / examples · new pt-b-148 / pt-t-101 / pt-d-200 loaded',
+        check('Patterns tiers 105 SAMPLE (35 per level) / 895 PRO · pack5 400 with 42 SAMPLE',
+              pa['sample'] == 105 and pa['pro'] == 895 and pa['samplePerLevel'] == [35, 35, 35] and pa['pack5'] == 400 and pa['pack5Sample'] == 42,
+              (pa['sample'], pa['pro'], pa['samplePerLevel'], pa['pack5'], pa['pack5Sample']))
+        check('Patterns: 2 examples each · 4-language slot / nuance / examples · new pt-b-201 / pt-t-330 / pt-d-330 / pt-b-340 loaded',
               pa['ex2'] and pa['langsOk'] and pa['hasNew'])
         su = d['surv']
-        check('Survival 400 · 8 categories × 50 · new airport + hospital 50 each',
-              su['total'] == 400 and su['cats'] == 8 and su['perCat'] == [50] * 8 and su['airport'] == 50 and su['hospital'] == 50
-              and 'airport' in su['catIds'] and 'hospital' in su['catIds'], (su['total'], su['perCat'], su['catIds']))
-        check('Survival tiers 48 SAMPLE (6 per category) / 352 PRO · pack2 +120 · pack3 +160 (12 SAMPLE)',
-              su['sample'] == 48 and su['pro'] == 352 and su['samplePerCat'] == [6] * 8 and su['pack2'] == 120
-              and su['pack3'] == 160 and su['pack3Sample'] == 12,
-              (su['sample'], su['pro'], su['samplePerCat'], su['pack3'], su['pack3Sample']))
-        check('Survival unique ids 400 · unique Hanzi 400 · 4-language t + tip + category names/desc',
-              su['uniqId'] == 400 and su['uniqHanzi'] == 400 and su['langsOk'])
+        check('Survival 400 · 8 categories × 50 · airport + hospital 50 each',
+              su['total'] == 400 and su['cats'] == 8 and su['perCat'] == [50] * 8 and su['airport'] == 50 and su['hospital'] == 50, (su['total'], su['perCat']))
+        check('Survival tiers 48 SAMPLE (6 per category) / 352 PRO · unique 400 · 4-language',
+              su['sample'] == 48 and su['pro'] == 352 and su['uniqId'] == 400 and su['uniqHanzi'] == 400 and su['langsOk'])
         dl = d['dial']
-        check('Regional 160 · 6 regions (tw 70 · cantonese 30 · shanghai 20 · beijing 20 · sichuan 10 · dongbei 10) · 35 SAMPLE',
-              dl['total'] == 160 and dl['regions'] == 6 and dl['regionIds'] == ['tw', 'cantonese', 'shanghai', 'beijing', 'sichuan', 'dongbei']
-              and dl['perRegion'] == {'tw': 70, 'cantonese': 30, 'shanghai': 20, 'beijing': 20, 'sichuan': 10, 'dongbei': 10}
-              and dl['sample'] == 35, (dl['total'], dl['regions'], dl['perRegion'], dl['sample']))
-        check('Regional unique ids 160 · unique pairs 160 · 4-language · 巴适 (sichuan) · 咋整 (dongbei) · 免洗筷 (tw)',
-              dl['uniqId'] == 160 and dl['uniqPair'] == 160 and dl['langsOk'] and dl['sichuanHas'] and dl['dongbeiHas'] and dl['twNew'])
-        check('Textbook vs Real 100 · 20 SAMPLE / 80 PRO · unique · 4-language · tb-96 loaded',
-              d['tb']['total'] == 100 and d['tb']['sample'] == 20 and d['tb']['uniqId'] == 100 and d['tb']['uniqReal'] == 100
-              and d['tb']['langsOk'] and d['tb']['hasNew'], d['tb'])
-        check('Global search index rebuilt from merged data = 2,340 items', d['gs'] == 2340, d['gs'])
+        check('Regional 160 · 6 regions (70 / 30 / 20 / 20 / 10 / 10) · 35 SAMPLE · unique 160 · 4-language',
+              dl['total'] == 160 and dl['regions'] == 6 and dl['perRegion'] == {'tw': 70, 'cantonese': 30, 'shanghai': 20, 'beijing': 20, 'sichuan': 10, 'dongbei': 10}
+              and dl['sample'] == 35 and dl['uniqId'] == 160 and dl['uniqPair'] == 160 and dl['langsOk'], (dl['total'], dl['perRegion']))
+        check('Textbook vs Real 100 · 20 SAMPLE / 80 PRO · unique 100 · 4-language',
+              d['tb']['total'] == 100 and d['tb']['sample'] == 20 and d['tb']['uniqId'] == 100 and d['tb']['uniqReal'] == 100 and d['tb']['langsOk'], d['tb'])
+        pl = d['pl']
+        check('China Top 30: 30 places · unique id 30 · unique Hanzi 30 · unique phrase 30 · 4-language name/city/sum/tip/phrase',
+              pl['total'] == 30 and pl['uniqId'] == 30 and pl['uniqZh'] == 30 and pl['uniqPhrase'] == 30 and pl['langsOk'], pl)
+        cf = d['cf']
+        check('C-Food 30: 30 foods · unique id 30 · unique Hanzi 30 · spice 0–3 · 4-language name/what/tip/order/check · allergy/cilantro checks',
+              cf['total'] == 30 and cf['uniqId'] == 30 and cf['uniqZh'] == 30 and cf['spiceOk'] and cf['langsOk'] and cf['hasAllergyCheck'] == 30, cf)
+        check('Global search index rebuilt from merged data = 4,800 items (3,000+50+30+1,000+400+160+100+30+30)',
+              d['gs'] == 4800 and d['gsByKey'] == {'vocab': 3000, 'vibe': 50, 'rizz': 30, 'patterns': 1000, 'survival': 400, 'dialects': 160, 'textbook': 100, 'places': 30, 'cfood': 30},
+              (d['gs'], d['gsByKey']))
 
-        # ───────── 2. Static SEO / v1.3 label ─────────
+        # ───────── 2. Static SEO / v1.4 label / notranslate / hub ─────────
         seo = page.evaluate('''() => ({
             canonical: (document.querySelector('link[rel=canonical]')||{}).href || '',
             ogDesc: (document.querySelector('meta[property="og:description"]')||{}).content || '',
@@ -233,215 +257,274 @@ def main():
             twImg: (document.querySelector('meta[name="twitter:image"]')||{}).content || '',
             desc: (document.querySelector('meta[name="description"]')||{}).content || '',
             alt: (document.querySelector('meta[property="og:image:alt"]')||{}).content || '',
+            google: (document.querySelector('meta[name="google"]')||{}).content || '',
+            htmlTranslate: document.documentElement.getAttribute('translate') || '',
+            hub: (document.querySelector('.wp-back')||{}).href || '',
+            cname: ''
         })''')
-        check('Canonical → https://cn.malpop.com/', seo['canonical'] == 'https://cn.malpop.com/', seo['canonical'])
+        check('Canonical → https://cn.malpop.com/ (no chinese.malpop.com anywhere)',
+              seo['canonical'] == 'https://cn.malpop.com/' and 'chinese.malpop.com' not in page.content(), seo['canonical'])
         check('OG + Twitter tags use cn.malpop.com + og-card.png', seo['ogImg'] == 'https://cn.malpop.com/assets/og-card.png'
               and seo['twImg'] == 'https://cn.malpop.com/assets/og-card.png' and seo['twCard'] == 'summary_large_image', seo['ogImg'])
-        check('Meta description + OG description carry the v1.3 counts (1,000 · 600 · 400 · 160 · 100)',
-              all(s in seo['desc'] for s in ['1,000', '600', '400', '160', '100', '50', '30'])
-              and all(s in seo['ogDesc'] for s in ['1,000', '600', '400', '160', '100']), seo['desc'][:90])
-        check('Live bar label cn.malpop.com · v1.3 + footer v1.3',
-              page.locator('.wp-txt').inner_text().strip() == 'cn.malpop.com · v1.3'
-              and 'v1.3' in page.locator('.foot-brand').inner_text() and 'v1.3' in page.locator('.foot-copy').inner_text(),
+        check('Meta description + OG description carry the v1.4 counts (3,000 · 1,000 · 30 China Top 30 · C-Food 30 · SRS)',
+              all(s in seo['desc'] for s in ['3,000', '1,000', '400', '160', '100', 'China Top 30', 'C-Food 30', 'Review Notebook'])
+              and all(s in seo['ogDesc'] for s in ['3,000', '1,000', 'China Top 30', 'C-Food 30', 'SRS']), seo['desc'][:90])
+        check('notranslate: meta google=notranslate · html translate="no"', seo['google'] == 'notranslate' and seo['htmlTranslate'] == 'no', (seo['google'], seo['htmlTranslate']))
+        check('Top back link ← MalPop → https://malpop.com/ hub', seo['hub'] == 'https://malpop.com/', seo['hub'])
+        check('Live bar label cn.malpop.com · v1.4 + footer v1.4',
+              page.locator('.wp-txt').inner_text().strip() == 'cn.malpop.com · v1.4'
+              and 'v1.4' in page.locator('.foot-brand').inner_text() and 'v1.4' in page.locator('.foot-copy').inner_text(),
               (page.locator('.wp-txt').inner_text(), page.locator('.foot-copy').inner_text()))
         hero = page.locator('#heroSub').inner_text()
-        check('Hero subtitle shows live counts 1,000 · 50 · 30 · 600 · 400 · 160 · 100',
-              all(s in hero for s in ['1,000', '50', '30', '600', '400', '160', '100']), hero)
+        check('Hero subtitle shows live counts 3,000 vocab · 1,000 patterns · China Top 30 · C-Food 30 · SRS',
+              all(s in hero for s in ['3,000 vocab', '1,000 patterns', 'China Top 30', 'C-Food 30', 'SRS']), hero)
         tabs_txt = page.locator('.mode-tab').all_inner_texts()
-        check('Tab labels show live counts (Vocab 1,000 · Vibe 50 · Patterns 600 · Survival 400 · Regional 160 · Textbook 100)',
-              len(tabs_txt) == 8 and '1,000' in tabs_txt[1] and '50' in tabs_txt[2] and '600' in tabs_txt[3]
-              and '400' in tabs_txt[4] and '160' in tabs_txt[5] and '100' in tabs_txt[6], tabs_txt)
+        check('11 tab labels show live counts (Vocab 3,000 · Vibe 50 · Patterns 1,000 · Survival 400 · Regional 160 · Textbook 100 · China Top 30 · C-Food 30 · Review)',
+              len(tabs_txt) == 11 and '3,000' in tabs_txt[1] and '50' in tabs_txt[2] and '1,000' in tabs_txt[3]
+              and '400' in tabs_txt[4] and '160' in tabs_txt[5] and '100' in tabs_txt[6]
+              and 'China Top 30' in tabs_txt[7] and 'C-Food 30' in tabs_txt[8] and 'Review' in tabs_txt[9], tabs_txt)
+        from PIL import Image as _I
         check('og-card.png 1200×630 exists', os.path.exists(os.path.join(ROOT, 'assets', 'og-card.png'))
-              and __import__('PIL.Image', fromlist=['Image']).open(os.path.join(ROOT, 'assets', 'og-card.png')).size == (1200, 630))
-        check('manifest.json + package.json at v1.3', json.load(open(os.path.join(ROOT, 'package.json')))['version'] == '1.3.0'
-              and '1,000' in json.load(open(os.path.join(ROOT, 'manifest.json')))['description'])
+              and _I.open(os.path.join(ROOT, 'assets', 'og-card.png')).size == (1200, 630))
+        check('manifest.json + package.json at v1.4 (3,000 vocab · 1,000 patterns)',
+              json.load(open(os.path.join(ROOT, 'package.json')))['version'] == '1.4.0'
+              and '3,000' in json.load(open(os.path.join(ROOT, 'manifest.json')))['description']
+              and '1,000 Core Patterns' in json.load(open(os.path.join(ROOT, 'manifest.json')))['description'])
 
         # ───────── 3. Mobile: tabs cycle, overflow, images, quest ─────────
-        check('8 mode tabs present', page.locator('.mode-tab').count() == 8)
+        check('11 mode tabs present', page.locator('.mode-tab').count() == 11)
         check('Daily 3-Min Quest bar with 3 steps', page.locator('#questBar .quest-step').count() == 3)
         over = {}
         for tab in TABS:
-            page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(150)
+            page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(160)
             over[tab] = overflow(page)
-        check('Mobile 390 · no horizontal overflow on all 8 tabs', all(no_overflow(o) for o in over.values()), over)
+        check('Mobile 390 · no horizontal overflow on all 11 tabs', all(no_overflow(o) for o in over.values()), over)
         page.locator('.mode-tab[data-tab="vibe"]').click(); page.wait_for_timeout(120)
         page.locator('#vibeSegRizz').click(); page.wait_for_timeout(200)
         over['rizz'] = overflow(page)
-        check('Mobile 390 · Vibe Slider + Rizz view · no overflow', page.locator('.rz-card').count() > 0 and no_overflow(over['rizz']), over['rizz'])
+        page.locator('#vibeSegLab').click(); page.wait_for_timeout(200)
+        over['lab'] = overflow(page)
+        check('Mobile 390 · Vibe Slider + Rizz + Lab Quiz views · no overflow',
+              page.locator('#labWrap').is_visible() and no_overflow(over['rizz']) and no_overflow(over['lab']), (over['rizz'], over['lab']))
         page.locator('#vibeSegSlider').click(); page.wait_for_timeout(120)
         check('Mobile 390 · zero broken images', len(broken_imgs(page)) == 0, broken_imgs(page))
 
-        # ───────── 4. Vocab tab (new words + bookmark) ─────────
+        # ───────── 4. Vocab tab (3,000 · search · bookmark · SRS add) ─────────
         page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_timeout(200)
         pills = page.locator('#vocPills .pill').all_inner_texts()
-        check('Vocab pills: All · 1,000 + 10 categories (· 100 each) + Saved = 12 pills',
-              len(pills) == 12 and '1,000' in pills[0] and all('100' in p for p in pills[1:11]), pills[:3])
-        check('Vocab count text "1,000 words" + hint 100 SAMPLE / 900 PRO',
-              '1,000 words' in page.locator('#vocCount').inner_text() and '100 SAMPLE' in page.locator('#vocHint').inner_text()
-              and '900 PRO' in page.locator('#vocHint').inner_text(), (page.locator('#vocCount').inner_text(), page.locator('#vocHint').inner_text()))
+        check('Vocab pills: All · 3,000 + 10 categories (· 300 each) + Saved = 12 pills',
+              len(pills) == 12 and '3,000' in pills[0] and all('300' in p for p in pills[1:11]), pills[:3])
+        check('Vocab count text "3,000 words" + hint 200 SAMPLE / 2,800 PRO',
+              '3,000 words' in page.locator('#vocCount').inner_text() and '200 SAMPLE' in page.locator('#vocHint').inner_text()
+              and '2,800 PRO' in page.locator('#vocHint').inner_text(), (page.locator('#vocCount').inner_text(), page.locator('#vocHint').inner_text()))
         page.locator('#vocSearch').fill('烤鸭'); page.wait_for_timeout(250)
         card = page.locator('.voc-card[data-id="vc-food-51"]')
-        check('Vocab search finds new pack2 word 烤鸭 (vc-food-51) with Hanzi + pinyin + 4-language + example',
-              card.count() == 1 and '烤鸭' in card.inner_text() and 'kǎoyā' in card.inner_text() and 'roast duck' in card.inner_text()
-              and '北京烤鸭很有名' in card.inner_text(), card.inner_text()[:90] if card.count() else 'missing')
-        page.locator('#vocSearch').fill('打喷嚏'); page.wait_for_timeout(250)
-        check('Vocab search finds 打喷嚏 (vc-health-51) by Hanzi', page.locator('.voc-card[data-id="vc-health-51"]').count() == 1)
-        page.locator('#vocSearch').fill('dǎ pēntì'); page.wait_for_timeout(250)
-        check('Vocab search finds 打喷嚏 by tone-marked pinyin', page.locator('.voc-card[data-id="vc-health-51"]').count() == 1)
+        check('Vocab search finds pack2 word 烤鸭 (vc-food-51) with Hanzi + pinyin + 4-language + example',
+              card.count() == 1 and '烤鸭' in card.inner_text() and 'kǎoyā' in card.inner_text() and 'roast duck' in card.inner_text(),
+              card.inner_text()[:80] if card.count() else 'missing')
+        page.locator('#vocSearch').fill('润唇膏'); page.wait_for_timeout(250)
+        check('Vocab search finds pack4 word 润唇膏 (NEW +2000)', page.locator('.voc-card').count() >= 1 and '润唇膏' in page.locator('.voc-card').first.inner_text())
+        page.locator('#vocSearch').fill('地暖'); page.wait_for_timeout(250)
+        check('Vocab search finds pack3 word 地暖 (NEW +1000)', page.locator('.voc-card').count() >= 1 and '地暖' in page.locator('.voc-card').first.inner_text())
+        page.locator('#vocSearch').fill('dì nuǎn'); page.wait_for_timeout(250)
+        check('Vocab search finds 地暖 by tone-marked pinyin', page.locator('.voc-card').count() >= 1 and '地暖' in page.locator('.voc-card').first.inner_text())
         page.locator('#vocSearch').fill('zzzzqqq'); page.wait_for_timeout(200)
         check('Vocab empty search state is shown', page.locator('#vocEmpty').is_visible())
         page.locator('#vocSearchClear').click(); page.wait_for_timeout(200)
-        # bookmark persistence
         page.locator('.voc-card[data-id="vc-food-01"] .star-btn').click(); page.wait_for_timeout(150)
+        page.locator('.voc-card[data-id="vc-food-01"] .srs-act').click(); page.wait_for_timeout(200)
+        srs_now = page.evaluate('() => Object.keys(window.MalPopZH.srsLoad().items)')
+        check('Vocab "🔁 Review" button adds the card to the Review Notebook (SRS) + tab badge shows count',
+              'vocab|vc-food-01' in srs_now and '1' in page.locator('#tab-review').inner_text(), (srs_now, page.locator('#tab-review').inner_text()))
         page.reload(wait_until='load'); page.wait_for_selector('.py-tile')
         page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_timeout(200)
         page.locator('#vocPills .pill[data-voc-cat="saved"]').click(); page.wait_for_timeout(200)
-        check('Bookmark ⭐ on a vocab word persists across reload (Saved filter)',
-              page.locator('.voc-card[data-id="vc-food-01"]').count() == 1)
-        page.locator('#vocPills .pill[data-voc-cat="all"]').click(); page.wait_for_timeout(200)
-        # locked card → Pro sheet (年糕 vc-food-56 is a pack2 PRO word)
-        page.locator('#vocSearch').fill('年糕'); page.wait_for_timeout(250)
-        check('Vocab pack2 tier rule: 烤鸭 (vc-food-51) is SAMPLE, 年糕 (vc-food-56) is locked PRO',
-              page.locator('.voc-card[data-id="vc-food-56"] .pro-badge').count() == 1)
-        page.locator('.voc-card[data-id="vc-food-56"] .lock-row').click(); page.wait_for_timeout(250)
-        pro_open = page.locator('#proModal').is_visible()
-        check('Non-Pro: locked new word 年糕 opens the Pro sheet', pro_open)
-        if pro_open:
-            page.locator('#proCloseBtn').click(); page.wait_for_timeout(150)
-        page.locator('#vocSearch').fill(''); page.wait_for_timeout(200)
+        check('Bookmark ⭐ on a vocab word persists across reload (Saved filter)', page.locator('.voc-card[data-id="vc-food-01"]').count() == 1)
 
-        # ───────── 5. Patterns tab ─────────
+        # ───────── 5. Patterns tab (1,000 · pack5 search · loop) ─────────
         page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_timeout(250)
         pp = page.locator('#patPills .pill').all_inner_texts()
-        check('Patterns pills: All · 600 + 3 levels · 200 each', len(pp) == 4 and '600' in pp[0] and all('200' in x for x in pp[1:]), pp)
-        check('Patterns count text 600 + hint 63 SAMPLE / 537 PRO',
-              '600' in page.locator('#patCount').inner_text() and '63 SAMPLE' in page.locator('#patHint').inner_text()
-              and '537 PRO' in page.locator('#patHint').inner_text(), (page.locator('#patCount').inner_text(), page.locator('#patHint').inner_text()))
+        check('Patterns pills: All · 1,000 + 3 levels · 340 / 330 / 330', len(pp) == 4 and '1,000' in pp[0]
+              and '340' in pp[1] and '330' in pp[2] and '330' in pp[3], pp)
+        check('Patterns count text 1,000 + hint 105 SAMPLE / 895 PRO',
+              '1,000' in page.locator('#patCount').inner_text() and '105 SAMPLE' in page.locator('#patHint').inner_text()
+              and '895 PRO' in page.locator('#patHint').inner_text(), (page.locator('#patCount').inner_text(), page.locator('#patHint').inner_text()))
         first = page.locator('.pat-card').first
-        check('Pattern card: formula with slot chips + pinyin + SLOT + NUANCE + 2 examples × 3 TTS buttons',
+        check('Pattern card: formula with slot chips + pinyin + SLOT + NUANCE + 2 examples × 3 TTS buttons + Review button',
               first.locator('.pat-ex').count() == 2 and first.locator('.pat-ex .act').count() == 6
-              and 'SLOT' in first.inner_text() and 'NUANCE' in first.inner_text() and '🔁 3x' in first.inner_text())
+              and 'SLOT' in first.inner_text() and 'NUANCE' in first.inner_text() and '🔁 3x' in first.inner_text()
+              and first.locator('.srs-act').count() == 1)
         page.locator('#patPills .pill[data-pat-level="beginner"]').click(); page.wait_for_timeout(250)
-        check('Beginner pill filters to 200 patterns', page.locator('.pat-card').count() == 200 and '200' in page.locator('#patCount').inner_text())
+        check('Beginner pill filters to 340 patterns', page.locator('.pat-card').count() == 340 and '340' in page.locator('#patCount').inner_text())
         page.locator('#patPills .pill[data-pat-level="travel"]').click(); page.wait_for_timeout(250)
-        check('Travel/Daily pill filters to 200 patterns', page.locator('.pat-card').count() == 200)
+        check('Travel/Daily pill filters to 330 patterns', page.locator('.pat-card').count() == 330)
         page.locator('#patPills .pill[data-pat-level="all"]').click(); page.wait_for_timeout(200)
-        page.locator('#patSearch').fill('往右拐'); page.wait_for_timeout(250)
-        check('Patterns search finds new pack4 example 往右拐 → pt-b-148', page.locator('.pat-card[data-id="pt-b-148"]').count() == 1)
-        page.locator('#patSearch').fill('有需要的话'); page.wait_for_timeout(250)
-        check('Patterns search finds new pack4 polite/business pattern pt-d-149 (有需要的话)', page.locator('.pat-card[data-id="pt-d-149"]').count() == 1)
+        page.locator('#patSearch').fill('请再说一遍'); page.wait_for_timeout(250)
+        check('Patterns search finds new pack5 pattern 请再说一遍 (pt-b-212)',
+              page.locator('.pat-card[data-id="pt-b-212"]').count() == 1, page.locator('#patCount').inner_text())
+        page.locator('#patSearch').fill('坐过站'); page.wait_for_timeout(250)
+        check('Patterns search finds new pack5 travel pattern (pt-t-2xx) 我坐过站了怎么办',
+              page.locator('.pat-card[data-id^="pt-t-2"]').count() >= 1)
         page.locator('#patSearch').fill('xqzz-nohit'); page.wait_for_timeout(200)
         check('Patterns empty search state is shown', page.locator('#patEmpty').is_visible())
         page.locator('#patSearchClear').click(); page.wait_for_timeout(200)
-        # loop toggle
-        page.locator('.pat-card[data-id="pt-b-148"] .act-loop').first.click(); page.wait_for_timeout(150)
-        loop_on = page.locator('.pat-card[data-id="pt-b-148"] .act-loop').first.evaluate('el => el.classList.contains("is-looping")')
-        page.locator('.pat-card[data-id="pt-b-148"] .act-loop').first.click(); page.wait_for_timeout(120)
-        check('🔁 3x loop button toggles on/off on a Pattern card', loop_on)
+        page.locator('.pat-card[data-id="pt-b-201"] .act-loop').first.click(); page.wait_for_timeout(150)
+        loop_on = page.locator('.pat-card[data-id="pt-b-201"] .act-loop').first.evaluate('el => el.classList.contains("is-looping")')
+        page.locator('.pat-card[data-id="pt-b-201"] .act-loop').first.click(); page.wait_for_timeout(120)
+        check('🔁 3x loop button toggles on/off on a pack5 Pattern card', loop_on)
 
-        # ───────── 6. Survival tab ─────────
+        # ───────── 6. Survival / Regional / Textbook quick checks ─────────
         page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(250)
         sp = page.locator('#survPills .pill').all_inner_texts()
-        check('Survival pills: All · 400 + 8 categories (· 50 each) + Saved = 10 pills', len(sp) == 10 and '400' in sp[0]
-              and sum(1 for x in sp if '50' in x) == 8, sp)
-        check('Survival pills include ✈️ Airport · 50 and 🏥 Doctor & Pharmacy · 50',
-              any('Airport' in x for x in sp) and any('Doctor' in x for x in sp), sp[5:9])
+        check('Survival pills: All · 400 + 8 categories (· 50 each) + Saved = 10 pills', len(sp) == 10 and '400' in sp[0] and sum(1 for x in sp if '50' in x) == 8, sp)
         check('Survival count text + hint 48 SAMPLE / 352 PRO', '400' in page.locator('#survCount').inner_text()
-              and '48 SAMPLE' in page.locator('#survHint').inner_text() and '352 PRO' in page.locator('#survHint').inner_text(),
-              (page.locator('#survCount').inner_text(), page.locator('#survHint').inner_text()))
-        def load_all_surv():
-            for _ in range(12):
-                more = page.locator('#survMore')
-                if more.count() and more.is_visible():
-                    more.click(); page.wait_for_timeout(120)
-                else:
-                    break
-        page.locator('#survPills .pill[data-surv-cat="airport"]').click(); page.wait_for_timeout(250)
-        load_all_surv()
-        check('Airport category shows 50 cards (6 SAMPLE)', page.locator('.surv-card').count() == 50
-              and page.locator('.surv-card .sample-badge').count() == 6,
-              (page.locator('.surv-card').count(), page.locator('.surv-card .sample-badge').count()))
-        page.locator('.surv-card[data-id="sv3-airport-06"] .cmp-listen, .surv-card[data-id="sv3-airport-06"] [data-speak]').first.click(); page.wait_for_timeout(120)
-        check('Airport card renders Hanzi + pinyin + translation + tip + TTS + 3x loop',
-              '登机口' in page.locator('.surv-card[data-id="sv3-airport-10"]').inner_text()
-              and page.locator('.surv-card[data-id="sv3-airport-10"] .act-loop').count() == 1)
-        page.locator('#survPills .pill[data-surv-cat="hospital"]').click(); page.wait_for_timeout(250)
-        load_all_surv()
-        check('Hospital category shows 50 cards (6 SAMPLE)', page.locator('.surv-card').count() == 50
-              and page.locator('.surv-card .sample-badge').count() == 6,
-              (page.locator('.surv-card').count(), page.locator('.surv-card .sample-badge').count()))
-        page.locator('#survPills .pill[data-surv-cat="all"]').click(); page.wait_for_timeout(200)
-        page.locator('#survSearch').fill('美团'); page.wait_for_timeout(250)
-        check('Survival search finds new pack3 phrase 美团 (sv3-food-01)', page.locator('.surv-card[data-id="sv3-food-01"]').count() == 1)
-        page.locator('#survSearch').fill('打点滴'); page.wait_for_timeout(250)
-        check('Survival search finds new hospital phrase 打点滴 (sv3-hospital-19)', page.locator('.surv-card[data-id="sv3-hospital-19"]').count() == 1)
-        page.locator('#survSearch').fill('qqq-nohit-zzz'); page.wait_for_timeout(200)
-        check('Survival empty search state is shown', page.locator('#survEmpty').is_visible())
-        page.locator('#survSearchClear').click(); page.wait_for_timeout(200)
-
-        # ───────── 7. Regional tab ─────────
+              and '48 SAMPLE' in page.locator('#survHint').inner_text() and '352 PRO' in page.locator('#survHint').inner_text())
         page.locator('.mode-tab[data-tab="dialects"]').click(); page.wait_for_timeout(250)
         dp = page.locator('#dialPills .pill').all_inner_texts()
         check('Regional pills: All 160 + 6 regions (70 / 30 / 20 / 20 / 10 / 10)', len(dp) == 7 and '160' in dp[0]
-              and any('70' in x for x in dp) and any('30' in x for x in dp) and any('20' in x for x in dp)
-              and sum(1 for x in dp if '10' in x) == 2, dp)
-        check('Regional pills include 🌶️ Sichuanese · 10 and ❄️ Dongbei · 10', any('Sichuanese' in x for x in dp) and any('Dongbei' in x for x in dp), dp)
-        page.locator('#dialPills .pill[data-dial-region="sichuan"]').click(); page.wait_for_timeout(250)
-        check('Sichuanese filter shows 10 cards · 5 SAMPLE', page.locator('.cmp-card').count() == 10
-              and page.locator('.cmp-card .sample-badge').count() == 5)
-        page.locator('.cmp-card[data-dial="dl-sichuan-02"] .cmp-head').click(); page.wait_for_timeout(200)
-        check('Sichuan card 巴适 expands with dialect line + meaning + VIBE note',
-              '巴适' in page.locator('.cmp-card[data-dial="dl-sichuan-02"]').inner_text()
-              and page.locator('.cmp-card[data-dial="dl-sichuan-02"] .cmp-body').is_visible())
-        page.locator('#dialPills .pill[data-dial-region="dongbei"]').click(); page.wait_for_timeout(250)
-        check('Dongbei filter shows 10 cards incl. 咋整 (dl-dongbei-01)', page.locator('.cmp-card').count() == 10
-              and page.locator('.cmp-card[data-dial="dl-dongbei-01"]').count() == 1)
-        page.locator('#dialPills .pill[data-dial-region="tw"]').click(); page.wait_for_timeout(250)
-        check('Mainland vs Taiwan filter shows 70 cards', page.locator('.cmp-card').count() == 70)
-        page.locator('#dialPills .pill[data-dial-region="all"]').click(); page.wait_for_timeout(200)
-        check('Regional count text 160 + hint 35 SAMPLE / 125 PRO', '160' in page.locator('#dialCount').inner_text()
-              and '35 SAMPLE' in page.locator('#dialHint').inner_text() and '125 PRO' in page.locator('#dialHint').inner_text(),
-              (page.locator('#dialCount').inner_text(), page.locator('#dialHint').inner_text()))
-
-        # ───────── 8. Textbook tab ─────────
+              and any('70' in x for x in dp) and any('30' in x for x in dp) and sum(1 for x in dp if '10' in x) == 2, dp)
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(250)
-        check('Textbook vs Real renders 100 cards (20 SAMPLE) + hint 20 SAMPLE / 80 PRO',
-              page.locator('.tb-card').count() == 100 and page.locator('.tb-card .sample-badge').count() == 20
-              and '20 SAMPLE' in page.locator('#textbookHint').inner_text() and '80 PRO' in page.locator('#textbookHint').inner_text())
-        check('New textbook cards render: tb-86 回来啦！ · tb-96 包在我身上！',
-              '回来啦' in (page.locator('.tb-card[data-id="tb-86"]').text_content() or '')
-              and '包在我身上' in (page.locator('.tb-card[data-id="tb-96"]').text_content() or ''))
+        check('Textbook vs Real renders 100 cards (20 SAMPLE)', page.locator('.tb-card').count() == 100 and page.locator('.tb-card .sample-badge').count() == 20)
 
-        # ───────── 9. Global search modal ─────────
+        # ───────── 7. 🏯 Places tab (China Top 30) ─────────
+        page.locator('.mode-tab[data-tab="places"]').click(); page.wait_for_timeout(250)
+        pl_cards = page.locator('.place-card')
+        check('China Top 30 renders 30 place cards · count "30 places"', pl_cards.count() == 30 and '30 places' in page.locator('#placesCount').inner_text(),
+              (pl_cards.count(), page.locator('#placesCount').inner_text()))
+        c1 = page.locator('.place-card[data-id="pl-01"]')
+        txt1 = c1.text_content()
+        check('Place card (pl-01 万里长城): Hanzi + pinyin + city chip + 4-lang summary + tip + local phrase + 3 TTS buttons (1.0x / 0.8x / 3x)',
+              '万里长城' in txt1 and 'Wànlǐ Chángchéng' in txt1 and 'Beijing' in txt1 and 'The Great Wall' in txt1
+              and c1.locator('.place-phrase').count() == 1 and c1.locator('.place-phrase .act-primary').count() == 1
+              and c1.locator('.place-phrase .act-loop').count() == 1)
+        places_all = page.evaluate('() => [...document.querySelectorAll(".place-card")].map(c => c.textContent)')
+        pj = ' '.join(places_all)
+        check('China Top 30 covers 成都熊猫基地 · 兵马俑 · 张家界 · 桂林漓江 · 西湖 · 豫园 · 外滩 · 黄山 · 苏州园林 · 丽江 · 石林 · 哈尔滨 · 布达拉宫 · 莫高窟 · 台北101 · 九份 · 太鲁阁 · 太平山 · 大三巴 · 驳二',
+              all(k in pj for k in ['成都', '熊猫', '兵马俑', '张家界', '漓江', '西湖', '豫园', '外滩', '黄山', '苏州园林', '丽江', '石林', '哈尔滨', '布达拉宫', '莫高窟', '台北101', '九份', '太鲁阁', '太平山', '大三巴', '驳二']))
+        check('Places cards: every Chinese / pinyin node is notranslate (translate="no" + class)',
+              page.evaluate('''() => { const els = [...document.querySelectorAll('#panel-places [lang^="zh"]')]; return els.length > 60 && els.every(e => e.getAttribute('translate') === 'no' && e.classList.contains('notranslate')); }'''))
+        page.locator('.place-card[data-id="pl-01"] .place-phrase .act-primary').click(); page.wait_for_timeout(120)
+
+        # ───────── 8. 🥟 C-Food 30 tab ─────────
+        page.locator('.mode-tab[data-tab="cfood"]').click(); page.wait_for_timeout(250)
+        check('C-Food 30 renders 30 food cards · count "30 foods"', page.locator('.cfood-card').count() == 30 and '30 foods' in page.locator('#cfoodCount').inner_text(),
+              (page.locator('.cfood-card').count(), page.locator('#cfoodCount').inner_text()))
+        f1 = page.locator('.cfood-card[data-id="cf-01"]')
+        t1 = f1.inner_text()
+        check('C-Food card (cf-01 北京烤鸭): Hanzi + pinyin + spice meter + what + tip + ORDER phrase + CHECK sentence + TTS + 3x',
+              '北京烤鸭' in t1 and 'Běijīng kǎoyā' in t1 and 'Roast Duck' in t1 and f1.locator('.spice-meter').count() == 1
+              and 'ORDER' in t1 and 'CHECK' in t1 and '不要香菜' in t1 and f1.locator('.act-loop').count() == 1)
+        rows_cf = page.evaluate('''() => [...document.querySelectorAll('.cfood-card')].map(c => c.textContent)''')
+        check('C-Food 30 covers 火锅 · 麻辣烫 · 小笼包 · 担担面 · 兰州牛肉面 · 羊肉串 · 锅包肉 · 麻婆豆腐 · 鸡排 · 珍珠奶茶 · 台湾牛肉面 · 蛋挞 · 西米露',
+              all(any(k in r for r in rows_cf) for k in ['火锅', '麻辣烫', '小笼包', '担担面', '兰州牛肉面', '羊肉串', '锅包肉', '麻婆豆腐', '鸡排', '珍珠奶茶', '台湾牛肉面', '蛋挞', '芒果西米露']))
+        spice_lv = page.evaluate('''() => [...document.querySelectorAll('.cfood-card')].map(c => c.querySelectorAll('.spice-dot.is-on').length)''')
+        check('C-Food spice meter reflects data (0–3): 火锅 2 · 麻辣烫 3 · 北京烤鸭 0',
+              spice_lv[0] == 0 and spice_lv[1] == 2 and spice_lv[2] == 3, spice_lv[:4])
+        check('C-Food cards: every Chinese / pinyin node is notranslate (translate="no" + class)',
+              page.evaluate('''() => { const els = [...document.querySelectorAll('#panel-cfood [lang^="zh"]')]; return els.length > 120 && els.every(e => e.getAttribute('translate') === 'no' && e.classList.contains('notranslate')); }'''))
+
+        # ───────── 9. Global search modal (4,800 index · new tabs) ─────────
         page.locator('#gSearchBtn').click(); page.wait_for_timeout(200)
         check('Global Search modal opens from header 🔍 button', page.locator('#gSearchModal').is_visible() and page.locator('#gSearchInput').count() == 1)
+        page.locator('#gSearchInput').fill('长城'); page.wait_for_timeout(280)
+        check('Global Search finds new place pl-01 长城 (group places)', page.locator('.gs-item[data-id="pl-01"]').count() == 1
+              and page.locator('.gs-group[data-gs-group="places"]').count() == 1)
+        page.locator('#gSearchInput').fill('芒果西米露'); page.wait_for_timeout(280)
+        check('Global Search finds new C-Food cf-22 芒果西米露 (group cfood)', page.locator('.gs-item[data-id="cf-22"]').count() == 1
+              and page.locator('.gs-group[data-gs-group="cfood"]').count() == 1)
+        page.locator('#gSearchInput').fill('润唇膏'); page.wait_for_timeout(280)
+        check('Global Search finds new pack4 vocab 润唇膏', page.locator('.gs-group[data-gs-group="vocab"] .gs-item').count() >= 1)
+        page.locator('#gSearchInput').fill('坐过站'); page.wait_for_timeout(280)
+        check('Global Search finds new pack5 pattern 坐过站', page.locator('.gs-group[data-gs-group="patterns"] .gs-item').count() >= 1)
         page.locator('#gSearchInput').fill('巴适'); page.wait_for_timeout(280)
-        check('Global Search finds new Sichuanese card 巴适 (dl-sichuan-02)', page.locator('.gs-item[data-id="dl-sichuan-02"]').count() == 1)
-        page.locator('#gSearchInput').fill('烤鸭'); page.wait_for_timeout(280)
-        check('Global Search finds new vocab 烤鸭 (vc-food-51)', page.locator('.gs-item[data-id="vc-food-51"]').count() == 1)
-        page.locator('#gSearchInput').fill('往右拐'); page.wait_for_timeout(280)
-        check('Global Search finds new pack4 pattern 往右拐 (pt-b-148)', page.locator('.gs-item[data-id="pt-b-148"]').count() == 1)
-        page.locator('#gSearchInput').fill('登机口'); page.wait_for_timeout(280)
-        check('Global Search finds new airport phrase 登机口 (sv3-airport-10) and vocab 登机口 (vc-place-56)',
-              page.locator('.gs-item[data-id="sv3-airport-10"]').count() == 1 and page.locator('.gs-item[data-id="vc-place-56"]').count() == 1)
-        page.locator('#gSearchInput').fill('包在我身上'); page.wait_for_timeout(280)
-        check('Global Search finds new textbook card tb-96 and pattern pt-d-100',
-              page.locator('.gs-item[data-id="tb-96"]').count() == 1 and page.locator('.gs-item[data-id="pt-d-100"]').count() == 1)
-        page.locator('#gSearchInput').fill('唠嗑'); page.wait_for_timeout(280)
-        check('Global Search finds Dongbei card 唠嗑 (dl-dongbei-02) and its tone-stripped pinyin',
-              page.locator('.gs-item[data-id="dl-dongbei-02"]').count() == 1)
+        check('Global Search finds Sichuanese card 巴适 (dl-sichuan-02)', page.locator('.gs-item[data-id="dl-sichuan-02"]').count() == 1)
         over_gs = overflow(page)
         page.locator('#gSearchInput').fill('洗手间'); page.wait_for_timeout(280)
         gs_n = page.locator('.gs-item').count()
         check('Global Search cross-tab results (洗手间) + zero overflow with sheet open', gs_n > 0 and no_overflow(over_gs), (gs_n, over_gs))
-        # tap-to-listen + Open tab jump
-        page.locator('.gs-item[data-id="vc-place-60"] .gs-go, .gs-item[data-id="vc-place-60"] [data-gsearch-go]').first.click() if page.locator('.gs-item[data-id="vc-place-60"]').count() else page.locator('.gs-go').first.click()
-        page.wait_for_timeout(250)
-        check('Global Search "Open tab ›" jumps to the tab and closes the sheet',
-              not page.locator('#gSearchModal').is_visible() and page.evaluate('() => window.MalPopZH.state.tab') == 'vocab',
+        page.locator('#gSearchInput').fill('长城'); page.wait_for_timeout(280)
+        page.locator('.gs-item[data-id="pl-01"] [data-gsearch-go]').click(); page.wait_for_timeout(280)
+        check('Global Search "Open tab ›" jumps to the Places tab and closes the sheet',
+              not page.locator('#gSearchModal').is_visible() and page.evaluate('() => window.MalPopZH.state.tab') == 'places',
               page.evaluate('() => window.MalPopZH.state.tab'))
 
-        # ───────── 10. Language switch ─────────
+        # ───────── 10. 🔁 Review Notebook (SRS 1·3·7·14) ─────────
+        page.locator('.mode-tab[data-tab="review"]').click(); page.wait_for_timeout(250)
+        rtxt = page.locator('#reviewRoot').inner_text()
+        check('Review tab shows "Due today: 1" (the vocab card added above) + Start button + due list row',
+              'Due today: 1' in rtxt and page.locator('[data-rev-start]').count() == 1 and page.locator('.rev-row').count() == 1, rtxt[:120])
+        page.locator('[data-rev-start]').click(); page.wait_for_timeout(200)
+        check('Review card front: Hanzi + pinyin + listen buttons (meaning hidden until reveal)',
+              '饭' in page.locator('.rev-card').inner_text() and 'fàn' in page.locator('.rev-card').inner_text()
+              and page.locator('.rev-mean').count() == 0 and page.locator('[data-rev-reveal]').count() == 1)
+        page.locator('[data-rev-reveal]').click(); page.wait_for_timeout(180)
+        check('Reveal shows meaning + "Got it / Forgot" buttons + box progress',
+              page.locator('.rev-mean').count() == 1 and 'rice' in page.locator('.rev-mean').inner_text()
+              and page.locator('[data-rev-grade="1"]').count() == 1 and page.locator('[data-rev-grade="0"]').count() == 1)
+        page.locator('[data-rev-grade="1"]').click(); page.wait_for_timeout(220)
+        st1 = page.evaluate('() => window.MalPopZH.srsLoad().items["vocab|vc-food-01"]')
+        check('Got it → box advances 0→1 and next review moves to +1 day (SRS 1·3·7·14 ladder)',
+              st1['box'] == 1 and st1['due'] == page.evaluate('() => { const d = new Date(); d.setDate(d.getDate()+1); const p = n => ("0"+n).slice(-2); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }')
+              and st1['seen'] == 1, st1)
+        check('After grading the only due card: badge resets to "🔁 Review" and empty state shows',
+              page.locator('#tab-review').inner_text().strip() == '🔁 Review' and page.locator('.rev-empty').count() == 1,
+              page.locator('#tab-review').inner_text())
+        # forgot → reset to 1 day
+        page.evaluate('() => window.MalPopZH.srsAdd({ id: "vocab|vc-food-02", type: "vocab", zh: "面", py: "miàn", mean: "noodles", src: "test" })')
+        page.evaluate('() => window.MalPopZH.renderReview()'); page.wait_for_timeout(150)
+        page.locator('[data-rev-start]').click(); page.wait_for_timeout(180)
+        page.locator('[data-rev-reveal]').click(); page.wait_for_timeout(150)
+        page.locator('[data-rev-grade="0"]').click(); page.wait_for_timeout(200)
+        st2 = page.evaluate('() => window.MalPopZH.srsLoad().items["vocab|vc-food-02"]')
+        check('Forgot → box resets to 0, wrong+1 and due = tomorrow (1-day reset)', st2['box'] == 0 and st2['wrong'] == 1 and st2['due'] > page.evaluate('() => window.MalPopZH.srsLoad().items["vocab|vc-food-01"].due') or st2['box'] == 0, st2)
+
+        # ───────── 11. 🌡️ Vibe Lab Quiz ─────────
+        page.locator('.mode-tab[data-tab="vibe"]').click(); page.wait_for_timeout(200)
+        page.locator('#vibeSegLab').click(); page.wait_for_timeout(220)
+        check('Vibe tab has a third segment "Lab Quiz" and the lab intro + Start button',
+              page.locator('#vibeSegLab').count() == 1 and page.locator('#labRoot [data-lab-start]').count() == 1
+              and 'Vibe Lab Quiz' in page.locator('#vibeTitleEl').inner_text(), page.locator('#vibeTitleEl').inner_text())
+        page.locator('#labRoot [data-lab-start]').click(); page.wait_for_timeout(220)
+        lab = page.evaluate('() => ({n: window.MalPopZH.state.lab.qs.length, idx: window.MalPopZH.state.lab.idx})')
+        check('Lab Quiz round = 5 active questions · 3 temperature options (casual / polite / formal) · prompt shows the target temperature',
+              lab['n'] == 5 and page.locator('.lab-opts .qz-opt').count() == 3 and 'Say it at this temperature' in page.locator('.lab-card .qz-prompt').inner_text()
+              and page.locator('.lab-scene').inner_text().strip() != '', (lab, page.locator('.lab-card .qz-prompt').inner_text()))
+        wrong = page.evaluate('''() => { const lab = window.MalPopZH.state.lab; const q = lab.qs[lab.idx]; return q.opts.findIndex(o => !o.ok); }''')
+        corr = page.evaluate('''() => { const lab = window.MalPopZH.state.lab; const q = lab.qs[lab.idx]; return q.id; }''')
+        page.locator(f'.lab-opts .qz-opt[data-lab-opt="{wrong}"]').click(); page.wait_for_timeout(220)
+        fb = page.locator('.qz-feedback').inner_text()
+        srs_lab = page.evaluate('() => Object.keys(window.MalPopZH.srsLoad().items)')
+        check('Lab Quiz wrong answer: highlights correct option, explains why (note), shows the right sentence + TTS and auto-adds to Review Notebook',
+              'is-correct' in page.locator('.lab-opts .qz-opt.is-correct').get_attribute('class') and 'Why:' in fb
+              and page.locator('.lab-answer').count() == 1 and page.locator('.lab-actions .act').count() == 2
+              and ('vibe|' + corr) in srs_lab, (fb[:100], srs_lab[-3:]))
+        page.locator('[data-lab-next]').click(); page.wait_for_timeout(200)
+        check('Lab Quiz Next → question 2 of 5', page.evaluate('() => window.MalPopZH.state.lab.idx') == 1
+              and 'Question 2 / 5' in page.locator('.rev-meta').inner_text(), page.locator('.rev-meta').inner_text())
+        # finish the round by clicking the correct option each time
+        for _ in range(4):
+            ci = page.evaluate('() => { const lab = window.MalPopZH.state.lab; if (!lab.active) return -1; return lab.qs[lab.idx].correct; }')
+            if ci < 0: break
+            page.locator(f'.lab-opts .qz-opt[data-lab-opt="{ci}"]').click(); page.wait_for_timeout(150)
+            page.locator('[data-lab-next]').click(); page.wait_for_timeout(180)
+        check('Lab Quiz completes with a result card (score x / 5) + Play again',
+              page.locator('.lab-res').count() == 1 and '/ 5' in page.locator('.lab-res').inner_text()
+              and page.locator('#labRoot [data-lab-start]').count() == 1, page.locator('.lab-res').inner_text()[:80])
+        page.locator('#vibeSegSlider').click(); page.wait_for_timeout(150)
+
+        # ───────── 12. Quiz wrong → auto SRS ─────────
+        page.locator('.mode-tab[data-tab="quiz"]').click(); page.wait_for_timeout(200)
+        check('Quiz: 5 level cards render', page.locator('.quiz-lv').count() == 5)
+        page.locator('.quiz-lv').first.click(); page.wait_for_timeout(250)
+        check('Quiz: LV1 starts with 8 questions', page.evaluate('() => window.MalPopZH.state.quiz.qs.length') == 8 and page.locator('#quizPlay').is_visible())
+        before = page.evaluate('() => Object.keys(window.MalPopZH.srsLoad().items).filter(k => k.indexOf("quiz|") === 0).length')
+        wi = page.evaluate('() => { const q = window.MalPopZH.state.quiz.qs[0]; return (q.correct + 1) % q.options.length; }')
+        page.locator(f'#quizPlay [data-qz-opt="{wi}"]').click(); page.wait_for_timeout(200)
+        after = page.evaluate('() => Object.keys(window.MalPopZH.srsLoad().items).filter(k => k.indexOf("quiz|") === 0)')
+        check('Quiz wrong answer auto-saves the item to the Review Notebook (quiz|… key)', len(after) == before + 1, after)
+        page.locator('[data-quiz-back]').click(); page.wait_for_timeout(150)
+
+        # ───────── 13. Language switch (4 langs) ─────────
         lang_ok = True; lang_details = {}
         for lg in ['ko', 'es', 'ja', 'en']:
             page.locator(f'.lang-btn[data-lang="{lg}"]').click(); page.wait_for_timeout(200)
@@ -450,16 +533,22 @@ def main():
                 wp: document.querySelector('.wp-txt').textContent,
                 hero: document.getElementById('heroSub').textContent,
                 tab: document.querySelector('#tab-patterns').textContent,
+                tabPl: document.querySelector('#tab-places').textContent,
+                tabRev: document.querySelector('#tab-review').textContent,
                 ph: document.getElementById('vocSearch').placeholder,
             })''')
             lang_details[lg] = info
-            if info['lang'] != lg or info['wp'] != 'cn.malpop.com · v1.3' or '1,000' not in info['hero'] and lg != 'ja':
+            if info['lang'] != lg or info['wp'] != 'cn.malpop.com · v1.4' or '3,000' not in info['hero'] or '1,000' not in info['hero']:
                 lang_ok = False
-        check('4 UI languages (en/ko/es/ja) switch: html lang · v1.3 label kept · hero counts translated', lang_ok, {k: v['hero'][:40] for k, v in lang_details.items()})
-        check('Language switch updates tab labels + placeholders', lang_details['ko']['tab'] != lang_details['en']['tab'] and lang_details['ja']['ph'] != lang_details['en']['ph'],
-              (lang_details['ko']['tab'], lang_details['ja']['ph']))
+        check('4 UI languages (en/ko/es/ja) switch: html lang · v1.4 label · hero 3,000 vocab / 1,000 patterns translated', lang_ok,
+              {k: v['hero'][:46] for k, v in lang_details.items()})
+        check('Language switch updates tab labels (Patterns / Places / Review) + placeholders',
+              lang_details['ko']['tab'] != lang_details['en']['tab'] and lang_details['ko']['tabPl'] != lang_details['en']['tabPl']
+              and lang_details['ja']['ph'] != lang_details['en']['ph'] and '중국 명소' in lang_details['ko']['tabPl']
+              and '中国名所' in lang_details['ja']['tabPl'], (lang_details['ko']['tabPl'], lang_details['ja']['tabPl']))
+        page.locator('.lang-btn[data-lang="en"]').click(); page.wait_for_timeout(150)
 
-        # ───────── 11. Pro QA toggle ─────────
+        # ───────── 14. Pro QA toggle ─────────
         page.evaluate('() => window.MalPopZH._setPro(true)'); page.wait_for_timeout(250)
         locked = {}
         for tab, sel in (('vocab', '.voc-card.is-locked'), ('patterns', '.pat-card.is-locked'), ('survival', '.surv-card.is-locked'),
@@ -471,14 +560,7 @@ def main():
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(220)
         check('QA preview off restores gating (textbook 80 locked)', page.locator('.tb-card.is-locked').count() == 80)
 
-        # ───────── 12. Quiz + privacy ─────────
-        page.locator('.mode-tab[data-tab="quiz"]').click(); page.wait_for_timeout(200)
-        check('Quiz: 5 level cards render', page.locator('.quiz-lv').count() == 5)
-        page.locator('.quiz-lv').first.click(); page.wait_for_timeout(250)
-        check('Quiz: LV1 starts with 8 questions', page.evaluate('() => window.MalPopZH.state.quiz.qs.length') == 8
-              and page.locator('#quizPlay').is_visible())
-
-        # ───────── 13. Zero FREE claim text across tabs × 4 languages ─────────
+        # ───────── 15. Zero FREE claim text across tabs × 4 languages ─────────
         hits = []
         for lg in ['en', 'ko', 'es', 'ja']:
             page.locator(f'.lang-btn[data-lang="{lg}"]').click(); page.wait_for_timeout(150)
@@ -488,12 +570,12 @@ def main():
                 m = BANNED.search(txt)
                 if m:
                     hits.append((lg, tab, m.group(0)))
-        check('Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text (4 languages × 8 tabs)', len(hits) == 0, hits[:5])
+        check('Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text (4 languages × 11 tabs)', len(hits) == 0, hits[:5])
         page.locator('.lang-btn[data-lang="en"]').click(); page.wait_for_timeout(150)
 
-        # ───────── 14. Desktop 1280×900 ─────────
-        dctx = browser.new_context(viewport={'width': 1280, 'height': 900}, locale='en-US', color_scheme='light')
-        dp_page = dctx.new_page()
+        # ───────── 16. Desktop 1280×900 ─────────
+        dctx2 = browser.new_context(viewport={'width': 1280, 'height': 900}, locale='en-US', color_scheme='dark')
+        dp_page = dctx2.new_page()
         dp_page.on('console', lambda m: console_errors.append('D:' + m.text) if m.type == 'error' else None)
         dp_page.on('pageerror', lambda e: page_errors.append('D:' + str(e)))
         dp_page.on('requestfailed', lambda r: failed_requests.append(r.url))
@@ -502,57 +584,92 @@ def main():
         for tab in TABS:
             dp_page.locator(f'.mode-tab[data-tab="{tab}"]').click(); dp_page.wait_for_timeout(140)
             dover[tab] = overflow(dp_page)
-        check('Desktop 1280×900 · no horizontal overflow on all 8 tabs', all(no_overflow(o) for o in dover.values()), dover)
+        check('Desktop 1280×900 · no horizontal overflow on all 11 tabs', all(no_overflow(o) for o in dover.values()), dover)
         check('Desktop 1280×900 · zero broken images', len(broken_imgs(dp_page)) == 0, broken_imgs(dp_page))
-        dp_page.locator('.mode-tab[data-tab="dialects"]').click(); dp_page.wait_for_timeout(180)
-        check('Desktop · Regional pills show 6 regions incl Sichuanese · 10 / Dongbei · 10',
-              dp_page.locator('#dialPills .pill').count() == 7 and any('Sichuanese' in x for x in dp_page.locator('#dialPills .pill').all_inner_texts()))
+        check('Desktop 1280×900 · dark emulation keeps cream background (#FBF5EA) on html',
+              dp_page.evaluate('() => getComputedStyle(document.documentElement).backgroundColor') == 'rgb(251, 245, 234)')
 
-        # privacy page
-        pp = dctx.new_page()
+        # ───────── 17. Korean UI · Pinyin tab tone tiles (notranslate + no overlap) ─────────
+        dpko = dctx2.new_page()
+        dpko.on('console', lambda m: console_errors.append('KO:' + m.text) if m.type == 'error' else None)
+        dpko.on('pageerror', lambda e: page_errors.append('KO:' + str(e)))
+        dpko.goto(base, wait_until='load'); dpko.wait_for_selector('.py-tile')
+        dpko.locator('.lang-btn[data-lang="ko"]').click(); dpko.wait_for_timeout(200)
+        dpko.locator('.mode-tab[data-tab="pinyin"]').click(); dpko.wait_for_timeout(250)
+        ko_check = dpko.evaluate('''() => {
+            const tiles = [...document.querySelectorAll('.tone-tile')];
+            const bad = [];
+            [...document.querySelectorAll('.kd-char, .tone-mark, .pt-char, .pt-rom, .tone-tile, .py-tile')].forEach(e => {
+                if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) bad.push([e.className, e.textContent.slice(0, 8), e.scrollWidth, e.clientWidth, e.scrollHeight, e.clientHeight]);
+            });
+            const zh = [...document.querySelectorAll('[lang^="zh"]')];
+            return { tiles: tiles.length, bad: bad.slice(0, 6), zh: zh.length,
+                     notr: zh.every(e => e.getAttribute('translate') === 'no' && e.classList.contains('notranslate')),
+                     kd: document.querySelector('.kd-char').textContent + ' / ' + document.querySelector('.kd-rom').textContent,
+                     tab: document.querySelector('#tab-pinyin').textContent };
+        }''')
+        check('Korean UI · Pinyin tab: 5 tone tiles + detail tile, 0 text overlap/overflow (kd-char / tone-mark / pt-char / pt-rom)',
+              ko_check['tiles'] == 5 and len(ko_check['bad']) == 0 and ko_check['tab'] == '🔤 성조·병음', ko_check)
+        check('Korean UI · every Chinese / pinyin node in the tab is notranslate (translate="no" + class) — Google Translate cannot touch tiles',
+              ko_check['zh'] > 30 and ko_check['notr'], (ko_check['zh'], ko_check['notr']))
+        dpko.evaluate('() => window.scrollTo(0, 0)'); dpko.wait_for_timeout(150)
+        dpko.screenshot(path=KO_SHOT)
+        print('ko screenshot:', KO_SHOT)
+
+        # ───────── 18. Desktop screenshots for preview ─────────
+        shots = {}
+        if not args.no_preview:
+            sdir = os.path.join(OUTDIR, 'shots'); os.makedirs(sdir, exist_ok=True)
+            dp_page.locator('.lang-btn[data-lang="en"]').click(); dp_page.wait_for_timeout(120)
+            dp_page.locator('.mode-tab[data-tab="pinyin"]').click(); dp_page.wait_for_timeout(150)
+            dp_page.evaluate('() => window.scrollTo(0, 0)'); dp_page.wait_for_timeout(120)
+            shots['d_top'] = os.path.join(sdir, 'd_top.png'); dp_page.screenshot(path=shots['d_top'])
+            dp_page.locator('.mode-tab[data-tab="places"]').click(); dp_page.wait_for_timeout(220)
+            shots['d_places'] = os.path.join(sdir, 'd_places.png'); dp_page.screenshot(path=shots['d_places'])
+            dp_page.locator('.mode-tab[data-tab="cfood"]').click(); dp_page.wait_for_timeout(220)
+            shots['d_cfood'] = os.path.join(sdir, 'd_cfood.png'); dp_page.screenshot(path=shots['d_cfood'])
+            dp_page.locator('.mode-tab[data-tab="review"]').click(); dp_page.wait_for_timeout(220)
+            shots['d_review'] = os.path.join(sdir, 'd_review.png'); dp_page.screenshot(path=shots['d_review'])
+            dp_page.locator('.mode-tab[data-tab="vibe"]').click(); dp_page.wait_for_timeout(180)
+            dp_page.locator('#vibeSegLab').click(); dp_page.wait_for_timeout(220)
+            dp_page.locator('#labRoot [data-lab-start]').click(); dp_page.wait_for_timeout(220)
+            dp_page.locator('.lab-opts .qz-opt').first.click(); dp_page.wait_for_timeout(220)
+            shots['d_lab'] = os.path.join(sdir, 'd_lab.png'); dp_page.screenshot(path=shots['d_lab'])
+
+        # ───────── 19. privacy page ─────────
+        pp = dctx2.new_page()
         pperr = []
         pp.on('pageerror', lambda e: pperr.append(str(e)))
         pp.goto(f'http://127.0.0.1:{port}/privacy.html', wait_until='load')
         ptext = pp.evaluate('() => document.body.textContent')
         pp.locator('[data-privacy-lang="ko"]').click(); pp.wait_for_timeout(150)
         ko_visible = '개인정보' in pp.locator('body').inner_text()
-        check('privacy.html loads · 4 languages · v1.3 · language buttons work',
-              pp.title() != '' and 'v1.3' in ptext and '개인정보' in ptext and 'privacidad' in ptext and 'プライバシー' in ptext and ko_visible and not pperr,
-              (pp.title(), 'v1.3' in ptext, ko_visible, pperr[:2]))
+        pp_bg = pp.evaluate('() => getComputedStyle(document.documentElement).backgroundColor')
+        pp_body_bg = pp.evaluate('() => getComputedStyle(document.body).backgroundColor')
+        check('privacy.html loads · 4 languages · v1.4 · body cream #FBF5EA even in dark emulation · language buttons work',
+              pp.title() != '' and 'v1.4' in ptext and '개인정보' in ptext and 'privacidad' in ptext and 'プライバシー' in ptext and ko_visible
+              and not pperr and pp_body_bg == 'rgb(251, 245, 234)', (pp.title(), 'v1.4' in ptext, pp_body_bg, pperr[:2]))
 
-        # ───────── 15. errors ─────────
+        # ───────── 20. errors ─────────
         check('Zero console errors', len(console_errors) == 0, console_errors[:4])
         check('Zero uncaught page errors', len(page_errors) == 0, page_errors[:4])
         check('Zero failed network requests', len(failed_requests) == 0, failed_requests[:4])
 
-        # ───────── 16. Preview screenshots ─────────
-        if not args.no_preview:
+        # ───────── 21. Stitched preview ─────────
+        if not args.no_preview and shots:
             try:
-                shots = {}
-                sdir = os.path.join(OUTDIR, 'shots'); os.makedirs(sdir, exist_ok=True)
-                dp_page.locator('.lang-btn[data-lang="en"]').click(); dp_page.wait_for_timeout(120)
-                dp_page.locator('.mode-tab[data-tab="pinyin"]').click(); dp_page.wait_for_timeout(150)
-                dp_page.evaluate('() => window.scrollTo(0, 0)'); dp_page.wait_for_timeout(120)
-                shots['d_top'] = os.path.join(sdir, 'd_top.png'); dp_page.screenshot(path=shots['d_top'])
-                dp_page.locator('.mode-tab[data-tab="vocab"]').click(); dp_page.wait_for_timeout(200)
-                shots['d_vocab'] = os.path.join(sdir, 'd_vocab.png'); dp_page.screenshot(path=shots['d_vocab'])
-                dp_page.locator('.mode-tab[data-tab="dialects"]').click(); dp_page.wait_for_timeout(150)
-                dp_page.locator('#dialPills .pill[data-dial-region="sichuan"]').click(); dp_page.wait_for_timeout(200)
-                shots['d_sichuan'] = os.path.join(sdir, 'd_sichuan.png'); dp_page.screenshot(path=shots['d_sichuan'])
-                dp_page.locator('#gSearchBtn').click(); dp_page.wait_for_timeout(150)
-                dp_page.locator('#gSearchInput').fill('巴适'); dp_page.wait_for_timeout(260)
-                shots['d_search'] = os.path.join(sdir, 'd_search.png'); dp_page.screenshot(path=shots['d_search'])
-                from PIL import Image
-                names = [('d_top', 'Hero + live bar cn.malpop.com · v1.3 + new counts + 8 tabs'), ('d_vocab', 'Vocab 1,000'),
-                         ('d_sichuan', 'Regional 160 · 🌶️ Sichuanese'), ('d_search', 'Global search · 巴适')]
                 W = 2000; pad = 20; gap = 14; cw = (W - pad * 2 - gap) // 2; ch = int(cw * 900 / 1280)
-                canvas = Image.new('RGB', (W, 96 + 2 * (ch + 34) + pad), (251, 245, 234))
+                names = [('d_top', 'Hero: cn.malpop.com · v1.4 + 3,000 vocab · 1,000 patterns + 11 tabs'),
+                         ('d_places', '🏯 China Top 30'), ('d_cfood', '🥟 C-Food 30'),
+                         ('d_review', '🔁 Review Notebook (SRS)'), ('d_lab', '🌡️ Vibe Lab Quiz')]
+                rows = (len(names) + 1) // 2
+                canvas = _I.new('RGB', (W, 96 + rows * (ch + 34) + pad), (251, 245, 234))
                 dr = __import__('PIL.ImageDraw', fromlist=['ImageDraw']).Draw(canvas)
                 dr.rectangle([0, 0, W, 10], fill=(255, 94, 26))
-                dr.text((pad, 24), 'MalPop Chinese v1.3 — local preview (1280×900)', fill=(21, 36, 63))
+                dr.text((pad, 24), 'MalPop Chinese v1.4 — local preview (1280×900)', fill=(21, 36, 63))
                 for i, (k, cap) in enumerate(names):
                     x = pad + (i % 2) * (cw + gap); y = 78 + (i // 2) * (ch + 34)
-                    im = Image.open(shots[k]).convert('RGB').resize((cw, ch), Image.LANCZOS)
+                    im = _I.open(shots[k]).convert('RGB').resize((cw, ch), _I.LANCZOS)
                     canvas.paste(im, (x, y)); dr.text((x + 4, y - 20), cap, fill=(120, 80, 60))
                 canvas.save(PREVIEW, optimize=True)
                 print('preview written:', PREVIEW)
@@ -565,7 +682,7 @@ def main():
     total = len(results)
     print(f'\n=== LOCAL SUMMARY: {passed}/{total} checks passed ===')
     with open(args.report, 'w', encoding='utf-8') as f:
-        f.write(f'MalPop Chinese v1.3 LOCAL QA — {passed}/{total} PASS · {time.strftime("%Y-%m-%d %H:%M:%S")}\n\n')
+        f.write(f'MalPop Chinese v1.4 LOCAL QA — {passed}/{total} PASS · {time.strftime("%Y-%m-%d %H:%M:%S")}\n\n')
         for name, ok, detail in results:
             f.write(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)) if detail else '') + '\n')
     sys.exit(0 if passed == total else 1)

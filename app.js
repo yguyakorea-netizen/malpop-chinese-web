@@ -1,8 +1,8 @@
-/* MalPop Chinese v1.3 — app logic
+/* MalPop Chinese v1.4 — app logic
    Pure vanilla JS. No external requests, no CDN.
-   Data files: data-pinyin.js · data-patterns.js + pack2 + pack3 + pack4 (600) ·
+   Data files: data-pinyin.js · data-patterns.js + pack2..pack5 (1,000) · data-places-cn.js (30) · data-cfood.js (30) ·
    data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
-               · data-vocab.js + data-vocab-pack2.js (1,000 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
+               · data-vocab.js + pack2 + pack3 + pack4 (3,000 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
    TTS: Web Speech API (zh-CN / zh-TW / zh-HK) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -11,7 +11,8 @@
   var LS = {
     lang: 'malpop_zh_lang_v1', phon: 'malpop_zh_phon_v1', pro: 'malpop_zh_pro_v1',
     streak: 'malpop_zh_streak_v1', saved: 'malpop_zh_saved_v1', quiz: 'malpop_zh_quiz_v1',
-    quest: 'malpop_zh_quest_v1', vocSaved: 'malpop_zh_vocab_saved_v1', vibeSaved: 'malpop_zh_vibe_saved_v1'
+    quest: 'malpop_zh_quest_v1', vocSaved: 'malpop_zh_vocab_saved_v1', vibeSaved: 'malpop_zh_vibe_saved_v1',
+    srs: 'malpop_zh_srs_v1'
   };
   var store = {
     get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
@@ -31,6 +32,8 @@
     dialRegion: 'all', dialOpen: null,
     saved: {},
     gsQuery: '',
+    review: { active: false, queue: [], idx: 0, revealed: false, done: false },
+    lab: { active: false, qs: [], idx: 0, answered: false, chosen: -1, score: 0, done: false },
     quest: { date: '', listen: 0, save: 0, quiz: 0, done: false },
     quiz: { view: 'levels', level: null, qs: [], idx: 0, score: 0, answered: false, chosen: -1 }
   };
@@ -50,11 +53,11 @@
   /* ═══════════════ i18n (4 learner UI languages: EN · KO · ES · JA) ═══════════════ */
   var I18N = {
     en: {
-      wpText: 'cn.malpop.com · v1.3',
+      wpText: 'cn.malpop.com · v1.4',
       langAria: 'Learner language',
       streakOne: '🔥 Day 1 streak', streakMany: '🔥 {n}-day streak',
       heroTitle: 'Speak real Chinese,<br>one pop at a time.',
-      heroSub: '5 tones + 40 syllables · {voc} vocab · {vb} vibe · {rz} rizz · {pat} patterns · {surv} survival · {dial} regional · {tb} textbook vs real',
+      heroSub: '5 tones + 40 syllables · {voc} vocab · {pat} patterns · {vb} vibe · {rz} rizz · {surv} survival · {dial} regional · {tb} textbook vs real · {pl} China Top 30 · {cf} C-Food 30 · 🔁 SRS',
       phonTitle: 'Pinyin', phonSample: '“nǐ hǎo” style',
       tabPinyin: '🔤 Pinyin & Tones', tabPatterns: '🧩 Patterns ({pat})', tabSurvival: '🧳 Survival ({surv})', tabDialects: '🌏 Regional ({dial})', tabTextbook: '📚 Textbook vs Real ({tb})', tabQuiz: '🎮 Quiz · 5 LV',
       tabAria: 'Modes',
@@ -127,7 +130,7 @@
       soonToast: 'Pro opens at launch — enjoy the SAMPLE items for now.',
       close: 'Close',
       footTerms: 'Terms: educational preview. SAMPLE items are open to browse; PRO items unlock with MalPop Pro. All phrases are original content, not copied from textbooks, shows or any publisher.',
-      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
+      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
       ttsUnsupported: 'Speech is not available on this browser — read the pinyin aloud instead.',
       questTitle: '🔥 Daily 3-Min Quest', questAria: 'Daily 3-minute quest', questProgress: '{n} / 3 done',
       questListen: 'Listen 3 times', questSave: 'Save 1 bookmark', questQuiz: 'Finish 1 quiz',
@@ -153,14 +156,29 @@
       gsearchTitle: '🔍 Search everything', gsearchPh: 'Search Hanzi, pinyin or your language…',
       gsearchHint: '{n} matches across all tabs', gsearchEmpty: 'No matches — try another word.', gsearchStart: 'Type a word in Chinese, pinyin or your language to search all tabs at once.',
       gsearchGo: 'Open tab',
-      gsVocab: '📚 Vocab', gsVibe: '🌡️ Vibe', gsRizz: '💘 Rizz', gsPatterns: '🧩 Patterns', gsSurvival: '🧳 Survival', gsDialects: '🌏 Regional', gsTextbook: '📚 Textbook vs Real',
+            tabPlaces: '🏯 China Top 30', tabCfood: '🥟 C-Food 30', tabReview: '🔁 Review', tabReviewN: '🔁 Review ({n})',
+      placesTitle: 'China Top 30 — must-see places', placesSub: '30 iconic places across the mainland, Hong Kong, Macau and Taiwan. 4-language summaries, transport and ticket tips, and a local phrase to say on the spot.',
+      placesCount: '{n} places', placesCountOne: '1 place', placesPhraseTag: 'SAY THIS', placesTipTag: 'TIP',
+      cfoodTitle: 'C-Food 30 — what to order and how to ask', cfoodSub: '30 dishes and drinks with a 4-language intro, an order phrase, a spice-level meter and cilantro / peanut allergy check sentences.',
+      cfoodCount: '{n} foods', cfoodCountOne: '1 food', cfoodOrderTag: 'ORDER', cfoodCheckTag: 'CHECK', cfoodTipTag: 'TOPPING', cfoodSpice: 'Spice',
+      spice0: 'Not spicy', spice1: 'Mild', spice2: 'Spicy', spice3: 'Very spicy',
+      revTitle: '🔁 Review Notebook — spaced repetition', revSub: 'Anything you miss in the Quiz or the Vibe Lab is saved here automatically, or tap 🔁 on any card. Review at 1 · 3 · 7 · 14 days: get it right to move up a box; miss it and it resets to 1 day.',
+      revToday: 'Due today: {n}', revToday0: 'Nothing due today — nice work! 🎉',
+      revEmpty: 'Your review notebook is empty. Miss a quiz question or tap 🔁 on any card to start.',
+      revAdd: '🔁 Review', revAdded: 'Added to your review notebook 🔁', revRemoved: 'Removed from review',
+      revReveal: 'Show meaning', revKnew: '✅ Got it', revForgot: '❌ Forgot', revNext: 'Next card →', revDone: 'Round complete! 🎉',
+      revBox: 'Box {n}/4 · next in {d} day(s)', revAllDone: 'All due cards reviewed. Come back tomorrow!', revStart: 'Start review',
+      vibeSegLab: '🌡️ Lab Quiz', labTitle: '🌡️ Vibe Lab Quiz — pick the right temperature', labSub: 'Read the scene, then choose the sentence with the right social temperature: casual · polite · formal. Wrong answers explain why and go straight to your Review Notebook.',
+      labPrompt: 'Say it at this temperature: {lv}', labQof: 'Question {i} / {n}', labCorrect: 'Correct! 🎉', labWrong: 'Not quite — the right answer is highlighted.',
+      labWhy: 'Why: {note}', labResultTitle: 'Lab Quiz complete!', labScore: '{s} / {n} correct', labAgain: 'Play again', labNext: 'Next →', labSeeResult: 'See result →', labStart: 'Start Lab Quiz', labNeed: 'Correct answer: {zh}',
+      gsPlaces: '🏯 Places', gsCfood: '🥟 C-Food',
     },
     ko: {
-      wpText: 'cn.malpop.com · v1.3',
+      wpText: 'cn.malpop.com · v1.4',
       langAria: '학습 언어',
       streakOne: '🔥 1일 연속', streakMany: '🔥 {n}일 연속',
       heroTitle: '진짜 중국어를,<br>한 음씩.',
-      heroSub: '성조 5개 + 음절 40 · 단어 {voc}개 · 말투 {vb} · 리즈 {rz} · 패턴 {pat}개 · 생존 회화 {surv}문장 · 지역 비교 {dial} · 교과서 vs 현실 {tb}',
+      heroSub: '성조 5개 + 음절 40 · 단어 {voc}개 · 패턴 {pat}개 · 말투 {vb} · 리즈 {rz} · 생존 회화 {surv}문장 · 지역 비교 {dial} · 교과서 vs 현실 {tb} · 중국 명소 {pl} · 중화 음식 {cf} · 🔁 SRS',
       phonTitle: '병음', phonSample: '‘nǐ hǎo’ 표기',
       tabPinyin: '🔤 성조·병음', tabPatterns: '🧩 패턴 ({pat})', tabSurvival: '🧳 생존 회화 ({surv})', tabDialects: '🌏 지역 비교 ({dial})', tabTextbook: '📚 교과서 vs 현실 ({tb})', tabQuiz: '🎮 퀴즈 · 5단계',
       tabAria: '모드',
@@ -233,7 +251,7 @@
       soonToast: 'Pro는 출시와 함께 열려요 — 지금은 SAMPLE 항목을 즐겨 주세요.',
       close: '닫기',
       footTerms: '약관: 교육용 미리보기입니다. SAMPLE 항목은 누구나 볼 수 있고 PRO 항목은 MalPop Pro로 열려요. 모든 문장은 직접 만든 오리지널 콘텐츠이며 교재·방송·출판사의 글을 복제하지 않았어요.',
-      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
+      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
       ttsUnsupported: '이 브라우저에서는 음성 재생이 안 돼요 — 병음을 소리 내어 읽어 보세요.',
       questTitle: '🔥 오늘의 3분 퀘스트', questAria: '오늘의 3분 퀘스트', questProgress: '{n} / 3 완료',
       questListen: '3번 듣기', questSave: '북마크 1개 저장', questQuiz: '퀴즈 1개 완료',
@@ -259,14 +277,29 @@
       gsearchTitle: '🔍 전체 검색', gsearchPh: '한자·병음·내 언어로 검색…',
       gsearchHint: '전체 탭에서 {n}개 찾음', gsearchEmpty: '검색 결과가 없어요 — 다른 단어로 찾아보세요.', gsearchStart: '중국어·병음·내 언어로 단어를 치면 모든 탭을 한 번에 찾아요.',
       gsearchGo: '탭 열기',
-      gsVocab: '📚 단어', gsVibe: '🌡️ 말투', gsRizz: '💘 리즈', gsPatterns: '🧩 패턴', gsSurvival: '🧳 생존 회화', gsDialects: '🌏 지역 비교', gsTextbook: '📚 교과서 vs 현실',
+            tabPlaces: '🏯 중국 명소 30', tabCfood: '🥟 중화 음식 30', tabReview: '🔁 복습', tabReviewN: '🔁 복습 ({n})',
+      placesTitle: '중국 명소 30 — 꼭 가 볼 곳', placesSub: '본토·홍콩·마카오·대만의 대표 명소 30곳. 4개 언어 소개와 교통·입장권 팁, 현지에서 바로 쓰는 한마디.',
+      placesCount: '{n}곳', placesCountOne: '1곳', placesPhraseTag: '현지 한마디', placesTipTag: 'TIP',
+      cfoodTitle: '중화 음식 30 — 주문하고 확인하는 법', cfoodSub: '음식·음료 30종의 4개 언어 소개, 주문 문장, 매운맛 단계, 고수·땅콩 알레르기 확인 문장.',
+      cfoodCount: '{n}가지', cfoodCountOne: '1가지', cfoodOrderTag: '주문', cfoodCheckTag: '확인', cfoodTipTag: 'TOPPING', cfoodSpice: '매운맛',
+      spice0: '안 매움', spice1: '순함', spice2: '매움', spice3: '아주 매움',
+      revTitle: '🔁 오답 복습 노트 — 간격 반복', revSub: '퀴즈나 말투 랩 퀴즈에서 틀린 항목이 자동으로 모여요. 카드의 🔁를 눌러 직접 담을 수도 있어요. 1·3·7·14일 간격으로 복습: 맞히면 다음 단계, 틀리면 1일로 리셋.',
+      revToday: '오늘 복습할 {n}개', revToday0: '오늘 복습할 항목이 없어요 — 잘하고 있어요! 🎉',
+      revEmpty: '복습 노트가 비어 있어요. 퀴즈에서 틀리거나 카드의 🔁를 누르면 여기에 쌓여요.',
+      revAdd: '🔁 복습', revAdded: '복습 노트에 담았어요 🔁', revRemoved: '복습에서 뺐어요',
+      revReveal: '뜻 보기', revKnew: '✅ 기억남', revForgot: '❌ 헷갈려요', revNext: '다음 카드 →', revDone: '한 바퀴 끝! 🎉',
+      revBox: '단계 {n}/4 · {d}일 뒤 다시', revAllDone: '오늘 복습은 다 했어요. 내일 다시 오세요!', revStart: '복습 시작',
+      vibeSegLab: '🌡️ 랩 퀴즈', labTitle: '🌡️ 말투 랩 퀴즈 — 온도 고르기', labSub: '상황을 읽고 알맞은 말투 온도(친근·반말 / 정중 / 격식)의 문장을 고르세요. 틀리면 이유를 설명하고 복습 노트에 자동으로 담겨요.',
+      labPrompt: '말투 온도: {lv}', labQof: '문제 {i} / {n}', labCorrect: '정답! 🎉', labWrong: '아쉬워요 — 정답을 표시했어요.',
+      labWhy: '이유: {note}', labResultTitle: '랩 퀴즈 완료!', labScore: '{n}개 중 {s}개 정답', labAgain: '다시 하기', labNext: '다음 →', labSeeResult: '결과 보기 →', labStart: '랩 퀴즈 시작', labNeed: '정답: {zh}',
+      gsPlaces: '🏯 명소', gsCfood: '🥟 음식',
     },
     es: {
-      wpText: 'cn.malpop.com · v1.3',
+      wpText: 'cn.malpop.com · v1.4',
       langAria: 'Idioma de estudio',
       streakOne: '🔥 Racha de 1 día', streakMany: '🔥 Racha de {n} días',
       heroTitle: 'Habla chino de verdad,<br>pop a pop.',
-      heroSub: '5 tonos + 40 sílabas · {voc} vocab · {vb} vibe · {rz} rizz · {pat} patrones · {surv} de supervivencia · {dial} regional · {tb} libro vs realidad',
+      heroSub: '5 tonos + 40 sílabas · {voc} vocab · {pat} patrones · {vb} vibe · {rz} rizz · {surv} supervivencia · {dial} regional · {tb} libro vs realidad · {pl} China Top 30 · {cf} C-Food 30 · 🔁 SRS',
       phonTitle: 'Pinyin', phonSample: 'estilo «nǐ hǎo»',
       tabPinyin: '🔤 Pinyin y tonos', tabPatterns: '🧩 Patrones ({pat})', tabSurvival: '🧳 Supervivencia ({surv})', tabDialects: '🌏 Regional ({dial})', tabTextbook: '📚 Libro vs real ({tb})', tabQuiz: '🎮 Quiz · 5 NV',
       tabAria: 'Modos',
@@ -338,7 +371,7 @@
       soonToast: 'Pro abre en el lanzamiento: disfruta por ahora de los elementos SAMPLE.',
       close: 'Cerrar',
       footTerms: 'Términos: vista previa educativa. Los elementos SAMPLE son de acceso libre; los PRO se desbloquean con MalPop Pro. Todas las frases son contenido original, no copiado de libros, programas ni editoriales.',
-      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
+      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
       ttsUnsupported: 'La voz no está disponible en este navegador: lee el pinyin en voz alta.',
       questTitle: '🔥 Misión diaria de 3 min', questAria: 'Misión diaria de 3 minutos', questProgress: '{n} / 3 hechas',
       questListen: 'Escuchar 3 veces', questSave: 'Guardar 1 favorito', questQuiz: 'Completar 1 quiz',
@@ -364,14 +397,29 @@
       gsearchTitle: '🔍 Buscar en todo', gsearchPh: 'Busca hanzi, pinyin o tu idioma…',
       gsearchHint: '{n} resultados en todas las pestañas', gsearchEmpty: 'Sin resultados: prueba otra palabra.', gsearchStart: 'Escribe una palabra en chino, pinyin o tu idioma para buscar en todas las pestañas a la vez.',
       gsearchGo: 'Abrir pestaña',
-      gsVocab: '📚 Vocab', gsVibe: '🌡️ Vibe', gsRizz: '💘 Rizz', gsPatterns: '🧩 Patrones', gsSurvival: '🧳 Supervivencia', gsDialects: '🌏 Regional', gsTextbook: '📚 Libro vs real',
+            tabPlaces: '🏯 China Top 30', tabCfood: '🥟 C-Food 30', tabReview: '🔁 Repaso', tabReviewN: '🔁 Repaso ({n})',
+      placesTitle: 'China Top 30 — lugares imprescindibles', placesSub: '30 lugares icónicos del continente, Hong Kong, Macao y Taiwán. Resúmenes en 4 idiomas, consejos de transporte y entradas, y una frase local.',
+      placesCount: '{n} lugares', placesCountOne: '1 lugar', placesPhraseTag: 'DI ESTO', placesTipTag: 'CONSEJO',
+      cfoodTitle: 'C-Food 30 — qué pedir y cómo comprobar', cfoodSub: '30 platos y bebidas con introducción en 4 idiomas, frase para pedir, medidor de picante y frases para comprobar cilantro o cacahuetes.',
+      cfoodCount: '{n} platos', cfoodCountOne: '1 plato', cfoodOrderTag: 'PEDIR', cfoodCheckTag: 'COMPROBAR', cfoodTipTag: 'TOPPING', cfoodSpice: 'Picante',
+      spice0: 'No pica', spice1: 'Suave', spice2: 'Picante', spice3: 'Muy picante',
+      revTitle: '🔁 Cuaderno de repaso — repetición espaciada', revSub: 'Lo que falles en el Quiz o en el Vibe Lab se guarda aquí automáticamente, o pulsa 🔁 en cualquier tarjeta. Repasa a 1 · 3 · 7 · 14 días: si aciertas subes de caja; si fallas, vuelve a 1 día.',
+      revToday: 'Para repasar hoy: {n}', revToday0: 'Hoy no hay nada que repasar — ¡bien hecho! 🎉',
+      revEmpty: 'Tu cuaderno está vacío. Falla una pregunta o pulsa 🔁 en una tarjeta para empezar.',
+      revAdd: '🔁 Repaso', revAdded: 'Añadido a tu cuaderno de repaso 🔁', revRemoved: 'Quitado del repaso',
+      revReveal: 'Ver significado', revKnew: '✅ Lo sabía', revForgot: '❌ Lo olvidé', revNext: 'Siguiente tarjeta →', revDone: '¡Ronda completa! 🎉',
+      revBox: 'Caja {n}/4 · en {d} día(s)', revAllDone: 'Repaso terminado por hoy. ¡Vuelve mañana!', revStart: 'Empezar repaso',
+      vibeSegLab: '🌡️ Lab Quiz', labTitle: '🌡️ Vibe Lab Quiz — elige la temperatura', labSub: 'Lee la escena y elige la frase con la temperatura social correcta: informal · educado · formal. Si fallas, verás por qué y se guardará en tu cuaderno de repaso.',
+      labPrompt: 'Dilo a esta temperatura: {lv}', labQof: 'Pregunta {i} / {n}', labCorrect: '¡Correcto! 🎉', labWrong: 'Casi — la respuesta correcta está marcada.',
+      labWhy: 'Por qué: {note}', labResultTitle: '¡Lab Quiz completado!', labScore: '{s} / {n} correctas', labAgain: 'Jugar otra vez', labNext: 'Siguiente →', labSeeResult: 'Ver resultado →', labStart: 'Empezar Lab Quiz', labNeed: 'Respuesta correcta: {zh}',
+      gsPlaces: '🏯 Lugares', gsCfood: '🥟 Comida',
     },
     ja: {
-      wpText: 'cn.malpop.com · v1.3',
+      wpText: 'cn.malpop.com · v1.4',
       langAria: '学習言語',
       streakOne: '🔥 連続 1 日', streakMany: '🔥 連続 {n} 日',
       heroTitle: '本物の中国語を、<br>ひと口ずつ。',
-      heroSub: '声調5＋音節40 · 単語{voc} · 語気{vb} · リズ{rz} · パターン{pat} · サバイバル{surv}フレーズ · 地域比較{dial} · 教科書 vs リアル{tb}',
+      heroSub: '声調5＋音節40 · 単語{voc} · パターン{pat} · 語気{vb} · リズ{rz} · サバイバル{surv} · 地域比較{dial} · 教科書 vs リアル{tb} · 中国名所{pl} · 中華グルメ{cf} · 🔁 SRS',
       phonTitle: 'ピンイン', phonSample: '「nǐ hǎo」表記',
       tabPinyin: '🔤 声調・ピンイン', tabPatterns: '🧩 パターン ({pat})', tabSurvival: '🧳 サバイバル ({surv})', tabDialects: '🌏 地域比較 ({dial})', tabTextbook: '📚 教科書 vs リアル ({tb})', tabQuiz: '🎮 クイズ · 5 LV',
       tabAria: 'モード',
@@ -443,7 +491,7 @@
       soonToast: 'Pro はリリース時に開放 — 今は SAMPLE 項目をお楽しみください。',
       close: '閉じる',
       footTerms: '規約：教育用プレビュー。SAMPLE 項目は自由に閲覧でき、PRO 項目は MalPop Pro で開放されます。すべてのフレーズはオリジナルで、教科書・番組・出版社の文章を複製していません。',
-      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
+      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
       ttsUnsupported: 'このブラウザでは音声再生ができません — ピンインを声に出して読んでみましょう。',
       questTitle: '🔥 今日の3分クエスト', questAria: '今日の3分クエスト', questProgress: '{n} / 3 完了',
       questListen: '3回聞く', questSave: 'ブックマーク1件保存', questQuiz: 'クイズ1回完了',
@@ -469,7 +517,22 @@
       gsearchTitle: '🔍 全体検索', gsearchPh: '漢字・ピンイン・日本語で検索…',
       gsearchHint: '全タブから {n} 件', gsearchEmpty: '見つかりません — 別の言葉で試してください。', gsearchStart: '中国語・ピンイン・日本語で入力すると、全タブをまとめて検索します。',
       gsearchGo: 'タブを開く',
-      gsVocab: '📚 単語', gsVibe: '🌡️ 語気', gsRizz: '💘 リズ', gsPatterns: '🧩 パターン', gsSurvival: '🧳 サバイバル', gsDialects: '🌏 地域比較', gsTextbook: '📚 教科書 vs リアル',
+            tabPlaces: '🏯 中国名所30', tabCfood: '🥟 中華グルメ30', tabReview: '🔁 復習', tabReviewN: '🔁 復習 ({n})',
+      placesTitle: '中国名所30 — 必見スポット', placesSub: '本土・香港・マカオ・台湾の代表的な30か所。4言語の紹介と交通・チケットのヒント、現地でそのまま使える一言。',
+      placesCount: '{n}か所', placesCountOne: '1か所', placesPhraseTag: 'ひとこと', placesTipTag: 'ヒント',
+      cfoodTitle: '中華グルメ30 — 注文と確認のしかた', cfoodSub: '料理・飲み物30種の4言語紹介、注文フレーズ、辛さレベル、パクチー・ピーナッツのアレルギー確認文。',
+      cfoodCount: '{n}品', cfoodCountOne: '1品', cfoodOrderTag: '注文', cfoodCheckTag: '確認', cfoodTipTag: 'トッピング', cfoodSpice: '辛さ',
+      spice0: '辛くない', spice1: 'マイルド', spice2: '辛い', spice3: 'とても辛い',
+      revTitle: '🔁 復習ノート — 間隔反復', revSub: 'クイズや Vibe Lab で間違えた項目が自動でたまります。カードの 🔁 からも追加できます。1・3・7・14日の間隔で復習：正解で次の段階へ、間違えると1日にリセット。',
+      revToday: '今日の復習：{n}件', revToday0: '今日の復習はありません — お見事！🎉',
+      revEmpty: '復習ノートは空です。クイズで間違えるか、カードの 🔁 を押すとたまります。',
+      revAdd: '🔁 復習', revAdded: '復習ノートに追加しました 🔁', revRemoved: '復習から外しました',
+      revReveal: '意味を見る', revKnew: '✅ 覚えた', revForgot: '❌ あやふや', revNext: '次のカード →', revDone: '一周完了！🎉',
+      revBox: 'ステップ {n}/4 · {d}日後に再挑戦', revAllDone: '今日の復習は終わりました。また明日！', revStart: '復習を始める',
+      vibeSegLab: '🌡️ ラボクイズ', labTitle: '🌡️ 語気ラボクイズ — 温度を選ぶ', labSub: '場面を読んで、正しい話し方の温度（くだけた・丁寧・フォーマル）の文を選びます。間違えると理由が出て、復習ノートに自動登録。',
+      labPrompt: '話す温度：{lv}', labQof: '第 {i} / {n} 問', labCorrect: '正解！🎉', labWrong: '残念 — 正解をハイライトしました。',
+      labWhy: '理由：{note}', labResultTitle: 'ラボクイズ完了！', labScore: '{n}問中 {s}問正解', labAgain: 'もう一度', labNext: '次へ →', labSeeResult: '結果を見る →', labStart: 'ラボクイズ開始', labNeed: '正解：{zh}',
+      gsPlaces: '🏯 名所', gsCfood: '🥟 グルメ',
     }
   };
 
@@ -511,6 +574,8 @@
   function dialectData() { return window.MALPOP_ZH_DIALECTS || { regions: [], items: [] }; }
   function dialectRegion(id) { var r = null; dialectData().regions.forEach(function (x) { if (x.id === id) r = x; }); return r; }
   function textbookData() { return window.MALPOP_ZH_TEXTBOOK || { items: [] }; }
+  function placesData() { return window.MALPOP_ZH_PLACES || { items: [] }; }
+  function cfoodData() { return window.MALPOP_ZH_CFOOD || { items: [] }; }
 
   var vocCache = null;
   function vocabData() {
@@ -588,6 +653,7 @@
   function dataCounts() {
     var py = pinyinData(), sv = survival().items, pt = patternsData().items, dl = dialectData().items, tb = textbookData().items;
     var v = vocabData().items, vb = vibeData().items, rz = rizzData().items;
+    var pl = placesData().items, cf = cfoodData().items;
     var lv = { beginner: 0, travel: 0, daily: 0 };
     pt.forEach(function (x) { if (lv[x.level] != null) lv[x.level]++; });
     return {
@@ -599,12 +665,13 @@
       tb: tb.length, tbS: tierCount(tb), tbP: tb.length - tierCount(tb),
       voc: v.length, vocS: tierCount(v), vocP: v.length - tierCount(v),
       vb: vb.length, vbS: tierCount(vb), vbP: vb.length - tierCount(vb),
-      rz: rz.length, rzS: tierCount(rz), rzP: rz.length - tierCount(rz)
+      rz: rz.length, rzS: tierCount(rz), rzP: rz.length - tierCount(rz),
+      pl: pl.length, cf: cf.length
     };
   }
   function fmtCounts(str) {
     var c = dataCounts();
-    return String(str).replace(/\{(tones|syl|patB|patT|patD|patS|patP|pat|survS|survP|surv|dialS|dialP|dial|tbS|tbP|tb|voc|vocS|vocP|vb|vbS|vbP|rz|rzS|rzP)\}/g, function (m, k) {
+    return String(str).replace(/\{(tones|syl|patB|patT|patD|patS|patP|pat|survS|survP|surv|dialS|dialP|dial|tbS|tbP|tb|voc|vocS|vocP|vb|vbS|vbP|rz|rzS|rzP|pl|cf)\}/g, function (m, k) {
       return c[k] != null ? String(c[k]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : m;
     });
   }
@@ -834,6 +901,8 @@
     renderTextbook();
     renderVocab();
     renderVibe();
+    renderPlaces();
+    renderCfood();
     if (!$('#proModal').hidden) updateProView();
   }
 
@@ -856,6 +925,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     applyStaticI18n();
+    updateReviewBadge();
     updateStreak();
     if (state.quiz.view !== 'levels') { state.quiz.view = 'levels'; state.quiz.level = null; }
     renderTab(state.tab);
@@ -865,7 +935,7 @@
   }
 
   /* ═══════════════ Tabs ═══════════════ */
-  var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'quiz'];
+  var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'review', 'quiz'];
   function renderTab(tab) {
     if (tab === 'pinyin') renderPy();
     else if (tab === 'vocab') renderVocab();
@@ -874,6 +944,9 @@
     else if (tab === 'survival') renderSurv();
     else if (tab === 'dialects') renderDialects();
     else if (tab === 'textbook') renderTextbook();
+    else if (tab === 'places') renderPlaces();
+    else if (tab === 'cfood') renderCfood();
+    else if (tab === 'review') renderReview();
     else if (tab === 'quiz') renderQuiz();
   }
   function selectTab(tab) {
@@ -920,8 +993,8 @@
     box.innerHTML = tones.map(function (it) {
       var on = state.pySel === it.id;
       return '<button class="tone-tile' + (on ? ' is-sel' : '') + '" type="button" data-tone="' + esc(it.id) + '" aria-pressed="' + on + '">' +
-        '<svg class="tone-curve" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="' + esc(it.svg) + '"></path></svg>' +
-        '<span class="tone-mark">' + esc(it.example.pinyin) + '</span>' +
+        '<svg class="tone-curve notranslate" translate="no" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="' + esc(it.svg) + '"></path></svg>' +
+        '<span class="tone-mark notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.example.pinyin) + '</span>' +
         '<span class="tone-pitch">' + esc(it.pitch) + '</span>' +
       '</button>';
     }).join('');
@@ -933,8 +1006,8 @@
     grid.innerHTML = syls.map(function (it) {
       var on = state.pySel === it.id;
       return '<button class="py-tile' + (on ? ' is-sel' : '') + '" type="button" data-py="' + esc(it.id) + '" aria-pressed="' + on + '">' +
-        '<span class="pt-char" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</span>' +
-        '<span class="pt-rom" lang="zh-Hans">' + esc(it.hanzi) + '</span></button>';
+        '<span class="pt-char notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</span>' +
+        '<span class="pt-rom notranslate" translate="no" lang="zh-Hans">' + esc(it.hanzi) + '</span></button>';
     }).join('');
   }
   function renderPyDetail() {
@@ -1083,6 +1156,7 @@
         '<button class="act act-primary" type="button" data-speak="' + esc(it.hanzi) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
         '<button class="act act-soft" type="button" data-speak="' + esc(it.hanzi) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
         '<button class="act act-loop" type="button" data-loop3="' + esc(it.hanzi) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act' + (srsHas(srsKey('survival', it.id)) ? ' is-on' : '') + '" type="button" data-srs-add="survival:' + esc(it.id) + '">' + esc(t('revAdd')) + '</button>' +
       '</div>' +
       (locked ? '<button class="lock-row" type="button" data-pro="survival">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
     '</article>';
@@ -1319,6 +1393,7 @@
       '<div class="pat-slot"><span class="pat-slot-lbl">' + esc(t('patSlotTag')) + '</span><p>' + esc(pick(it.slot)) + '</p></div>' +
       '<div class="tip-box"><span class="tip-tag">' + esc(t('patNuanceTag')) + '</span><p>' + esc(pick(it.nuance)) + '</p></div>' +
       '<div class="pat-exs">' + (it.ex || []).map(patExHtml).join('') + '</div>' +
+      '<div class="actions pat-srs-row"><button class="act act-soft srs-act' + (srsHas(srsKey('pattern', it.id)) ? ' is-on' : '') + '" type="button" data-srs-add="pattern:' + esc(it.id) + '">' + esc(t('revAdd')) + '</button></div>' +
       (locked ? '<button class="lock-row" type="button" data-pro="patterns">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
     '</article>';
   }
@@ -1435,6 +1510,7 @@
         '<div class="actions">' +
           '<button class="act act-primary" type="button" data-speak="' + esc(it.ex.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
           '<button class="act act-soft" type="button" data-speak="' + esc(it.ex.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+          '<button class="act act-soft srs-act' + (srsHas(srsKey('vocab', it.id)) ? ' is-on' : '') + '" type="button" data-srs-add="vocab:' + esc(it.id) + '">' + esc(t('revAdd')) + '</button>' +
         '</div>' +
       '</div>' +
       (locked ? '<button class="lock-row" type="button" data-pro="vocab">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
@@ -1478,18 +1554,20 @@
   function renderVibe() {
     if (!$('#panel-vibe')) return;
     var isRizz = state.vibeMode === 'rizz';
+    var isLab = state.vibeMode === 'lab';
     $$('#vibeSeg .seg-btn').forEach(function (b) {
       var on = b.getAttribute('data-vibe-mode') === state.vibeMode;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var titleEl = $('#vibeTitleEl'), subEl = $('#vibeSubEl');
-    if (titleEl) titleEl.textContent = isRizz ? t('rizzTitle') : t('vibeTitle');
-    if (subEl) subEl.textContent = isRizz ? t('rizzSub') : t('vibeSub');
-    var sw = $('#vibeSliderWrap'), rw = $('#rizzWrap');
-    if (sw) sw.hidden = isRizz;
+    if (titleEl) titleEl.textContent = isRizz ? t('rizzTitle') : (isLab ? t('labTitle') : t('vibeTitle'));
+    if (subEl) subEl.textContent = isRizz ? t('rizzSub') : (isLab ? t('labSub') : t('vibeSub'));
+    var sw = $('#vibeSliderWrap'), rw = $('#rizzWrap'), lw = $('#labWrap');
+    if (sw) sw.hidden = isRizz || isLab;
     if (rw) rw.hidden = !isRizz;
-    if (isRizz) renderRizz(); else renderVibeSlider();
+    if (lw) lw.hidden = !isLab;
+    if (isRizz) renderRizz(); else if (isLab) renderLab(); else renderVibeSlider();
   }
   function renderVibePills() {
     var box = $('#vibePills');
@@ -1530,6 +1608,7 @@
       '<div class="actions">' +
         '<button class="act act-primary" type="button" data-speak="' + esc(L.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
         '<button class="act act-soft" type="button" data-speak="' + esc(L.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '<button class="act act-soft srs-act' + (srsHas(srsKey('vibe', it.id)) ? ' is-on' : '') + '" type="button" data-srs-add="vibe:' + esc(it.id) + '">' + esc(t('revAdd')) + '</button>' +
       '</div>';
   }
   function vibeCard(it) {
@@ -2026,9 +2105,9 @@
   }
 
   /* ═══════════════ 🔍 GLOBAL INSTANT SEARCH (all tabs at once) ═══════════════ */
-  var GS_ORDER = ['vocab', 'vibe', 'rizz', 'patterns', 'survival', 'dialects', 'textbook'];
-  var GS_BADGE = { vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook' };
-  var GS_TAB = { vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook' };
+  var GS_ORDER = ['vocab', 'vibe', 'rizz', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood'];
+  var GS_BADGE = { vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', places: 'gsPlaces', cfood: 'gsCfood' };
+  var GS_TAB = { vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', places: 'places', cfood: 'cfood' };
   var gsCache = null;
   function gs4(o) { return o ? [o.en, o.ko, o.es, o.ja].join(' ') : ''; }
   function gsIndex() {
@@ -2069,6 +2148,14 @@
     textbookData().items.forEach(function (it) {
       add('textbook', it.id, it.real.hanzi, it.real.pinyin, pick(it.meaning), it.real.hanzi, 'zh-CN',
           gs4(it.meaning) + ' ' + gs4(it.scene) + ' ' + it.textbook.hanzi + ' ' + it.textbook.pinyin + ' ' + gs4(it.note));
+    });
+    placesData().items.forEach(function (it) {
+      add('places', it.id, it.zh, it.pinyin, pick(it.name), it.zh, 'zh-CN',
+          gs4(it.name) + ' ' + gs4(it.city) + ' ' + gs4(it.sum) + ' ' + gs4(it.tip) + ' ' + it.phrase.zh + ' ' + it.phrase.pinyin + ' ' + gs4(it.phrase.t));
+    });
+    cfoodData().items.forEach(function (it) {
+      add('cfood', it.id, it.zh, it.pinyin, pick(it.name), it.zh, 'zh-CN',
+          gs4(it.name) + ' ' + gs4(it.what) + ' ' + gs4(it.tip) + ' ' + it.order.zh + ' ' + it.order.pinyin + ' ' + gs4(it.order.t) + ' ' + it.check.zh + ' ' + it.check.pinyin + ' ' + gs4(it.check.t));
     });
     gsCache = idx;
     return idx;
@@ -2128,11 +2215,14 @@
   function gsJump(key) {
     closeGSearch();
     if (key === 'rizz') state.vibeMode = 'rizz';
+    if (key === 'place' ) state.vibeMode = 'slider';
     if (key === 'vocab') { state.vocCat = 'all'; state.vocQuery = ''; state.vocPage = 1; }
     else if (key === 'survival') { state.survCat = 'all'; state.survQuery = ''; state.survPage = 1; }
     else if (key === 'patterns') { state.patLevel = 'all'; state.patQuery = ''; }
     else if (key === 'dialects') { state.dialRegion = 'all'; state.dialOpen = null; }
     else if (key === 'vibe' || key === 'rizz') { state.vibeCat = 'all'; state.vibePage = 1; state.rizzGroup = 'all'; state.rizzPage = 1; }
+    else if (key === 'places') { }
+    else if (key === 'cfood') { }
     selectTab(GS_TAB[key] || key);
     window.scrollTo(0, 0);
   }
@@ -2167,6 +2257,292 @@
     el.classList.add('show');
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* ═══════════════ v1.4 · REVIEW NOTEBOOK (SRS 1·3·7·14) · VIBE LAB · PLACES · C-FOOD ═══════════════ */
+  var SRS_INT = [1, 3, 7, 14];
+  var srsCache = null;
+  function srsKey(type, id) { return type + '|' + id; }
+  function srsLoad() {
+    if (srsCache) return srsCache;
+    try { srsCache = JSON.parse(store.get(LS.srs) || 'null') || { items: {} }; } catch (e) { srsCache = { items: {} }; }
+    if (!srsCache.items) srsCache.items = {};
+    return srsCache;
+  }
+  function srsSave() { store.set(LS.srs, JSON.stringify(srsLoad())); }
+  function srsShift(n) { var d = new Date(); d.setDate(d.getDate() + n); return dayStr(d); }
+  function srsHas(id) { return !!srsLoad().items[id]; }
+  function srsAdd(rec) {
+    var s = srsLoad(), key = rec.id;
+    if (s.items[key]) {
+      s.items[key].box = 0; s.items[key].due = dayStr(new Date()); s.items[key].wrong = (s.items[key].wrong || 0) + 1;
+    } else {
+      s.items[key] = { id: key, type: rec.type || 'card', zh: rec.zh, py: rec.py || '', mean: rec.mean || '', speak: rec.speak || rec.zh,
+                       src: rec.src || '', box: 0, due: dayStr(new Date()), wrong: 0, seen: 0, added: dayStr(new Date()) };
+    }
+    srsSave(); updateReviewBadge();
+    return s.items[key];
+  }
+  function srsRemove(id) { var s = srsLoad(); if (s.items[id]) { delete s.items[id]; srsSave(); updateReviewBadge(); } }
+  function srsAll() { var s = srsLoad(); return Object.keys(s.items).map(function (k) { return s.items[k]; }); }
+  function srsDue() { var today = dayStr(new Date()); return srsAll().filter(function (x) { return x.due <= today; }).sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); }); }
+  function srsTodayCount() { return srsDue().length; }
+  function srsGrade(id, ok) {
+    var s = srsLoad(), it = s.items[id]; if (!it) return null;
+    it.seen = (it.seen || 0) + 1;
+    var b = it.box || 0;
+    if (ok) { it.due = srsShift(SRS_INT[b]); it.box = Math.min(SRS_INT.length - 1, b + 1); }
+    else { it.box = 0; it.wrong = (it.wrong || 0) + 1; it.due = srsShift(1); }
+    srsSave(); updateReviewBadge();
+    return it;
+  }
+  function updateReviewBadge() {
+    var btn = $('#tab-review'); if (!btn) return;
+    var n = srsTodayCount();
+    btn.textContent = n > 0 ? String(t('tabReviewN')).replace('{n}', n) : t('tabReview');
+  }
+  function srsCardRec(type, id) {
+    if (type === 'vocab') {
+      var v = null; vocabData().items.forEach(function (x) { if (x.id === id) v = x; }); if (!v) return null;
+      return { id: srsKey('vocab', id), type: 'vocab', zh: v.zh, py: v.pinyin, mean: pick(v.t), speak: v.zh, src: '📚 Vocab' };
+    }
+    if (type === 'survival') {
+      var sv = null; survival().items.forEach(function (x) { if (x.id === id) sv = x; }); if (!sv) return null;
+      return { id: srsKey('survival', id), type: 'survival', zh: sv.hanzi, py: sv.pinyin, mean: pick(sv.t), speak: sv.hanzi, src: '🧳 Survival' };
+    }
+    if (type === 'pattern') {
+      var pt = null; patternsData().items.forEach(function (x) { if (x.id === id) pt = x; }); if (!pt) return null;
+      var e0 = (pt.ex && pt.ex[0]) || { h: pt.formula, p: pt.pinyin, t: pt.nuance };
+      return { id: srsKey('pattern', id), type: 'pattern', zh: e0.h, py: e0.p, mean: pick(e0.t), speak: e0.h, src: '🧩 Patterns' };
+    }
+    if (type === 'place') {
+      var pl = null; placesData().items.forEach(function (x) { if (x.id === id) pl = x; }); if (!pl) return null;
+      return { id: srsKey('place', id), type: 'place', zh: pl.zh, py: pl.pinyin, mean: pick(pl.name), speak: pl.zh, src: '🏯 Places' };
+    }
+    if (type === 'cfood') {
+      var cf = null; cfoodData().items.forEach(function (x) { if (x.id === id) cf = x; }); if (!cf) return null;
+      return { id: srsKey('cfood', id), type: 'cfood', zh: cf.zh, py: cf.pinyin, mean: pick(cf.name), speak: cf.zh, src: '🥟 C-Food' };
+    }
+    if (type === 'vibe') {
+      var vb = vbById(id); if (!vb) return null; var L = vb.levels[1] || vb.levels[0];
+      return { id: srsKey('vibe', id), type: 'vibe', zh: L.zh, py: L.pinyin, mean: pick(L.t), speak: L.zh, src: '🌡️ Vibe Lab' };
+    }
+    return null;
+  }
+  function srsAddCard(type, id) {
+    var rec = srsCardRec(type, id); if (!rec) return false;
+    if (srsHas(rec.id)) { srsRemove(rec.id); showToast(t('revRemoved')); return false; }
+    srsAdd(rec); showToast(t('revAdded')); return true;
+  }
+  function srsAddQuiz(q) {
+    if (!q) return;
+    var corrOpt = (q.options && q.options[q.correct]) || { main: '', sub: '' };
+    var zh = q.bigLang === 'zh-Latn-pinyin' ? (q.bigSub || q.big) : (q.big || corrOpt.main);
+    var py = q.bigLang === 'zh-Latn-pinyin' ? (q.big || '') : (corrOpt.sub || '');
+    var mean = q.bigLang === 'zh-Latn-pinyin' ? corrOpt.main : (q.big ? corrOpt.main : corrOpt.main);
+    if (!zh) return;
+    srsAdd({ id: 'quiz|' + zh, type: 'quiz', zh: zh, py: py, mean: mean, speak: zh, src: '🎮 Quiz' });
+  }
+
+  function renderReview() {
+    var root = $('#reviewRoot'); if (!root) return;
+    updateReviewBadge();
+    var due = srsDue(), all = srsAll(), rv = state.review;
+    var html = '<div class="panel-head"><h2>' + esc(t('revTitle')) + '</h2><p>' + esc(t('revSub')) + '</p></div>';
+    html += '<div class="rev-stat"><span class="rev-count" id="revDueCount">' + esc(due.length ? fmt('revToday', { n: due.length }) : t('revToday0')) + '</span>' +
+            '<span class="rev-total">' + esc(String(all.length)) + ' 🔁</span></div>';
+    if (!due.length) {
+      html += '<div class="rev-empty">' + esc(all.length ? t('revAllDone') : t('revEmpty')) + '</div>';
+      root.innerHTML = html;
+      return;
+    }
+    if (!rv.active || !rv.queue.length) {
+      html += '<div class="rev-start-row"><button class="btn-primary big" type="button" data-rev-start>🔁 ' + esc(t('revStart')) + '</button></div>';
+      html += '<div class="rev-list">' + due.slice(0, 20).map(function (x) {
+        return '<div class="rev-row"><span class="rev-row-zh notranslate" translate="no" lang="zh-Hans">' + esc(x.zh) + '</span><span class="rev-row-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(x.py) + '</span><span class="rev-row-src">' + esc(x.src) + '</span></div>';
+      }).join('') + '</div>';
+      root.innerHTML = html;
+      return;
+    }
+    var cur = rv.queue[rv.idx];
+    var boxIdx = cur.box || 0;
+    html += '<div class="rev-progress"><span style="width:' + Math.round((rv.idx / rv.queue.length) * 100) + '%"></span></div>' +
+      '<div class="rev-meta"><span>' + esc(fmt('labQof', { i: rv.idx + 1, n: rv.queue.length })) + '</span><span>' + esc(cur.src) + '</span></div>' +
+      '<article class="card rev-card" data-id="' + esc(cur.id) + '">' +
+        '<div class="rev-big notranslate" translate="no" lang="zh-Hans">' + esc(cur.zh) + '</div>' +
+        '<div class="rev-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(cur.py) + '</div>' +
+        '<div class="actions">' +
+          '<button class="act act-primary" type="button" data-speak="' + esc(cur.speak || cur.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+          '<button class="act act-soft" type="button" data-speak="' + esc(cur.speak || cur.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '</div>' +
+        (rv.revealed
+          ? '<div class="rev-mean">' + esc(cur.mean) + '</div>' +
+            '<div class="rev-box-info">' + esc(String(t('revBox')).replace('{n}', boxIdx + 1).replace('{d}', SRS_INT[boxIdx])) + '</div>' +
+            '<div class="rev-acts">' +
+              '<button class="act rev-knew" type="button" data-rev-grade="1">' + esc(t('revKnew')) + '</button>' +
+              '<button class="act rev-forgot" type="button" data-rev-grade="0">' + esc(t('revForgot')) + '</button>' +
+            '</div>'
+          : '<div class="rev-acts"><button class="act act-soft big" type="button" data-rev-reveal>' + esc(t('revReveal')) + '</button></div>') +
+      '</article>';
+    root.innerHTML = html;
+  }
+
+  /* ── Vibe Lab Quiz (active temperature quiz from the 50 Vibe trios) ── */
+  function labPool() {
+    var items = vibeData().items;
+    if (!isPro()) items = items.filter(function (x) { return x.tier !== 'pro'; });
+    return items;
+  }
+  function labBuild() {
+    var pool = labPool();
+    var picks = sample(pool, 5);
+    var qs = picks.map(function (it) {
+      var target = Math.floor(Math.random() * 3);
+      var opts = [0, 1, 2].map(function (lv) { return { lv: lv, L: it.levels[lv] || it.levels[1], ok: lv === target }; });
+      var sh = shuffle(opts.slice());
+      return { id: it.id, target: target, item: it, scene: it.scene, opts: sh, correct: sh.map(function (o) { return o.ok; }).indexOf(true) };
+    });
+    state.lab = { active: true, qs: qs, idx: 0, answered: false, chosen: -1, score: 0, done: false };
+  }
+  function renderLab() {
+    var box = $('#labRoot'); if (!box) return;
+    var lab = state.lab, html = '';
+    if (!lab.active && !lab.done) {
+      html = '<div class="lab-intro"><button class="btn-primary big" type="button" data-lab-start>🌡️ ' + esc(t('labStart')) + '</button></div>';
+      box.innerHTML = html; return;
+    }
+    if (!lab.active && lab.done) {
+      var total = lab.qs.length, ratio = total ? lab.score / total : 0;
+      html = '<section class="qz-rescard ql-sand lab-res"><div class="qz-res-emoji">' + (ratio >= 1 ? '🏆' : ratio >= 0.6 ? '🌟' : '🌱') + '</div>' +
+        '<div class="qz-res-rank">' + esc(t('labResultTitle')) + '</div>' +
+        '<div class="qz-res-score">' + esc(fmt('labScore', { s: lab.score, n: total })) + '</div>' +
+        '<p class="qz-res-msg">' + esc(t('labSub')) + '</p></section>' +
+        '<div class="rev-start-row"><button class="btn-primary big" type="button" data-lab-start>🔄 ' + esc(t('labAgain')) + '</button></div>';
+      box.innerHTML = html; return;
+    }
+    var q = lab.qs[lab.idx]; if (!q) { lab.active = false; renderLab(); return; }
+    var keys = ['A', 'B', 'C'];
+    var lvKey = q.target === 0 ? 'vibeLvCasual' : q.target === 1 ? 'vibeLvPolite' : 'vibeLvFormal';
+    html += '<div class="rev-progress"><span style="width:' + Math.round((lab.idx / lab.qs.length) * 100) + '%"></span></div>' +
+      '<div class="rev-meta"><span>' + esc(fmt('labQof', { i: lab.idx + 1, n: lab.qs.length })) + '</span><span>' + esc(t('labScore').replace('{s}', lab.score).replace('{n}', lab.qs.length)) + '</span></div>' +
+      '<section class="qz-card lab-card">' +
+        '<div class="lab-scene">' + esc(pick(q.scene)) + '</div>' +
+        '<p class="qz-prompt">' + esc(String(t('labPrompt')).replace('{lv}', t(lvKey))) + '</p>' +
+        '<div class="qz-opts lab-opts">' +
+          q.opts.map(function (o, i) {
+            var cls = 'qz-opt';
+            if (lab.answered) {
+              if (i === q.correct) cls += ' is-correct';
+              else if (i === lab.chosen) cls += ' is-wrong';
+              else cls += ' is-dim';
+            }
+            return '<button class="' + cls + '" type="button" data-lab-opt="' + i + '"' + (lab.answered ? ' disabled' : '') + '>' +
+              '<span class="qz-key">' + keys[i] + '</span>' +
+              '<span class="qz-opt-main notranslate" translate="no" lang="zh-Hans">' + esc(o.L.zh) + '</span>' +
+              '<span class="qz-opt-sub notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(o.L.pinyin) + '</span>' +
+              '<span class="lab-opt-t">' + esc(pick(o.L.t)) + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</section>';
+    if (lab.answered) {
+      var ok = lab.chosen === q.correct;
+      var corr = q.opts[q.correct];
+      var chosen = lab.chosen >= 0 ? q.opts[lab.chosen] : null;
+      html += '<div class="qz-feedback ' + (ok ? 'is-ok' : 'is-no') + '">' +
+        '<b>' + esc(ok ? t('labCorrect') : t('labWrong')) + '</b>' +
+        '<p class="lab-why">' + esc(String(t('labWhy')).replace('{note}', pick(corr.L.note))) + '</p>' +
+        (ok ? '' : '<p class="lab-why lab-why-wrong">' + esc(t(vbLvKey(chosen ? chosen.lv : 1)) + ': ' + pick(chosen ? chosen.L.note : { en: '' })) + '</p>') +
+        '<p class="lab-answer notranslate" translate="no" lang="zh-Hans">' + esc(corr.L.zh) + '</p>' +
+        '<div class="actions lab-actions">' +
+          '<button class="act act-primary" type="button" data-speak="' + esc(corr.L.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+          '<button class="act act-soft" type="button" data-speak="' + esc(corr.L.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '</div>' +
+        '<button class="btn-primary qz-next" type="button" data-lab-next>' + esc(lab.idx + 1 >= lab.qs.length ? t('labSeeResult') : t('labNext')) + '</button>' +
+      '</div>';
+    } else {
+      html += '<div class="qz-feedback qz-feedback-empty" aria-hidden="true"></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  /* ── 🏯 China Top 30 ── */
+  function srsBtnHtml(type, id) {
+    var on = srsHas(srsKey(type, id));
+    var label = String(t('revAdd')).replace(/^🔁\s*/, '');
+    return '<button class="srs-add' + (on ? ' is-on' : '') + '" type="button" data-srs-add="' + esc(type + ':' + id) + '" aria-pressed="' + on + '">🔁 ' + esc(label) + '</button>';
+  }
+  function renderPlaces() {
+    var box = $('#placesList'); if (!box) return;
+    var items = placesData().items;
+    var count = $('#placesCount'), hint = $('#placesHint');
+    if (count) count.textContent = items.length === 1 ? t('placesCountOne') : fmt('placesCount', { n: items.length });
+    if (hint) hint.textContent = t('placesSub');
+    box.innerHTML = items.map(function (it) {
+      return '<article class="card place-card" data-id="' + esc(it.id) + '">' +
+        '<div class="card-top"><span class="chip cat-chip">📍 ' + esc(pick(it.city)) + '</span><span class="chip pat-num">#' + esc(it.id.split('-').pop()) + '</span>' + srsBtnHtml('place', it.id) + '</div>' +
+        '<div class="place-name notranslate" translate="no" lang="zh-Hans">' + esc(it.zh) + '</div>' +
+        '<div class="place-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+        '<div class="place-en">' + esc(pick(it.name)) + '</div>' +
+        '<div class="meaning">' + esc(pick(it.sum)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('placesTipTag')) + '</span><p>' + esc(pick(it.tip)) + '</p></div>' +
+        '<div class="place-phrase">' +
+          '<div class="voc-ex-lbl">' + esc(t('placesPhraseTag')) + '</div>' +
+          '<div class="pat-ex-h notranslate" translate="no" lang="zh-Hans">' + esc(it.phrase.zh) + '</div>' +
+          '<div class="pat-ex-p notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.phrase.pinyin) + '</div>' +
+          '<div class="voc-ex-t">' + esc(pick(it.phrase.t)) + '</div>' +
+          '<div class="actions">' +
+            '<button class="act act-primary" type="button" data-speak="' + esc(it.phrase.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+            '<button class="act act-soft" type="button" data-speak="' + esc(it.phrase.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+            '<button class="act act-loop" type="button" data-loop3="' + esc(it.phrase.zh) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ── 🥟 C-Food 30 ── */
+  function spiceBar(n) {
+    var html = '<span class="spice-meter" aria-label="' + esc(t('cfoodSpice') + ': ' + t('spice' + n)) + '">';
+    for (var i = 0; i < 3; i++) html += '<span class="spice-dot' + (i < n ? ' is-on' : '') + '">🌶️</span>';
+    html += '<span class="spice-lbl">' + esc(t('spice' + n)) + '</span></span>';
+    return html;
+  }
+  function renderCfood() {
+    var box = $('#cfoodList'); if (!box) return;
+    var items = cfoodData().items;
+    var count = $('#cfoodCount'), hint = $('#cfoodHint');
+    if (count) count.textContent = items.length === 1 ? t('cfoodCountOne') : fmt('cfoodCount', { n: items.length });
+    if (hint) hint.textContent = t('cfoodSub');
+    box.innerHTML = items.map(function (it) {
+      return '<article class="card cfood-card" data-id="' + esc(it.id) + '">' +
+        '<div class="card-top"><span class="chip pat-num">#' + esc(it.id.split('-').pop()) + '</span>' + spiceBar(it.spice) + srsBtnHtml('cfood', it.id) + '</div>' +
+        '<div class="cfood-name notranslate" translate="no" lang="zh-Hans">' + esc(it.zh) + '</div>' +
+        '<div class="cfood-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+        '<div class="place-en">' + esc(pick(it.name)) + '</div>' +
+        '<div class="meaning">' + esc(pick(it.what)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('cfoodTipTag')) + '</span><p>' + esc(pick(it.tip)) + '</p></div>' +
+        '<div class="cfood-phrases">' +
+          '<div class="voc-ex-lbl">' + esc(t('cfoodOrderTag')) + '</div>' +
+          '<div class="pat-ex-h notranslate" translate="no" lang="zh-Hans">' + esc(it.order.zh) + '</div>' +
+          '<div class="pat-ex-p notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.order.pinyin) + '</div>' +
+          '<div class="voc-ex-t">' + esc(pick(it.order.t)) + '</div>' +
+          '<div class="actions">' +
+            '<button class="act act-primary" type="button" data-speak="' + esc(it.order.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+            '<button class="act act-soft" type="button" data-speak="' + esc(it.order.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+            '<button class="act act-loop" type="button" data-loop3="' + esc(it.order.zh) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+          '</div>' +
+          '<div class="voc-ex-lbl cfood-check-lbl">' + esc(t('cfoodCheckTag')) + '</div>' +
+          '<div class="pat-ex-h notranslate" translate="no" lang="zh-Hans">' + esc(it.check.zh) + '</div>' +
+          '<div class="pat-ex-p notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.check.pinyin) + '</div>' +
+          '<div class="voc-ex-t">' + esc(pick(it.check.t)) + '</div>' +
+          '<div class="actions">' +
+            '<button class="act act-primary" type="button" data-speak="' + esc(it.check.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+            '<button class="act act-soft" type="button" data-speak="' + esc(it.check.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
   }
 
   /* ═══════════════ Events ═══════════════ */
@@ -2348,6 +2724,63 @@
       return;
     }
 
+    // v1.4 · SRS add / review notebook
+    var srsBtn = tgt.closest('[data-srs-add]');
+    if (srsBtn) {
+      var sp2 = srsBtn.getAttribute('data-srs-add').split(':');
+      srsAddCard(sp2[0], sp2.slice(1).join(':'));
+      if (state.tab === 'vocab') renderVocab();
+      else if (state.tab === 'survival') renderSurv();
+      else if (state.tab === 'patterns') renderPatterns();
+      else if (state.tab === 'places') renderPlaces();
+      else if (state.tab === 'cfood') renderCfood();
+      else if (state.tab === 'vibe') renderVibe();
+      return;
+    }
+    if (tgt.closest('[data-rev-start]')) {
+      state.review = { active: true, queue: srsDue(), idx: 0, revealed: false, done: false };
+      renderReview();
+      return;
+    }
+    if (tgt.closest('[data-rev-reveal]')) {
+      state.review.revealed = true;
+      renderReview();
+      return;
+    }
+    var revG = tgt.closest('[data-rev-grade]');
+    if (revG) {
+      var rv = state.review, cur = rv.queue[rv.idx];
+      if (cur) srsGrade(cur.id, revG.getAttribute('data-rev-grade') === '1');
+      rv.idx++;
+      rv.revealed = false;
+      if (rv.idx >= rv.queue.length) { rv.active = false; rv.queue = []; rv.done = true; showToast(t('revDone')); }
+      renderReview();
+      return;
+    }
+    if (tgt.closest('[data-lab-start]')) { labBuild(); renderLab(); return; }
+    var labOpt = tgt.closest('[data-lab-opt]');
+    if (labOpt) {
+      var lab = state.lab;
+      if (!lab.active || lab.answered) return;
+      var qi = parseInt(labOpt.getAttribute('data-lab-opt'), 10);
+      var q = lab.qs[lab.idx];
+      lab.chosen = qi; lab.answered = true;
+      if (qi === q.correct) lab.score++;
+      else {
+        var corr = q.opts[q.correct].L;
+        srsAdd({ id: srsKey('vibe', q.id), type: 'vibe', zh: corr.zh, py: corr.pinyin, mean: pick(corr.t), speak: corr.zh, src: '🌡️ Vibe Lab' });
+      }
+      renderLab();
+      return;
+    }
+    if (tgt.closest('[data-lab-next]')) {
+      var lb = state.lab;
+      lb.idx++; lb.answered = false; lb.chosen = -1;
+      if (lb.idx >= lb.qs.length) { lb.active = false; lb.done = true; }
+      renderLab();
+      return;
+    }
+
     // Quiz start / back / share / option / next
     if (tgt.closest('[data-quiz-back]')) { state.quiz.view = 'levels'; state.quiz.level = null; renderQuiz(); return; }
     var qs = tgt.closest('[data-quiz-start]');
@@ -2359,6 +2792,7 @@
       state.quiz.chosen = i;
       state.quiz.answered = true;
       if (i === state.quiz.qs[state.quiz.idx].correct) state.quiz.score++;
+      else srsAddQuiz(state.quiz.qs[state.quiz.idx]);
       renderQuizQuestion();
       return;
     }
@@ -2426,6 +2860,14 @@
     loadSaved();
     loadVocSaved();
     loadVbSaved();
+    srsLoad();
+    if (window.MutationObserver) {
+      var markNoTranslate = function () {
+        $$('[lang^="zh"]').forEach(function (el) { el.setAttribute('translate', 'no'); if (el.classList) el.classList.add('notranslate'); });
+      };
+      markNoTranslate();
+      new MutationObserver(markNoTranslate).observe(document.body, { childList: true, subtree: true });
+    }
 
     document.documentElement.lang = state.lang;
     $$('#langSwitch .lang-btn').forEach(function (b) {
@@ -2438,6 +2880,7 @@
     updateProPill();
     loadQuest();
     renderQuest();
+    updateReviewBadge();
 
     document.addEventListener('click', onDocClick);
     document.addEventListener('input', onDocInput);
@@ -2469,6 +2912,18 @@
     renderQuest: renderQuest,
     openGSearch: openGSearch,
     closeGSearch: closeGSearch,
-    gsIndex: gsIndex
+    gsIndex: gsIndex,
+    placesData: placesData,
+    cfoodData: cfoodData,
+    srsLoad: srsLoad,
+    srsDue: srsDue,
+    srsTodayCount: srsTodayCount,
+    srsAdd: srsAdd,
+    srsAddCard: srsAddCard,
+    srsGrade: srsGrade,
+    srsRemove: srsRemove,
+    renderReview: renderReview,
+    labBuild: labBuild,
+    renderLab: renderLab
   };
 })();

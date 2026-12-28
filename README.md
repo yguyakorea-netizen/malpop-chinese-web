@@ -1,65 +1,60 @@
-# MalPop Chinese v1.3 — web app (cn.malpop.com)
+# MalPop Chinese v1.4 — web app (cn.malpop.com)
 
 Standalone, mobile-first Mandarin Chinese-learning web app built by Onvia Trading Inc. (MalPop).
 Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — the folder can be
 served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v1.3 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> Status: **v1.4 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> v1.4 mascot: 3D **바오팝 (Baopop)** holding a mini Chinese flag — `downloads/malpop-3d-handflag-china-2026-12-28.png` → logo / hero card / favicon / apple-touch-icon / PWA icons / OG card.
 
-## What's inside (v1.3)
+## What's inside (v1.4)
 
 | Area | Content |
 | --- | --- |
-| 🔍 **Global Search** | A `🔍 Search / 단어 찾기` button in the header (next to Pro, ≥44px, localized in EN · KO · ES · JA) opens a sleek instant-search sheet over **all tabs at once** — Vocab 1,000 · Vibe 50 · Rizz 30 · Patterns 600 · Survival 400 · Regional 160 · Textbook vs Real 100 (**2,340-item index**, rebuilt live from the merged packs) — by Simplified Hanzi, tone-marked or tone-stripped pinyin, or any of the 4 UI translations. Results are grouped and badged by tab, with tap-to-listen `🔊 1.0x` / `🐢 0.8x` TTS and an `Open tab ›` jump that closes the sheet and switches to the matching tab |
-| 🔥 **Daily 3-Min Quest** | Duolingo-style checklist right under the hero: `Listen 3 times` · `Save 1 bookmark` · `Finish 1 quiz`, persisted per day (`localStorage: malpop_zh_quest_v1`), progress bar + `n / 3` counter + celebratory complete badge (`Quest complete! 🎉`) |
-| 📚 **Vocab (1,000)** | `data-vocab.js` (core-500) + **`data-vocab-pack2.js` (+500)** — **1,000 high-frequency words · 10 categories × 100** (Food & Cafe · Shopping & Pay · Transport & Places · Daily Verbs · Adjectives & Feelings · Time & Numbers · Hotel & Home · Health & Safety · People & Social · Work & Digital). Each card: Simplified Hanzi + tone-marked pinyin + 4-language meaning + real example phrase (Hanzi · pinyin · 4-language + `Listen 1.0x` / `Slow 0.8x`), `🔊`, bookmark ⭐, `SAMPLE` / `PRO` badge. **100 SAMPLE** (first 10 per category) / **900 PRO**. Pills (`All · 1,000`, 10 categories · 100, `⭐ Saved`), instant search, `Show more`, unique Hanzi + unique examples (0 duplicates) |
-| 🌡️ **Vibe Slider (50)** + **💘 Rizz (30)** | One `🌡️ Vibe` tab with a segmented switch: **🌡️ Vibe Slider · 50** (`data-vibe.js`) — 50 everyday politeness trios (10 categories × 5), each a smooth 3-step slider **Lv 1 Casual → Lv 2 Polite → Lv 3 Formal** with Hanzi / pinyin / 4-language meaning + nuance note + `Listen 1.0x` / `Slow 0.8x`; **10 SAMPLE** / **40 PRO**. **💘 Rizz · 30** (`data-rizz.js`) — 30 tasteful, PG-rated compliments & playful openers in 3 vibe groups (Cute / Casual · Smooth / Polite · C-Drama Style, 10 each), `WHEN TO USE` tip, `Listen 1.0x` / `Slow 0.8x` / `🔁 3x`, bookmark, **6 SAMPLE** / **24 PRO** |
-| Learner UI languages | **4**: `en` English (default) · `ko` 한국어 · `es` Español · `ja` 日本語 — switcher at top, persisted (`localStorage: malpop_zh_lang_v1`), `<html lang>` updated, every UI string + every card translated |
-| 🔤 **Pinyin & Tones** | Visual **5-tone contour guide** (1st–4th + neutral) with SVG pitch curves, tap-to-hear `mā / má / mǎ / mà / ma`, sample word + pronunciation tip (4 languages) — plus a **40-syllable starter grid**. Filter pills `All · 45 / Tones · 5 / Syllables · 40` |
-| 🧩 **Core Patterns (600)** | **3 levels × 200**: 🌱 Beginner 200 · 🧳 Travel/Daily 200 · 🗣️ Polite/Natural 200. Pack 1 (`core-120`) + Pack 2 (+60) + Pack 3 (+120) + **Pack 4 (`data-patterns-pack4.js`, +300 = +100 per level)**. Each card: pattern formula with slot chips + tone-marked pinyin + localized **SLOT** hint + **NUANCE** note (4 languages) + **2 plug-and-play examples** (Hanzi + pinyin + 4-language + `Listen 1.0x` / `Slow 0.8x` / `🔁 3x`). Level pills (`All · 600`, 3 levels), instant search, `SAMPLE` **63** (21 per level) / `PRO` **537** gating. Unique ids 600 · unique formulas 600 · unique examples 1,200 |
-| 🧳 **Travel Survival (400)** | **8 categories × 50**: Food & Ordering · Taxi & Subway · Shopping & Alipay / WeChat Pay · Hotel & Check-in · Cafe & Bubble Tea · Greetings & Emergency · **✈️ Airport & Flights (new)** · **🏥 Doctor & Pharmacy (new)**. Each card: Simplified Hanzi + tone-marked pinyin + UI translation + practical China tip + `Listen 1.0x` / `Slow 0.8x` / `🔁 3x` TTS + bookmark ⭐ + `SAMPLE` / `PRO` badge (**48 / 352** · 6 SAMPLE per category). Pack 1 (`core-120`) + Pack 2 (+120) + **Pack 3 (`data-survival-pack3.js`, +160)** |
-| 🌏 **Mainland vs Taiwan & Regional (160)** | **Mainland vs Taiwan 70** + **Cantonese 30 · Shanghainese 20 · Beijing 20 · 🌶️ Sichuanese 10 · ❄️ Dongbei 10** — accordion cards with both sides (Hanzi / pinyin or jyutping / TTS `zh-CN` · `zh-TW` · `zh-HK`), meaning, `VIBE` note, 6 region filter pills. 35 SAMPLE / 125 PRO |
-| 📚 **Textbook vs Real (100)** | Side-by-side 📖 Textbook line vs 🧑 Real-life line (Hanzi / pinyin / TTS `zh-CN`), meaning + politeness `NOTE`. 100% original lines — no textbook quotes. 20 SAMPLE / 80 PRO |
-| 🎮 **5-Level Quiz** | LV1 Tones & Pinyin → LV2 Ordering & Payments → LV3 Travel & Directions → LV4 Mainland vs Taiwan → LV5 Textbook vs Real. 8 questions per level generated live from the data, instant feedback + explanation, score, progress bar, result card with rank, share, best score per level (`localStorage: malpop_zh_quiz_v1`) |
-| 🔁 3x Loop | Cake-style repeat play on every **Survival**, **Pattern example** and **Rizz** card: `🔁 3x` speaks the phrase 3 times in a row (`1.0x → 0.8x → 1.0x`) |
-| Honest gating | `SAMPLE`: 100 vocab (10/category) · 10 vibe · 6 rizz · 63 patterns (21/level) · 48 survival (6/category) · 35 regional (10 TW, 5 in every other region) · 20 textbook cards. Everything else shows `👑 PRO` and blurs reading/tip behind `🔒 Unlock with MalPop Pro` → Pro sheet. Pinyin chart and all 5 quiz levels are open |
-| Pro sheet | $6.99/mo · $49.99/yr · $24.99 launch lifetime, CTA says “Pro opens at Google Play launch” — no payment on the website. QA link “QA preview: unlock everything on this device” (also `window.MalPopZH._setPro(true)`) |
-| SEO / production polish | `link rel=canonical` → https://cn.malpop.com/ · Open Graph + Twitter Card tags (`og:image` = `assets/og-card.png`, 1200×630, v1.3 counts) · live label `cn.malpop.com · v1.3` · every count in the UI (hero subtitle, tab labels, headings, Pro notes, pills) computed live from the data files (thousands formatted with commas) |
-| Extras | 🔥 streak badge, Pinyin on/off switch (persisted), light + **dark** theme via `prefers-color-scheme`, touch targets ≥ 44px, 8 tabs (4×2 grid on mobile, 8 columns ≥ 900px), desktop 2-column card grids, 4-language privacy policy, terms footer |
+| 🔍 **Global Search** | Header `🔍 Search / 단어 찾기` opens an instant-search sheet over **all tabs at once** — Vocab 3,000 · Vibe 50 · Rizz 30 · Patterns 1,000 · Survival 400 · Regional 160 · Textbook 100 · **Places 30 · C-Food 30 (4,800-item index, rebuilt live from the merged packs)** — by Simplified Hanzi, tone-marked / tone-stripped pinyin or any of the 4 UI translations, grouped + badged by tab with `🔊 1.0x` / `🐢 0.8x` TTS and an `Open tab ›` jump |
+| 🔥 **Daily 3-Min Quest** | Checklist under the hero: `Listen 3 times` · `Save 1 bookmark` · `Finish 1 quiz`, persisted per day (`localStorage: malpop_zh_quest_v1`) |
+| 📚 **Vocab (3,000)** | `data-vocab.js` (core-500) + `data-vocab-pack2.js` (+500) + **`data-vocab-pack3.js` (+1,000)** + **`data-vocab-pack4.js` (+1,000)** — **3,000 words · 10 categories × 300**. Each card: Simplified Hanzi + tone-marked pinyin + 4-language meaning + real example (Hanzi · pinyin · 4-language + `Listen 1.0x` / `Slow 0.8x`), `🔊`, ⭐ bookmark, `🔁 Review` add, `SAMPLE` / `PRO` badge. **200 SAMPLE** (20 per category) / **2,800 PRO**, 0 duplicate Hanzi / examples |
+| 🌡️ **Vibe Slider (50) + 💘 Rizz (30) + 🌡️ Vibe Lab Quiz** | One `🌡️ Vibe` tab with a 3-way segmented switch: **Slider · 50** (politeness trios, Lv 1 Casual → Lv 3 Formal, 10 SAMPLE / 40 PRO) · **Rizz · 30** (6 / 24) · **🌡️ Lab Quiz** — active quiz: read the scene, pick the sentence at the right temperature (casual / polite / formal), wrong answers explain *why* and auto-save to the Review Notebook |
+| 🔁 **Review Notebook (SRS 1·3·7·14)** | Spaced-repetition notebook (`localStorage: malpop_zh_srs_v1`). Missed Quiz questions and Vibe Lab misses are saved automatically; `🔁 Review` adds any Vocab / Survival / Pattern / Vibe / Place / C-Food card. Due-today badge on the tab (`🔁 Review (N)`), `Due today: N` counter, flashcard flow (Hanzi + pinyin → Show meaning → `✅ Got it` / `❌ Forgot`). Got it → next box and the ladder **1 → 3 → 7 → 14 days**; forgot → reset to box 0, due tomorrow |
+| 🏯 **China Top 30** | `data-places-cn.js` — 30 must-see places (万里长城 · 故宫 · 天坛 · 外滩 · 豫园 · 西湖 · 苏州园林 · 黄山 · 兵马俑 · 西安城墙 · 成都熊猫基地 · 洪崖洞 · 张家界 · 桂林漓江 · 阳朔西街 · 丽江古城 · 石林 · 黄鹤楼 · 青岛栈桥 · 鼓浪屿 · 哈尔滨冰雪大世界 · 布达拉宫 · 莫高窟 · 台北101 · 台北故宫 · 九份 · 太鲁阁 · 太平山顶 · 大三巴牌坊 · 驳二艺术特区). Each card: Hanzi + pinyin + city chip + 4-language name / summary / transport-ticket tip + local phrase with `🔊 1.0x` / `🐢 0.8x` / `🔁 3x` TTS, notranslate |
+| 🥟 **C-Food 30** | `data-cfood.js` — 30 dishes & drinks (北京烤鸭 · 火锅 · 麻辣烫 · 小笼包 · 点心 · 担担面 · 兰州牛肉面 · 羊肉串 · 锅包肉 · 麻婆豆腐 · 鸡排 · 珍珠奶茶 · 台湾牛肉面 · 炒饭 · 番茄炒蛋 · 东坡肉 · 宫保鸡丁 · 鱼香肉丝 · 葱油饼 · 煎饼果子 · 生煎包 · 芒果西米露 · 蛋挞 · 饺子 · 糖葫芦 · 臭豆腐 · 酸辣粉 · 肉夹馍 · 烧卖 · 豆浆油条). Each card: spice meter 0–3, 4-language intro + topping/ordering tip, **ORDER** phrase and **CHECK** sentence (cilantro / peanut / milk allergy checks) with TTS, notranslate |
+| 🔤 **Pinyin & Tones** | 5-tone contour guide + 40-syllable grid. Every Chinese / pinyin / tone tile carries `translate="no"` + `.notranslate` (plus `<meta name="google" content="notranslate">` and `<html translate="no">`) so Google Translate never rewrites the tiles; square tiles are flex-centred with `overflow:hidden; white-space:nowrap` hardening |
+| 🧩 **Core Patterns (1,000)** | 🌱 Beginner 340 · 🧳 Travel/Daily 330 · 🗣️ Polite/Natural 330 — `core-120` + pack2 +60 + pack3 +120 + pack4 +300 + **pack5 +400** (`data-patterns-pack5.js`, 42 SAMPLE). 2 plug-and-play examples each, 4-language SLOT / NUANCE. **105 SAMPLE** (35 per level) / **895 PRO**, 0 duplicate formulas / 2,000 unique examples |
+| 🧳 **Travel Survival (400)** · 🌏 **Regional (160)** · 📚 **Textbook vs Real (100)** | Unchanged from v1.3 (8 × 50 phrases incl. ✈️ Airport & 🏥 Doctor; 6 regions incl. 🌶️ Sichuanese & ❄️ Dongbei; 100 textbook-vs-real cards) |
+| 🎮 **5-Level Quiz** | LV1 Tones & Pinyin → LV2 Ordering & Payments → LV3 Travel & Directions → LV4 Mainland vs Taiwan → LV5 Textbook vs Real, 8 questions each, wrong answers auto-save to the Review Notebook |
+| Honest gating | SAMPLE: 200 vocab · 10 vibe · 6 rizz · 105 patterns · 48 survival · 35 regional · 20 textbook. Everything else `👑 PRO` + blurred behind `🔒 Unlock with MalPop Pro`. Places · C-Food · Pinyin · Quiz are fully open. QA link unlocks everything (`window.MalPopZH._setPro(true)`) |
+| Theme | **Light-only warm cream** `#FBF5EA` / `#F6EEDF` + navy `#15243F` + `#FF5E1A` — `color-scheme: light only`, `@media (prefers-color-scheme: dark)` blocks removed, so dark-mode devices still get the cream theme |
+| SEO / production polish | canonical https://cn.malpop.com/ · OG/Twitter (`og-card.png` 1200×630, v1.4) · live label `cn.malpop.com · v1.4` · top back link `← MalPop` → https://malpop.com/ hub · every count computed live from data · 11 tabs (3-col grid mobile, 6-col ≥ 900px) · 4 UI languages EN · 한국어 · ES · 日本語 · privacy.html v1.4 |
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | App shell — live bar `cn.malpop.com · v1.3`, brand header (Global Search + Pro), language switch, hero, Daily Quest bar, pinyin toggle, 8 tabs (Pinyin · Vocab · Vibe · Patterns · Survival · Regional · Textbook · Quiz), 8 panels, footer, Global Search sheet, Pro sheet, toast, canonical + OG/Twitter meta. Loads every data pack in order before `app.js` |
-| `styles.css` | All styling — design tokens (light + dark), components, region colour tokens (tw / cantonese / shanghai / beijing / **sichuan / dongbei**), responsive (mobile-first 390 → desktop ≥ 900) |
-| `app.js` | i18n dictionary (4 languages), live count engine (comma-formatted thousands), data merge (packs for vocab / patterns / survival / vibe / rizz), TTS (zh-CN / zh-TW / zh-HK), tabs, global search index + renderer, renderers, 🔁 3x loop, Daily Quest, quiz engine, bookmarks, Pro gating, events, `window.MalPopZH` QA hook |
-| `data-vocab.js` | `window.MALPOP_ZH_VOCAB = { version, packId:'core-500', counts, categories[10], items[500] }` — item: `id(vc-<cat>-01…50), cat, zh, pinyin, t{en,ko,es,ja}, ex{zh,pinyin,t{}}, tier` |
-| **`data-vocab-pack2.js`** | **+500 words** pushed to `window.MALPOP_ZH_VOCAB_PACKS` (`pack2-500`, ids `vc-<cat>-51…100`, 50 SAMPLE) → **1,000** |
-| `data-vibe.js` · `data-rizz.js` | 50 politeness trios (`vb-001…050`) · 30 rizz lines (`rz-01…30`) with pack arrays ready |
-| `data-pinyin.js` | `window.MALPOP_ZH_PINYIN = { tones:[5], syllables:[40] }` |
-| `data-patterns.js` | `window.MALPOP_ZH_PATTERNS = { packId:'core-120', levels[3], items[120] }` |
-| `data-patterns-pack2.js` · `data-patterns-pack3.js` | +60 (`pt-*-41…60`) · +120 (`pt-*-61…100`) |
-| **`data-patterns-pack4.js`** | **+300** (`pack4-300`, `pt-b/t/d-101…200`, 18 SAMPLE) → **600** |
-| `data-survival.js` | `window.MALPOP_ZH_SURVIVAL = { packId:'core-120', categories[6], items[120] }` |
-| `data-survival-pack2.js` · **`data-survival-pack3.js`** | +120 (`sv2-*`) · **+160** (`pack3-160`, +10 for each of the 6 categories + new categories **airport ✈️ 50** and **hospital 🏥 50**, 12 SAMPLE) → **400** |
-| `data-dialects.js` | `window.MALPOP_ZH_DIALECTS = { counts:{total:160,sample:35,pro:125}, regions[6], items[160] }` — `tw 70 · cantonese 30 · shanghai 20 · beijing 20 · sichuan 10 · dongbei 10` |
-| `data-textbook.js` | `window.MALPOP_ZH_TEXTBOOK = { counts:{total:100,sample:20,pro:80}, items[100] }` — `tb-01…100` |
-| `privacy.html` | Privacy Policy — EN · 한국어 · ES · 日本語, Onvia Trading Inc. · onviatrading365@gmail.com · v1.3 |
-| `assets/` | `malpop-logo.webp`, `malpop-mascot.webp`, `og-card.png` (1200×630, v1.3, regenerated), icons |
-| `manifest.json` · `capacitor.config.json` · `package.json` | PWA manifest (v1.3 description) + Capacitor 6 Android-ready config (`appId: com.onvia.malpopchinese`, `webDir: "."`) · version `1.3.0` |
-| `CNAME` · `robots.txt` · `sitemap.xml` · `.nojekyll` | GitHub Pages custom domain `cn.malpop.com` (Gabia DNS CNAME `cn` → `yguyakorea-netizen.github.io.`) |
-| `qa/verify_site.py` | Self-contained Playwright QA (90 checks, mobile 390×844 + desktop 1280×900) + stitched preview `downloads/malpop-chinese-v1-3-preview-2026-12-28.png` |
-| `qa/verify_live.py` | Live-site verification on https://cn.malpop.com/ + stitched live screenshot `downloads/malpop-cn-v1-3-live-2026-12-28.png` |
+| `index.html` | App shell — `translate="no"`, notranslate + light color-scheme meta, live bar `cn.malpop.com · v1.4`, hub back link, header (🔍 Search + 👑 Pro), language switch, hero, Daily Quest, pinyin toggle, **11 tabs** (Pinyin · Vocab · Vibe · Patterns · Survival · Regional · Textbook · **Places** · **C-Food** · **Review** · Quiz), 11 panels, footer, Pro sheet, Global Search sheet, toast; loads every data pack in order before `app.js` |
+| `styles.css` | Design tokens (light only), components, region colour tokens, notranslate/tile hardening, Places / C-Food / Review / Vibe Lab styles, responsive mobile-first 390 → desktop ≥ 900 |
+| `app.js` | i18n (4 languages), live count engine (adds `{pl}` `{cf}`), data merge, TTS, 11 tabs, global search index + renderer, SRS Review Notebook (`srsAdd / srsDue / srsGrade`, 1·3·7·14), Vibe Lab Quiz, Places & C-Food renderers, Auto-notranslate MutationObserver, quiz engine, gating, `window.MalPopZH` QA hook |
+| `data-vocab.js` · `data-vocab-pack2.js` | core-500 · +500 (`pack2-500`) |
+| **`data-vocab-pack3.js`** · **`data-vocab-pack4.js`** | **+1,000** (`pack3-1000`, ids `vc-<cat>-101…200`, 50 SAMPLE) · **+1,000** (`pack4-1000`, ids `vc-<cat>-201…300`, 50 SAMPLE) → **3,000** |
+| `data-patterns.js` · pack2 · pack3 · pack4 | core-120 · +60 · +120 · +300 → 600 |
+| **`data-patterns-pack5.js`** | **+400** (`pack5-400`, `pt-b-201…340` · `pt-t-201…330` · `pt-d-201…330`, 42 SAMPLE) → **1,000** |
+| `data-survival*.js` · `data-dialects.js` · `data-textbook.js` | 400 survival · 160 regional · 100 textbook-vs-real |
+| `data-vibe.js` · `data-rizz.js` · `data-pinyin.js` | 50 politeness trios · 30 rizz lines · 5 tones + 40 syllables |
+| **`data-places-cn.js`** | `window.MALPOP_ZH_PLACES = { count:30, items[30] }` — `pl-01…30`, `{zh, pinyin, name{4}, city{4}, sum{4}, tip{4}, phrase{zh,pinyin,t{4}}}` |
+| **`data-cfood.js`** | `window.MALPOP_ZH_CFOOD = { count:30, items[30] }` — `cf-01…30`, `{zh, pinyin, name{4}, what{4}, tip{4}, spice 0-3, order{zh,pinyin,t{4}}, check{zh,pinyin,t{4}}}` |
+| `privacy.html` | Privacy Policy — EN · 한국어 · ES · 日本語 · v1.4 · light-only |
+| `assets/` | Baopop (Chinese-flag 3D) logo `malpop-logo.webp`, `malpop-mascot.webp`, `baopop-mascot.png`, `apple-touch-icon.png`, `icon-192/512/maskable-512.png`, `og-card.png` (1200×630, v1.4) |
+| `manifest.json` · `capacitor.config.json` · `package.json` | PWA manifest (v1.4 description) · Capacitor 6 Android-ready · version `1.4.0` |
+| `CNAME` · `robots.txt` · `sitemap.xml` · `.nojekyll` | GitHub Pages custom domain `cn.malpop.com` |
+| `qa/verify_site.py` | Self-contained Playwright QA (**101 checks**, mobile 390×844 + desktop 1280×900 + dark emulation + ko UI) + stitched preview `downloads/malpop-chinese-v1-4-preview-2026-12-28.png` + `downloads/malpop-cn-v1-4-ko-pinyin-2026-12-28.png` |
+| `qa/verify_live.py` | Live-site verification on https://cn.malpop.com/ + stitched live evidence screenshot `downloads/malpop-cn-v1-4-live-2026-12-28.png` |
 
 ## Scaling the packs (no UI refactor)
 
-- **Vocab 1,000 → 2,000**: push `{ packId, categories?, items[] }` to `window.MALPOP_ZH_VOCAB_PACKS` from another `data-vocab-packN.js` loaded after pack2.
-- **Patterns 600 → 1,000+**: push `{ packId, levels?, items }` to `window.MALPOP_ZH_PATTERNS_PACKS`.
-- **Survival 400 → 800+**: push `{ packId, categories?, items }` to `window.MALPOP_ZH_SURVIVAL_PACKS` (categories merge by id; new ones are appended).
-- **Vibe / Rizz**: push to `window.MALPOP_ZH_VIBE_PACKS` / `window.MALPOP_ZH_RIZZ_PACKS`.
-- **Regional / Textbook**: add items (and a region object for a new dialect) to `data-dialects.js` / `data-textbook.js`.
+- **Vocab**: push `{ packId, categories?, items[] }` to `window.MALPOP_ZH_VOCAB_PACKS` from another `data-vocab-packN.js`.
+- **Patterns**: push `{ packId, levels?, items }` to `window.MALPOP_ZH_PATTERNS_PACKS`.
+- **Survival / Vibe / Rizz**: push to `window.MALPOP_ZH_SURVIVAL_PACKS` / `MALPOP_ZH_VIBE_PACKS` / `MALPOP_ZH_RIZZ_PACKS`.
+- **Places / C-Food**: append items to `data-places-cn.js` / `data-cfood.js` (fields above).
 
 `app.js` merges packs, recomputes every pill count, SAMPLE/PRO hint, hero/tab/heading number, Pro note and the global search index automatically.
 
@@ -67,31 +62,30 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 
 ```bash
 cd repos/malpop-chinese-web
-python3 qa/verify_site.py              # 90 local checks + preview → downloads/malpop-chinese-v1-3-preview-2026-12-28.png
+python3 qa/verify_site.py              # 101 local checks + preview → downloads/malpop-chinese-v1-4-preview-2026-12-28.png
 python3 qa/verify_site.py --no-preview
 python3 qa/verify_live.py              # live checks on https://cn.malpop.com/ + live evidence screenshot
 ```
 
-Local QA (`verify_site.py`, **90/90 PASS**):
+Local QA (`verify_site.py`, **101/101 PASS**):
 
-- data: 5 tones + 40 syllables · Vocab 1,000 (10×100; 100 SAMPLE / 900 PRO; unique ids/Hanzi/examples) · Vibe 50 · Rizz 30 ·
-  Patterns 600 (200/200/200 = 120+60+120+300; 63 SAMPLE / 537 PRO; unique formulas 600; unique examples 1,200) ·
-  Survival 400 (8×50 = 120+120+160; 48/352; airport + hospital 50 each) · Regional 160 (70/30/20/20/10/10; 35/125; 6 regions) ·
-  Textbook 100 (20/80) · global search index 2,340
-- SEO/labels: canonical cn.malpop.com · OG/Twitter · og-card 1200×630 · live bar `cn.malpop.com · v1.3` · footer v1.3 · meta description counts ·
-  manifest + package v1.3
-- UX: 8 tabs · Quest · Vocab pills (12) + search new words (烤鸭, 打喷嚏 Hanzi + pinyin) + bookmark persistence + locked card → Pro sheet ·
-  Patterns pills (4) + level filters 200 each + search new pack4 examples (往右拐 → pt-b-148, 有需要的话 → pt-d-149) + 🔁 3x toggle ·
-  Survival pills (10) + airport/hospital 50 cards + search 美团 (sv3-food-01) / 打点滴 (sv3-hospital-19) ·
-  Regional pills (7) + Sichuanese 10 (5 SAMPLE) + 巴适 expand + Dongbei 10 + TW 70 ·
-  Textbook 100 cards (tb-86 回来啦, tb-96 包在我身上) ·
-  Global Search modal: 巴适 → dl-sichuan-02 · 烤鸭 → vc-food-51 · 往右拐 → pt-b-148 · 登机口 → sv3-airport-10 + vc-place-56 · 包在我身上 → tb-96 + pt-d-100 ·
-  Open tab jump · 4-language switch (html lang, v1.3 label, counts) · QA unlock (0 locked) / lock back (80 locked textbook) · quiz 5 levels / 8 questions ·
-  zero FREE/무료/gratis/無料 claim text (4 languages × 8 tabs) · mobile 390 + desktop 1280 no horizontal overflow on all 8 tabs + Rizz + search sheet ·
-  zero console errors · zero page errors · zero failed requests · zero broken images · privacy 4 languages v1.3
+- data: Pinyin 5 + 40 · Vocab 3,000 (10×300; 200 SAMPLE / 2,800 PRO; unique ids/Hanzi/examples) · Vibe 50 · Rizz 30 ·
+  Patterns 1,000 (340/330/330; 105/895; unique formulas 1,000; unique examples 2,000; pack5 400 / 42 SAMPLE) ·
+  Survival 400 · Regional 160 · Textbook 100 · Places 30 · C-Food 30 (spice 0-3, allergy/cilantro checks) · **global search index 4,800**
+- SEO/labels: canonical cn.malpop.com · OG/Twitter · og-card 1200×630 · live bar `cn.malpop.com · v1.4` · footer v1.4 · meta description v1.4 counts ·
+  manifest + package v1.4 · hub link → malpop.com · `meta google=notranslate` + `html translate="no"`
+- theme: dark emulation (`prefers-color-scheme: dark`) keeps html `#FBF5EA`, `color-scheme: light only`, body nav `#15243F`
+- UX: 11 tabs / overflow 390 + 1280 on every tab · Vocab pills (12) + search 烤鸭 · 润唇膏 · 地暖 (Hanzi + pinyin) + bookmark persistence + `🔁 Review` add →
+  badge · Patterns pills 340/330/330 + search 请再说一遍 (pt-b-212) + 坐过站 + 🔁 3x toggle · Survival/Regional/Textbook · Places 30 cards + notranslate ·
+  C-Food 30 cards + spice meter + notranslate · Global Search 长城 (pl-01) · 芒果西米露 (cf-22) · 润唇膏 · 坐过站 · 巴适 · Open tab jump ·
+  Review Notebook: Due today 1 → reveal → Got it → box 1 / due +1 day → badge clears; Forgot → box 0 / wrong+1 · Vibe Lab Quiz: 5 questions, 3 options,
+  wrong → explanation + auto SRS → result card · Quiz wrong → auto SRS · 4-language switch · QA unlock (0 locked) / lock back (80 locked textbook) ·
+  zero FREE/무료/gratis/無料 claim text (4 languages × 11 tabs) · ko UI Pinyin tab: 5 tone tiles, 0 overlap, all zh nodes notranslate (§ screenshot) ·
+  zero console errors · zero page errors · zero failed requests · zero broken images · privacy 4 languages v1.4
 
-Live QA (`verify_live.py`): HTTP 200, v1.3 HTML + every pack file reachable (HTTP 200), live JS data counts, live labels, new tabs/search,
-4 languages, banned-claim scan, overflow mobile/desktop, zero errors, privacy.html — then stitches the live evidence screenshot.
+Live QA (`verify_live.py`): HTTP 200, v1.4 HTML + every pack file reachable (HTTP 200), live JS data counts 3,000 / 1,000 / 30 / 30 / 4,800,
+live labels, new tabs (Places · C-Food · Review · Vibe Lab) and search, 4 languages, banned-claim scan, overflow mobile/desktop, dark-emulation cream +
+ko-UI notranslate tiles, privacy.html — then stitches the live evidence screenshot.
 
 ## Live deployment
 
