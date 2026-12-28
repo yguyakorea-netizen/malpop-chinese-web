@@ -102,7 +102,7 @@ window.MALPOP_ZH_PATTERNS = {
       "nuance": { "en": "谁 = who, 什么 = what, 哪儿 = where (Mainland; Taiwan 哪裡). No word-order change needed.", "ko": "谁=누구, 什么=무엇, 哪儿=어디(대만은 哪裡). 어순은 그대로예요.", "es": "谁 = quién, 什么 = qué, 哪儿 = dónde (Taiwán: 哪裡). No cambia el orden.", "ja": "谁＝誰、什么＝何、哪儿＝どこ（台湾では哪裡）。語順は変えません。" },
       "ex": [
         { "h": "他是谁？", "p": "Tā shì shéi?", "t": { "en": "Who is he?", "ko": "그는 누구예요?", "es": "¿Quién es él?", "ja": "彼は誰ですか？" } },
-        { "h": "这是什么？", "p": "Zhè shì shénme?", "t": { "en": "What is this?", "ko": "이게 뭐예요?", "es": "¿Qué es esto?", "ja": "これは何ですか？" } }
+        { "h": "你去哪儿？", "p": "Nǐ qù nǎr?", "t": { "en": "Where are you going?", "ko": "어디 가요?", "es": "¿Adónde vas?", "ja": "どこへ行きますか？" } }
       ], "tier": "pro" },
     { "id": "pt-b-13", "level": "beginner", "formula": "[A] + 在 + [Place]", "pinyin": "[A] + zài + [Place]",
       "slot": { "en": "Place = 家, 学校, 酒店, 餐厅, 地铁站…", "ko": "Place 자리에 家, 学校, 酒店, 餐厅, 地铁站….", "es": "Place = 家, 学校, 酒店, 餐厅, 地铁站…", "ja": "Placeには家・学校・酒店・餐厅・地铁站…。" },
@@ -178,7 +178,7 @@ window.MALPOP_ZH_PATTERNS = {
       "slot": { "en": "Number + 个/杯/张/位/瓶/碗… + noun: 一个汉堡, 两杯水, 三张票.", "ko": "숫자+个/杯/张/位/瓶/碗…+명사: 一个汉堡, 两杯水, 三张票.", "es": "Número + 个/杯/张/位/瓶/碗… + sustantivo: 一个汉堡, 两杯水.", "ja": "数＋个/杯/张/位/瓶/碗…＋名詞：一个汉堡・两杯水・三张票。" },
       "nuance": { "en": "Every noun needs a measure word after a number. 个 is the all-purpose one.", "ko": "숫자 뒤에는 양사가 꼭 필요해요. 个가 만능 양사예요.", "es": "Todo sustantivo necesita clasificador tras el número; 个 sirve para casi todo.", "ja": "数詞の後には量詞が必要。个が万能量詞です。" },
       "ex": [
-        { "h": "我要一个汉堡。", "p": "Wǒ yào yí ge hànbǎo.", "t": { "en": "I'd like one burger.", "ko": "햄버거 하나 주세요.", "es": "Quiero una hamburguesa.", "ja": "ハンバーガーを1つください。" } },
+        { "h": "我要一杯咖啡。", "p": "Wǒ yào yì bēi kāfēi.", "t": { "en": "I'd like a cup of coffee.", "ko": "커피 한 잔 주세요.", "es": "Quiero un café.", "ja": "コーヒーを一杯ください。" } },
         { "h": "给我两杯水。", "p": "Gěi wǒ liǎng bēi shuǐ.", "t": { "en": "Two glasses of water, please.", "ko": "물 두 잔 주세요.", "es": "Dame dos vasos de agua.", "ja": "水を2杯ください。" } }
       ], "tier": "pro" },
     { "id": "pt-b-24", "level": "beginner", "formula": "几 + 量词", "pinyin": "jǐ + measure word",

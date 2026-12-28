@@ -170,11 +170,15 @@ main { padding: 0 16px 42px; }
 .r-cantonese, .dl-cantonese { --reg-bg: #E5EFFB; --reg-ink: #1B5A9F; --reg-dot: #4C8DD9; }
 .r-shanghai, .dl-shanghai { --reg-bg: #E4F3EC; --reg-ink: #0E7351; --reg-dot: #2EAF86; }
 .r-beijing, .dl-beijing { --reg-bg: #FFF1D4; --reg-ink: #85500A; --reg-dot: #E0A52E; }
+.r-sichuan, .dl-sichuan { --reg-bg: #FFE3E0; --reg-ink: #A02020; --reg-dot: #E0483A; }
+.r-dongbei, .dl-dongbei { --reg-bg: #E3F0F8; --reg-ink: #15587C; --reg-dot: #3E9BD0; }
 @media (prefers-color-scheme: dark) {
   .r-tw, .dl-tw { --reg-bg: #3A2519; --reg-ink: #FFAF85; }
   .r-cantonese, .dl-cantonese { --reg-bg: #1A2838; --reg-ink: #90C1F5; }
   .r-shanghai, .dl-shanghai { --reg-bg: #1B2E27; --reg-ink: #7CDDB7; }
   .r-beijing, .dl-beijing { --reg-bg: #38290E; --reg-ink: #F1C46C; }
+  .r-sichuan, .dl-sichuan { --reg-bg: #3A1A18; --reg-ink: #FF9B8C; }
+  .r-dongbei, .dl-dongbei { --reg-bg: #152832; --reg-ink: #8FD0F2; }
 }
 
 /* ───────── Tint helper ───────── */

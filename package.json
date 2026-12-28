@@ -1,8 +1,8 @@
 {
   "name": "malpop-chinese-web",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "MalPop Chinese v1.2 — mobile-first Mandarin Chinese learning web app (Capacitor/Android-ready, zero build step).",
+  "description": "MalPop Chinese v1.3 — mobile-first Mandarin Chinese learning web app (Capacitor/Android-ready, zero build step).",
   "scripts": {
     "serve": "python3 -m http.server 8788",
     "qa": "python3 qa/verify_site.py",

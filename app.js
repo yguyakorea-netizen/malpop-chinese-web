@@ -1,8 +1,8 @@
-/* MalPop Chinese v1.2 — app logic
+/* MalPop Chinese v1.3 — app logic
    Pure vanilla JS. No external requests, no CDN.
-   Data files: data-pinyin.js · data-patterns.js + data-patterns-pack2.js ·
-   data-survival.js + data-survival-pack2.js · data-dialects.js · data-textbook.js
-               · data-vocab.js (500 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
+   Data files: data-pinyin.js · data-patterns.js + pack2 + pack3 + pack4 (600) ·
+   data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
+               · data-vocab.js + data-vocab-pack2.js (1,000 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
    TTS: Web Speech API (zh-CN / zh-TW / zh-HK) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
   /* ═══════════════ i18n (4 learner UI languages: EN · KO · ES · JA) ═══════════════ */
   var I18N = {
     en: {
-      wpText: 'cn.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.3',
       langAria: 'Learner language',
       streakOne: '🔥 Day 1 streak', streakMany: '🔥 {n}-day streak',
       heroTitle: 'Speak real Chinese,<br>one pop at a time.',
@@ -73,9 +73,9 @@
       patSlotTag: 'SLOT', patNuanceTag: 'NUANCE',
       patAllDesc: 'All three levels in one list — filter by level or search Chinese, pinyin or your language.',
       patEmptySearch: 'No patterns match your search. Try another word.',
-      proNotePatterns: 'PRO patterns ({patP} of {pat}) unlock with MalPop Pro. {patS} SAMPLE patterns — 15 per level — are open now.',
+      proNotePatterns: 'PRO patterns ({patP} of {pat}) unlock with MalPop Pro. {patS} SAMPLE patterns are open now.',
       survTitle: 'Travel Survival — {surv} phrases',
-      survSub: '6 real-life situations × 40 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.',
+      survSub: '8 real-life situations × 50 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.',
       survAll: 'All · {n}', survSaved: '⭐ Saved · {n}', survSearch: 'Search Chinese, pinyin or English…', survClear: 'Clear search',
       survCount: '{n} phrases', survCountOne: '1 phrase',
       metaHint: '{s} SAMPLE · {p} PRO · tap 🔊 to hear it',
@@ -92,7 +92,7 @@
       catAllDesc: 'Every category in one list — filter by situation or search in your language.',
       catSavedDesc: 'Your starred phrases stay on this device (localStorage).',
       dialTitle: 'Mainland vs Taiwan & Regional — {dial} comparisons',
-      dialSub: 'Mainland vs Taiwan · Cantonese · Shanghainese · Beijing. Same meaning, different vibe.',
+      dialSub: 'Mainland vs Taiwan · Cantonese · Shanghainese · Beijing · Sichuanese · Dongbei. Same meaning, different vibe.',
       dialAll: 'All · {n}', dialMeaning: 'Meaning',
       dialEmpty: 'No comparisons in this region yet.',
       textbookTitle: 'Textbook vs Real Chinese — {tb} cards',
@@ -121,23 +121,23 @@
       proNoteGeneric: 'PRO items unlock with MalPop Pro at launch. Everything marked SAMPLE is yours to explore now.',
       proNoteSurvival: 'PRO phrases ({survP} of {surv}) unlock with MalPop Pro. {survS} SAMPLE phrases — 6 in every category — are open now.',
       proNoteDialects: 'PRO regional cards ({dialP} of {dial}) unlock with MalPop Pro. {dialS} SAMPLE cards — 10 Mainland vs Taiwan and 5 in every other region — are open now.',
-      proNoteTextbook: 'PRO textbook-vs-real cards ({tbP} of {tb}) unlock with MalPop Pro. The first {tbS} SAMPLE cards are open now.',
+      proNoteTextbook: 'PRO textbook-vs-real cards ({tbP} of {tb}) unlock with MalPop Pro. {tbS} SAMPLE cards are open now.',
       qaUnlock: 'QA preview: unlock everything on this device', qaLock: 'QA preview: lock again',
       proUnlockedToast: 'Pro preview is on — every PRO item is unlocked.', proLockedToast: 'Pro preview off — SAMPLE limits restored.',
       soonToast: 'Pro opens at launch — enjoy the SAMPLE items for now.',
       close: 'Close',
       footTerms: 'Terms: educational preview. SAMPLE items are open to browse; PRO items unlock with MalPop Pro. All phrases are original content, not copied from textbooks, shows or any publisher.',
-      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.2',
+      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
       ttsUnsupported: 'Speech is not available on this browser — read the pinyin aloud instead.',
       questTitle: '🔥 Daily 3-Min Quest', questAria: 'Daily 3-minute quest', questProgress: '{n} / 3 done',
       questListen: 'Listen 3 times', questSave: 'Save 1 bookmark', questQuiz: 'Finish 1 quiz',
       questDone: 'Quest complete! 🎉 Come back tomorrow.',
       tabVocab: '📚 Vocab ({voc})', tabVibe: '🌡️ Vibe ({vb})',
-      vocTitle: 'Vocab — {voc} essential words', vocSub: '10 categories × 50 high-frequency words. Tap 🔊 to hear the word, then the example phrase at 1.0x or 0.8x. ⭐ saves for later.',
+      vocTitle: 'Vocab — {voc} essential words', vocSub: '10 categories × 100 high-frequency words. Tap 🔊 to hear the word, then the example phrase at 1.0x or 0.8x. ⭐ saves for later.',
       vocSearch: 'Search Chinese, pinyin or your language…', vocAll: 'All · {n}', vocSaved: '⭐ Saved · {n}',
       vocCount: '{n} words', vocCountOne: '1 word', vocExLabel: 'EXAMPLE',
       vocEmptySearch: 'No words match your search. Try another word.', vocEmptySaved: 'No saved words yet — tap ⭐ on any word to keep it here.', vocEmptyCat: 'No words in this category yet.',
-      proNoteVocab: 'PRO words ({vocP} of {voc}) unlock with MalPop Pro. {vocS} SAMPLE words — 5 per category — are open now.',
+      proNoteVocab: 'PRO words ({vocP} of {voc}) unlock with MalPop Pro. {vocS} SAMPLE words are open now.',
       vibeTitle: 'Vibe Slider — {vb} politeness trios', vibeSub: 'One situation at three social temperatures: casual → polite → formal. Drag the slider and hear the difference.',
       vibeSegAria: 'Vibe section', vibeSegSlider: '🌡️ Slider · {vb}', vibeSegRizz: '💘 Rizz · {rz}',
       vibeCount: '{n} situations', vibeCountOne: '1 situation', vibeEmpty: 'No situations in this category yet.',
@@ -156,7 +156,7 @@
       gsVocab: '📚 Vocab', gsVibe: '🌡️ Vibe', gsRizz: '💘 Rizz', gsPatterns: '🧩 Patterns', gsSurvival: '🧳 Survival', gsDialects: '🌏 Regional', gsTextbook: '📚 Textbook vs Real',
     },
     ko: {
-      wpText: 'cn.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.3',
       langAria: '학습 언어',
       streakOne: '🔥 1일 연속', streakMany: '🔥 {n}일 연속',
       heroTitle: '진짜 중국어를,<br>한 음씩.',
@@ -179,9 +179,9 @@
       patSlotTag: '빈칸', patNuanceTag: '뉘앙스',
       patAllDesc: '세 레벨을 한 목록에 — 레벨로 거르거나 중국어·병음·내 언어로 검색하세요.',
       patEmptySearch: '검색 결과가 없어요. 다른 단어로 찾아보세요.',
-      proNotePatterns: 'PRO 패턴({pat}개 중 {patP}개)은 MalPop Pro로 열려요. SAMPLE {patS}개(레벨마다 15개)는 지금 열려 있어요.',
+      proNotePatterns: 'PRO 패턴({pat}개 중 {patP}개)은 MalPop Pro로 열려요. SAMPLE {patS}개는 지금 열려 있어요.',
       survTitle: '여행 생존 회화 — {surv}문장',
-      survSub: '실생활 6가지 상황 × 40문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서.',
+      survSub: '실생활 8가지 상황 × 50문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서.',
       survAll: '전체 · {n}', survSaved: '⭐ 저장 · {n}', survSearch: '중국어·병음·한국어로 검색…', survClear: '검색 지우기',
       survCount: '{n}문장', survCountOne: '1문장',
       metaHint: 'SAMPLE {s} · PRO {p} · 🔊를 누르면 들려요',
@@ -198,7 +198,7 @@
       catAllDesc: '모든 카테고리를 한 목록에 — 상황별 필터나 내 언어로 검색해 보세요.',
       catSavedDesc: '⭐ 저장한 문장은 이 기기에만 보관돼요(localStorage).',
       dialTitle: '본토 vs 대만 · 지역 비교 — {dial}가지',
-      dialSub: '본토 vs 대만 · 광둥어 · 상하이어 · 베이징 말. 같은 뜻, 완전히 다른 분위기.',
+      dialSub: '본토 vs 대만 · 광둥어 · 상하이어 · 베이징 말 · 쓰촨어 · 둥베이 말. 같은 뜻, 완전히 다른 분위기.',
       dialAll: '전체 · {n}', dialMeaning: '뜻',
       dialEmpty: '이 지역의 비교가 아직 없어요.',
       textbookTitle: '교과서 vs 현실 중국어 — {tb}장',
@@ -227,23 +227,23 @@
       proNoteGeneric: 'PRO 항목은 출시 시 MalPop Pro로 열려요. SAMPLE 표시된 내용은 지금 바로 볼 수 있어요.',
       proNoteSurvival: 'PRO 문장({surv}개 중 {survP}개)은 MalPop Pro로 열려요. SAMPLE {survS}개(카테고리마다 6개)는 지금 열려 있어요.',
       proNoteDialects: 'PRO 지역 카드({dial}개 중 {dialP}개)는 MalPop Pro로 열려요. SAMPLE {dialS}개(본토 vs 대만 10개, 다른 지역 각 5개)는 지금 열려 있어요.',
-      proNoteTextbook: 'PRO 교과서 vs 현실 카드({tb}개 중 {tbP}개)는 MalPop Pro로 열려요. 앞의 {tbS}개 SAMPLE 카드는 지금 열려 있어요.',
+      proNoteTextbook: 'PRO 교과서 vs 현실 카드({tb}개 중 {tbP}개)는 MalPop Pro로 열려요. {tbS}개 SAMPLE 카드는 지금 열려 있어요.',
       qaUnlock: 'QA 미리보기: 이 기기에서 전부 잠금 해제', qaLock: 'QA 미리보기: 다시 잠금',
       proUnlockedToast: 'Pro 미리보기가 켜졌어요 — 모든 PRO 항목이 열렸어요.', proLockedToast: 'Pro 미리보기를 껐어요 — SAMPLE 제한이 돌아왔어요.',
       soonToast: 'Pro는 출시와 함께 열려요 — 지금은 SAMPLE 항목을 즐겨 주세요.',
       close: '닫기',
       footTerms: '약관: 교육용 미리보기입니다. SAMPLE 항목은 누구나 볼 수 있고 PRO 항목은 MalPop Pro로 열려요. 모든 문장은 직접 만든 오리지널 콘텐츠이며 교재·방송·출판사의 글을 복제하지 않았어요.',
-      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.2',
+      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
       ttsUnsupported: '이 브라우저에서는 음성 재생이 안 돼요 — 병음을 소리 내어 읽어 보세요.',
       questTitle: '🔥 오늘의 3분 퀘스트', questAria: '오늘의 3분 퀘스트', questProgress: '{n} / 3 완료',
       questListen: '3번 듣기', questSave: '북마크 1개 저장', questQuiz: '퀴즈 1개 완료',
       questDone: '퀘스트 완료! 🎉 내일 또 만나요.',
       tabVocab: '📚 단어 ({voc})', tabVibe: '🌡️ 말투 ({vb})',
-      vocTitle: '단어장 — 필수 중국어 {voc}개', vocSub: '10개 카테고리 × 50개 고빈도 단어. 🔊로 단어를 듣고 예문을 1.0x·0.8x로 들어 보세요. ⭐는 저장.',
+      vocTitle: '단어장 — 필수 중국어 {voc}개', vocSub: '10개 카테고리 × 100개 고빈도 단어. 🔊로 단어를 듣고 예문을 1.0x·0.8x로 들어 보세요. ⭐는 저장.',
       vocSearch: '중국어·병음·내 언어로 검색…', vocAll: '전체 · {n}', vocSaved: '⭐ 저장 · {n}',
       vocCount: '{n}개 단어', vocCountOne: '1개 단어', vocExLabel: '예문',
       vocEmptySearch: '검색 결과가 없어요. 다른 단어로 찾아보세요.', vocEmptySaved: '저장한 단어가 아직 없어요 — 단어의 ⭐를 누르면 여기에 모여요.', vocEmptyCat: '이 카테고리에는 아직 단어가 없어요.',
-      proNoteVocab: 'PRO 단어({voc}개 중 {vocP}개)는 MalPop Pro로 열려요. SAMPLE {vocS}개(카테고리마다 5개)는 지금 열려 있어요.',
+      proNoteVocab: 'PRO 단어({voc}개 중 {vocP}개)는 MalPop Pro로 열려요. SAMPLE {vocS}개는 지금 열려 있어요.',
       vibeTitle: '말투 슬라이더 — {vb}개 3단계 세트', vibeSub: '한 상황을 세 가지 온도로: 구어 → 정중 → 격식. 슬라이더를 움직이며 차이를 들어 보세요.',
       vibeSegAria: '말투 섹션', vibeSegSlider: '🌡️ 슬라이더 · {vb}', vibeSegRizz: '💘 리즈 · {rz}',
       vibeCount: '{n}개 상황', vibeCountOne: '1개 상황', vibeEmpty: '이 카테고리에는 아직 상황이 없어요.',
@@ -262,7 +262,7 @@
       gsVocab: '📚 단어', gsVibe: '🌡️ 말투', gsRizz: '💘 리즈', gsPatterns: '🧩 패턴', gsSurvival: '🧳 생존 회화', gsDialects: '🌏 지역 비교', gsTextbook: '📚 교과서 vs 현실',
     },
     es: {
-      wpText: 'cn.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.3',
       langAria: 'Idioma de estudio',
       streakOne: '🔥 Racha de 1 día', streakMany: '🔥 Racha de {n} días',
       heroTitle: 'Habla chino de verdad,<br>pop a pop.',
@@ -285,8 +285,8 @@
       patSlotTag: 'HUECO', patNuanceTag: 'MATIZ',
       patAllDesc: 'Los tres niveles en una lista: filtra por nivel o busca en chino, pinyin o tu idioma.',
       patEmptySearch: 'Ningún patrón coincide con tu búsqueda. Prueba otra palabra.',
-      proNotePatterns: 'Los patrones PRO ({patP} de {pat}) se desbloquean con MalPop Pro. {patS} SAMPLE — 15 por nivel — ya están abiertos.',
-      survTitle: 'Supervivencia viajera — {surv} frases', survSub: '6 situaciones reales × 40 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar.',
+      proNotePatterns: 'Los patrones PRO ({patP} de {pat}) se desbloquean con MalPop Pro. {patS} SAMPLE ya están abiertos.',
+      survTitle: 'Supervivencia viajera — {surv} frases', survSub: '8 situaciones reales × 50 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar.',
       survAll: 'Todas · {n}', survSaved: '⭐ Guardadas · {n}', survSearch: 'Busca en chino, pinyin o español…', survClear: 'Borrar búsqueda',
       survCount: '{n} frases', survCountOne: '1 frase',
       metaHint: '{s} SAMPLE · {p} PRO · toca 🔊 para oírlo',
@@ -303,7 +303,7 @@
       catAllDesc: 'Todas las categorías en una lista: filtra por situación o busca en tu idioma.',
       catSavedDesc: 'Tus frases marcadas se quedan en este dispositivo (localStorage).',
       dialTitle: 'China continental vs Taiwán y regional — {dial} comparaciones',
-      dialSub: 'China continental vs Taiwán · cantonés · shanghainés · Pekín. Mismo significado, otra vibra.',
+      dialSub: 'China continental vs Taiwán · cantonés · shanghainés · Pekín · sichuanés · dongbei. Mismo significado, otra vibra.',
       dialAll: 'Todos · {n}', dialMeaning: 'Significado',
       dialEmpty: 'Aún no hay comparaciones en esta región.',
       textbookTitle: 'Libro vs chino real — {tb} tarjetas',
@@ -332,23 +332,23 @@
       proNoteGeneric: 'Los elementos PRO se desbloquean con MalPop Pro al lanzarse. Todo lo marcado como SAMPLE ya es tuyo.',
       proNoteSurvival: 'Las frases PRO ({survP} de {surv}) se desbloquean con MalPop Pro. {survS} frases SAMPLE — 6 por categoría — ya están abiertas.',
       proNoteDialects: 'Las tarjetas regionales PRO ({dialP} de {dial}) se desbloquean con MalPop Pro. {dialS} SAMPLE — 10 de China continental vs Taiwán y 5 en cada otra región — ya están abiertas.',
-      proNoteTextbook: 'Las tarjetas libro-vs-real PRO ({tbP} de {tb}) se desbloquean con MalPop Pro. Las primeras {tbS} SAMPLE ya están abiertas.',
+      proNoteTextbook: 'Las tarjetas libro-vs-real PRO ({tbP} de {tb}) se desbloquean con MalPop Pro. {tbS} SAMPLE ya están abiertas.',
       qaUnlock: 'Vista previa QA: desbloquear todo en este dispositivo', qaLock: 'Vista previa QA: bloquear de nuevo',
       proUnlockedToast: 'Vista previa Pro activada: todo el contenido PRO está abierto.', proLockedToast: 'Vista previa Pro desactivada: vuelven los límites SAMPLE.',
       soonToast: 'Pro abre en el lanzamiento: disfruta por ahora de los elementos SAMPLE.',
       close: 'Cerrar',
       footTerms: 'Términos: vista previa educativa. Los elementos SAMPLE son de acceso libre; los PRO se desbloquean con MalPop Pro. Todas las frases son contenido original, no copiado de libros, programas ni editoriales.',
-      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.2',
+      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
       ttsUnsupported: 'La voz no está disponible en este navegador: lee el pinyin en voz alta.',
       questTitle: '🔥 Misión diaria de 3 min', questAria: 'Misión diaria de 3 minutos', questProgress: '{n} / 3 hechas',
       questListen: 'Escuchar 3 veces', questSave: 'Guardar 1 favorito', questQuiz: 'Completar 1 quiz',
       questDone: '¡Misión completada! 🎉 Vuelve mañana.',
       tabVocab: '📚 Vocab ({voc})', tabVibe: '🌡️ Vibe ({vb})',
-      vocTitle: 'Vocab — {voc} palabras esenciales', vocSub: '10 categorías × 50 palabras frecuentes. Toca 🔊 para oír la palabra y la frase de ejemplo a 1.0x o 0.8x. ⭐ guarda para después.',
+      vocTitle: 'Vocab — {voc} palabras esenciales', vocSub: '10 categorías × 100 palabras frecuentes. Toca 🔊 para oír la palabra y la frase de ejemplo a 1.0x o 0.8x. ⭐ guarda para después.',
       vocSearch: 'Busca en chino, pinyin o tu idioma…', vocAll: 'Todas · {n}', vocSaved: '⭐ Guardadas · {n}',
       vocCount: '{n} palabras', vocCountOne: '1 palabra', vocExLabel: 'EJEMPLO',
       vocEmptySearch: 'Ninguna palabra coincide con tu búsqueda. Prueba otra.', vocEmptySaved: 'Aún no tienes palabras guardadas: toca ⭐ en cualquier palabra.', vocEmptyCat: 'Todavía no hay palabras en esta categoría.',
-      proNoteVocab: 'Las palabras PRO ({vocP} de {voc}) se desbloquean con MalPop Pro. {vocS} palabras SAMPLE — 5 por categoría — ya están abiertas.',
+      proNoteVocab: 'Las palabras PRO ({vocP} de {voc}) se desbloquean con MalPop Pro. {vocS} palabras SAMPLE ya están abiertas.',
       vibeTitle: 'Vibe Slider — {vb} tríos de cortesía', vibeSub: 'Una situación en tres temperaturas sociales: informal → cortés → formal. Desliza y escucha la diferencia.',
       vibeSegAria: 'Sección vibe', vibeSegSlider: '🌡️ Deslizador · {vb}', vibeSegRizz: '💘 Rizz · {rz}',
       vibeCount: '{n} situaciones', vibeCountOne: '1 situación', vibeEmpty: 'Aún no hay situaciones en esta categoría.',
@@ -367,7 +367,7 @@
       gsVocab: '📚 Vocab', gsVibe: '🌡️ Vibe', gsRizz: '💘 Rizz', gsPatterns: '🧩 Patrones', gsSurvival: '🧳 Supervivencia', gsDialects: '🌏 Regional', gsTextbook: '📚 Libro vs real',
     },
     ja: {
-      wpText: 'cn.malpop.com · v1.2',
+      wpText: 'cn.malpop.com · v1.3',
       langAria: '学習言語',
       streakOne: '🔥 連続 1 日', streakMany: '🔥 連続 {n} 日',
       heroTitle: '本物の中国語を、<br>ひと口ずつ。',
@@ -390,8 +390,8 @@
       patSlotTag: '空欄', patNuanceTag: 'ニュアンス',
       patAllDesc: '3レベルを1つのリストに — レベルで絞り込み、中国語・ピンイン・日本語で検索できます。',
       patEmptySearch: '検索に合うパターンがありません。別の言葉で試してください。',
-      proNotePatterns: 'PRO パターン（{pat}中{patP}）は MalPop Pro で開放。SAMPLE {patS}（各レベル15個）は今すぐ見られます。',
-      survTitle: '旅行サバイバル — {surv}フレーズ', survSub: '6つの実場面 × 40フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。',
+      proNotePatterns: 'PRO パターン（{pat}中{patP}）は MalPop Pro で開放。SAMPLE {patS} は今すぐ見られます。',
+      survTitle: '旅行サバイバル — {surv}フレーズ', survSub: '8つの実場面 × 50フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。',
       survAll: 'すべて · {n}', survSaved: '⭐ 保存 · {n}', survSearch: '中国語・ピンイン・日本語で検索…', survClear: '検索をクリア',
       survCount: '{n} フレーズ', survCountOne: '1 フレーズ',
       metaHint: 'SAMPLE {s} · PRO {p} · 🔊で聞けます',
@@ -408,7 +408,7 @@
       catAllDesc: '全カテゴリを1つのリストに — 場面で絞り込み、あなたの言語で検索できます。',
       catSavedDesc: '⭐ 保存したフレーズはこの端末だけに残ります（localStorage）。',
       dialTitle: '中国本土 vs 台湾・地域比較 — {dial}組',
-      dialSub: '中国本土 vs 台湾 · 広東語 · 上海語 · 北京弁。同じ意味、まったく違うニュアンス。',
+      dialSub: '中国本土 vs 台湾 · 広東語 · 上海語 · 北京弁 · 四川語 · 東北弁。同じ意味、まったく違うニュアンス。',
       dialAll: 'すべて · {n}', dialMeaning: '意味',
       dialEmpty: 'この地域の比較はまだありません。',
       textbookTitle: '教科書 vs リアル中国語 — {tb}カード',
@@ -437,23 +437,23 @@
       proNoteGeneric: 'PRO 項目はリリース時に MalPop Pro で開放されます。SAMPLE 表示の内容は今すぐ見られます。',
       proNoteSurvival: 'PRO フレーズ（{surv}中{survP}）は MalPop Pro で開放。SAMPLE {survS}（各カテゴリ6つ）は今すぐ見られます。',
       proNoteDialects: 'PRO 地域カード（{dial}中{dialP}）は MalPop Pro で開放。SAMPLE {dialS}（本土 vs 台湾10、他の地域各5）は今すぐ見られます。',
-      proNoteTextbook: 'PRO 教科書vsリアルカード（{tb}中{tbP}）は MalPop Pro で開放。最初の{tbS}枚の SAMPLE は今すぐ見られます。',
+      proNoteTextbook: 'PRO 教科書vsリアルカード（{tb}中{tbP}）は MalPop Pro で開放。{tbS}枚の SAMPLE は今すぐ見られます。',
       qaUnlock: 'QA プレビュー：この端末で全部解禁', qaLock: 'QA プレビュー：再びロック',
       proUnlockedToast: 'Pro プレビューがオン — すべての PRO 項目が解禁されました。', proLockedToast: 'Pro プレビューをオフ — SAMPLE 制限に戻りました。',
       soonToast: 'Pro はリリース時に開放 — 今は SAMPLE 項目をお楽しみください。',
       close: '閉じる',
       footTerms: '規約：教育用プレビュー。SAMPLE 項目は自由に閲覧でき、PRO 項目は MalPop Pro で開放されます。すべてのフレーズはオリジナルで、教科書・番組・出版社の文章を複製していません。',
-      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.2',
+      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.3',
       ttsUnsupported: 'このブラウザでは音声再生ができません — ピンインを声に出して読んでみましょう。',
       questTitle: '🔥 今日の3分クエスト', questAria: '今日の3分クエスト', questProgress: '{n} / 3 完了',
       questListen: '3回聞く', questSave: 'ブックマーク1件保存', questQuiz: 'クイズ1回完了',
       questDone: 'クエスト完了！🎉 また明日。',
       tabVocab: '📚 単語 ({voc})', tabVibe: '🌡️ 語気 ({vb})',
-      vocTitle: '単語帳 — 必須中国語 {voc}語', vocSub: '10カテゴリ × 50個の頻出単語。🔊で単語を聞き、例文を1.0x・0.8xで。⭐で保存。',
+      vocTitle: '単語帳 — 必須中国語 {voc}語', vocSub: '10カテゴリ × 100個の頻出単語。🔊で単語を聞き、例文を1.0x・0.8xで。⭐で保存。',
       vocSearch: '中国語・ピンイン・日本語で検索…', vocAll: 'すべて · {n}', vocSaved: '⭐ 保存 · {n}',
       vocCount: '{n} 単語', vocCountOne: '1 単語', vocExLabel: '例文',
       vocEmptySearch: '検索に合う単語がありません。別の言葉で試してください。', vocEmptySaved: '保存した単語はまだありません — ⭐を押すとここに集まります。', vocEmptyCat: 'このカテゴリにはまだ単語がありません。',
-      proNoteVocab: 'PRO 単語（{voc}中{vocP}）は MalPop Pro で開放。SAMPLE {vocS}（各カテゴリ5つ）は今すぐ見られます。',
+      proNoteVocab: 'PRO 単語（{voc}中{vocP}）は MalPop Pro で開放。SAMPLE {vocS} は今すぐ見られます。',
       vibeTitle: '語気スライダー — {vb}組の丁寧度', vibeSub: '同じ場面を3つの温度で：口語 → 丁寧 → フォーマル。スライダーを動かして違いを聞いてみましょう。',
       vibeSegAria: '語気セクション', vibeSegSlider: '🌡️ スライダー · {vb}', vibeSegRizz: '💘 リズ · {rz}',
       vibeCount: '{n} シーン', vibeCountOne: '1 シーン', vibeEmpty: 'このカテゴリにはまだシーンがありません。',
@@ -480,7 +480,7 @@
   }
   function fmt(key, vars) {
     var s = t(key);
-    for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+    for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
     return s;
   }
   function pick(localized) { return localized && localized[state.lang] != null ? localized[state.lang] : (localized ? localized.en : ''); }
@@ -605,7 +605,7 @@
   function fmtCounts(str) {
     var c = dataCounts();
     return String(str).replace(/\{(tones|syl|patB|patT|patD|patS|patP|pat|survS|survP|surv|dialS|dialP|dial|tbS|tbP|tb|voc|vocS|vocP|vb|vbS|vbP|rz|rzS|rzP)\}/g, function (m, k) {
-      return c[k] != null ? c[k] : m;
+      return c[k] != null ? String(c[k]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : m;
     });
   }
 
