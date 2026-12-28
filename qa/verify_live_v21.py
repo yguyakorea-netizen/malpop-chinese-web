@@ -175,13 +175,13 @@ def main():
               gl0['cards'] == 12 and gl0['locked'] == 9 and gl0['samples'] == 3 and gl0['pills'] == 6 and gl0['guide'] == 5 and gl0['count'] == '100 words'
               and gl0['first'] == '但是' and gl0['firstEx'] == '我想去，但是今天太忙了。' and gl0['title'] == 'The little words that glue a sentence together', gl0)
         if not args.no_shots:
-            mp.evaluate('() => window.scrollTo(0, 0)'); mp.wait_for_timeout(200)
+            mp.evaluate('() => { const el = document.querySelector("#panel-connectors"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 10); }'); mp.wait_for_timeout(200)
             mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_glue_top.png')); shots.append(('m_glue_top.png', '🔗 Glue Words 100 · hero + beginner guide box (5 plain rows)'))
-            mp.evaluate('() => window.scrollTo(0, 560)'); mp.wait_for_timeout(200)
+            mp.evaluate('() => { const el = document.querySelector("#glueList"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60); }'); mp.wait_for_timeout(200)
             mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_glue_cards.png')); shots.append(('m_glue_cards.png', '🔗 Glue Words · cards: 💡 easy meaning + 🗣️ example · 15 SAMPLE / 85 PRO'))
             mp.evaluate('() => { const p = document.querySelector("#gluePills .pill[data-glue-cat=pair]"); if (p) p.click(); }'); mp.wait_for_timeout(400)
             mp.evaluate('() => window.scrollTo(0, 420)'); mp.wait_for_timeout(200)
-            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_glue_pair.png')); shots.append(('m_glue_pair.png', '⚖️ Casual ↔ Polite pairs · 可是 ↔ 不过 · 啥 ↔ 什么'))
+            mp.evaluate('() => { const el = document.querySelector("#glueList"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60); }'); mp.wait_for_timeout(200)
             mp.evaluate('() => { const p = document.querySelector("#gluePills .pill[data-glue-cat=all]"); if (p) p.click(); }'); mp.wait_for_timeout(250)
         mp.locator('.mode-tab[data-tab="patterns"]').click(); mp.wait_for_timeout(2500)
         check('LIVE Patterns tab: lazy ext2k arrives from live origin → 3,000 patterns (2,000 ext) · pills 3,000 + 940 / 930 / 1130 · 12 cards + Show more',
