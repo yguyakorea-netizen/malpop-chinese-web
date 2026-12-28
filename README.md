@@ -1,4 +1,15 @@
-# MalPop Chinese v2.2 — web app (cn.malpop.com) · 10 learner UI languages · 🏆 10,000-item club
+# MalPop Chinese v2.3 — web app (cn.malpop.com) · 10 learner UI languages · 🃏 Vocab 5,000 + 3D swipe flashcard · 🏆 11,000-item club
+
+## What's new in v2.3 (2026-12-28) — Vocab 5,000 + 🃏 3D swipe flashcard
+
+| Area | v2.3 |
+| --- | --- |
+| 📚 **Vocab 5,000** (`4,000 → 5,000`, **+1,000**) | `data-vocab-ext1k.js` (**lazy-loaded** right after `data-vocab-pack5.js` inside `ensureVocabPack` — never on the initial screen) · `packId: ext1-1000` · ids `vc-<cat>-401…500` · **10 categories × 500** · **50 SAMPLE (5 per category) / 950 PRO** · everyday / HSK / travel / business / trend essentials · **0 normalized Hanzi + example duplicates vs the first 4,000** · 4-language `t` + example (`en·ko·es·ja`) · pinyin + example pinyin · TTS `zh-CN` |
+| 🃏 **3D swipe flashcard** | List ↔ Flashcard toggle (`#vocModeList` / `#vocModeFlash`) · **3D flip** (perspective 1200px + `rotateY(180deg)` · front 中文 + 병음 ↔ back 뜻 + 예문) on tap / `Space` · **swipe ←/→** (pointer/touch drag + `←` `→` keys): **← 아직 헷갈려 → auto-registers in the 🔁 Review Notebook (SRS `vocab|<id>`)**, **→ 외웠어!** → next · **🔀 Shuffle** (seeded Fisher–Yates over the active filter, all 5,000 or one category 500) · **▶ Auto-play** (中文 1.0x → flip to meaning → 예문 1.0x → next; 🎧 Hands-Free button starts the full Hands-Free player on the Vocab source) · **N / M progress bar** (`1 / 5,000`) · category filter pills shared with the list · ⭐ save · Pro-gated cards open the Pro sheet |
+| 🔍 **Global search** | 10,000 → **11,000 items** (vocab 5,000 · vibe 100 · rizz 200 · patterns 3,000 · survival 1,000 · dialects 400 · textbook 300 · places 30 · cfood 30 · business 140 · humor 300 · literal 200 · connectors 300) — `gsInvalidate()` rebuilds after ext1k arrives |
+| 🧮 **Fallback totals** | `VOC_EXT1_TOTAL = 1000` (+50 SAMPLE) keeps every count at **5,000** before the lazy chunk arrives (`dataCounts()` adds `VOC_PACK5_TOTAL` + `VOC_EXT1_TOTAL`; `vocabExt1Loaded()` detects `ext1-1000`) |
+| 🌐 **i18n / copy** | `I18N_V23` (10 languages · 22 new keys: `fc*` flashcard UI + `vocSub` ×500 + live bar/footer `v2.3`) · 479 keys in every language · meta/OG/Twitter v2.3 · `og-card.png` refreshed (`?v=11000`) · `package.json 2.3.0` · `manifest.json` |
+| ✅ **QA** | `python3 qa/verify_v23.py` — **155 checks** (v2.2 126 + 29 new: lazy ext1k · Vocab 5,000 data · flashcard toggle · 3D flip · Space · ←/→ SRS & Got it · pointer swipe · nav buttons · PRO lock → Pro sheet · shuffle · auto-play TTS chain · Hands-Free link · ⭐ save · category filter · 11,000 search · i18n fc keys KO/JA · v2.3 meta/OG) · `qa/verify_live_v23.py` live QA |
 
 ## What's new in v2.2 (2026-12-28) — the 10,000-item club
 
@@ -53,7 +64,7 @@ Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — 
 served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v2.2 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> Status: **v2.3 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
 > v1.4 mascot: 3D **바오팝 (Baopop)** holding a mini Chinese flag — `downloads/malpop-3d-handflag-china-2026-12-28.png` → logo / hero card / favicon / apple-touch-icon / PWA icons / OG card.
 
 ## What's inside (v1.4)
