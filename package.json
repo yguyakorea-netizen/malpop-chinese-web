@@ -1,11 +1,11 @@
 {
   "name": "malpop-chinese-web",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "MalPop Chinese v2.0 — mobile-first Mandarin Chinese learning web app (Capacitor/Android-ready, zero build step).",
+  "description": "MalPop Chinese v2.1 — mobile-first Mandarin Chinese learning web app (Glue Words 100 · search 7,800 · 15 tabs · Capacitor/Android-ready, zero build step).",
   "scripts": {
     "serve": "python3 -m http.server 8788",
-    "qa": "python3 qa/verify_v2.py",
+    "qa": "python3 qa/verify_v21.py",
     "cap:add:android": "npx cap add android",
     "cap:sync": "npx cap sync android",
     "cap:open:android": "npx cap open android"

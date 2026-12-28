@@ -1,4 +1,15 @@
-# MalPop Chinese v2.0 — web app (cn.malpop.com) · 10 learner UI languages · kr / korean / jp v2.0 parity
+# MalPop Chinese v2.1 — web app (cn.malpop.com) · 10 learner UI languages · 🔗 Glue Words 100
+
+## What's new in v2.1 (2026-12-28)
+
+| Area | v2.1 |
+| --- | --- |
+| 🔗 **Glue Words 100** | `data-connectors-100.js` (lazy-loaded — never on initial screen) — **5 categories × 20**: 🔗 Connectors (`但是` `不过` `所以` `而且` `其实` `顺便` `也就是说` `那` `虽然` `因为` `另外` `还是` `或者` `总之` `不然` `哪怕` `然后` `只要` `于是` `甚至`) · ✨ Adverbs (`特别` `有点` `挺` `居然` `果然` `简直` `一直` `马上` `干脆` `稍微` `本来` `刚好` …) · 🏷️ Particles (`的` `得` `地` `了` `着` `过` `吗` `呢` `吧` `啊` `呀` `啦` `嘛` `呗` …) · 🗣️ Fillers (`那个` `就是` `怎么说呢` `怪不得` `说白了` `对了` `诶` `哇` `没事` `行吧` …) · ⚖️ Casual ↔ Polite pairs (`可是↔不过` `因为↔由于` `啥↔什么` `咋了↔怎么了` `没事↔没关系` `咋↔怎么` `咋办↔怎么办` `干嘛↔做什么` `行↔可以` `谢啦↔谢谢` …) · **15 SAMPLE (first 3 of every category) / 85 PRO** · 0 duplicate ids · 0 duplicate (cat, zh) · 100 unique examples |
+| 💡 **Beginner-friendly** | Guide box on top of the panel — 🔎 "What is it? — plain and simple": 접속사 = 문장 이어 주는 풀 · 부사 = 느낌 꾸며 주는 말 · 조사 = 역할·느낌 꼬리표 · 추임새 = 자연스러운 쿠션 말 · 편한 말 ↔ 정중한 말. Every card: `💡 In plain words` one-line meaning (4 languages EN·KO·ES·JA) + `🗣️ Example` (Hanzi · pinyin · 4-language) + `🔊 1.0x` / `🐢 0.8x` / `🔁 3× Loop` / `🔖 Bookmark` / `🔁 Review (SRS)` + `🎧 Hands-Free` on the tab (plays the 15 SAMPLE examples) |
+| 🐛 **Search badge fix** | The 🔍 Search modal was leaking internal i18n keys (`gsVocab` · `gsVibe` · `gsRizz` · `gsPatterns` · `gsSurvival` · `gsDialects` · `gsTextbook`) in the result group headers — replaced `GS_BADGE` with **`GS_LABEL`** and added all 7 missing labels + `gsConnectors` in **10 UI languages** (`📚 단어`, `💘 러브 & 리즈`, `🧩 패턴`, `🔗 연결어` …) · 0 raw `gs[A-Z]` keys in the modal across all 10 languages |
+| 🔍 **Global search** | 7,700 → **7,800** items (… + connectors 100) · 13 groups · glue words searchable by Hanzi, pinyin, meaning, easy line, example and polite pair |
+| 🌐 **Layout** | **15 tabs** in a symmetric grid — mobile 3 columns × 5 rows (15 equal cells) · desktop 5 columns × 3 rows (equal cells) · `🔗 Glue Words (100)` tab sits right after `🔄 Natural (200)` |
+| ✅ **QA** | `python3 qa/verify_v21.py` — **114 checks** (v2.0 89 + 25 new: glue data · guide box · cards · pairs · filters · Pro gating · bookmark · SRS · TTS · Hands-free · search + jump · GS_LABEL 10-language fix · 15-tab grid) · `python3 qa/verify_live_v21.py` — live site checks + `downloads/malpop-cn-connectors-live-2026-12-28.png` |
 
 ## What's new in v2.0 (2026-12-28)
 
@@ -28,7 +39,7 @@ Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — 
 served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v2.0 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> Status: **v2.1 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
 > v1.4 mascot: 3D **바오팝 (Baopop)** holding a mini Chinese flag — `downloads/malpop-3d-handflag-china-2026-12-28.png` → logo / hero card / favicon / apple-touch-icon / PWA icons / OG card.
 
 ## What's inside (v1.4)
@@ -87,6 +98,8 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 
 ```bash
 cd repos/malpop-chinese-web
+python3 qa/verify_v21.py               # 114 local checks (v2.1) + preview → downloads/malpop-chinese-v2-1-preview-2026-12-28.png
+python3 qa/verify_live_v21.py          # live checks on https://cn.malpop.com/ + live evidence screenshot
 python3 qa/verify_site.py              # 112 local checks + preview → downloads/malpop-chinese-v1-4-preview-2026-12-28.png
 python3 qa/verify_site.py --no-preview
 python3 qa/verify_live.py              # live checks on https://cn.malpop.com/ + live evidence screenshot

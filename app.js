@@ -1,8 +1,9 @@
-/* MalPop Chinese v2.0 — app logic
+/* MalPop Chinese v2.1 — app logic
    Pure vanilla JS. No external requests, no CDN.
    Data files: data-pinyin.js · data-patterns.js + pack2..pack5 (1,000) · data-places-cn.js (30) · data-cfood.js (30) ·
    data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
                · data-vocab.js + pack2 + pack3 + pack4 (3,000 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
+   v2.1: 🔗 Glue Words 100 (connectors · adverbs · particles · fillers · casual↔polite pairs · data-connectors-100.js lazy · 15 SAMPLE / 85 PRO) · global search 7,700 → 7,800 · 15 tabs · search badge labels fixed (GS_LABEL · 10 UI languages)
    TTS: Web Speech API (zh-CN / zh-TW / zh-HK) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -2465,6 +2466,14 @@
     if (!I18N[code]) I18N[code] = {};
     extend(I18N[code], I18N_V3[code]);
   });
+
+  /* ═══════════════ i18n · v2.1 — 🔗 Glue Words 100 (connectors · adverbs · particles · fillers · casual↔polite pairs · 10 UI languages) + search-badge labels (gsVocab · gsVibe · gsRizz · gsPatterns · gsSurvival · gsDialects · gsTextbook · gsConnectors) ═══════════════ */
+  var I18N_V21 = {"en":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Glue Words (100)","gsConnectors":"🔗 Glue Words","gsVocab":"📚 Vocab","gsVibe":"🌡️ Vibe","gsRizz":"💘 Love & Rizz","gsPatterns":"🧩 Patterns","gsSurvival":"🧳 Survival","gsDialects":"🌏 Regional","gsTextbook":"📚 Textbook vs Real","glueHeroKicker":"🔗 GLUE WORDS · 100 CONNECTORS, ADVERBS & PARTICLES","glueHeroTitle":"The little words that glue a sentence together","glueHeroSub":"100 glue words — connectors, adverbs, particles, fillers and casual ↔ polite pairs. Each card gives a one-line plain meaning and a real example.","glueHeroStats":"100 glue words · 5 categories · 15 sample words","glueCountTpl":"{n} words","glueMetaHint":"15 sample words open to try · 85 more with Pro","glueMetaPro":"All 100 glue words unlocked with Pro","glueDataNote":"One-line meanings and examples are shown in English.","glueProNoteT":"Unlock the other 85 glue words with Pro","glueProNoteS":"15 sample words are open to try — 85 more across 5 categories.","glueLockAria":"Unlock this word and 84 more with MalPop Pro","glueGuideTitle":"🔎 What is it? — plain and simple","glueCat_connector":"Connectors","glueCat_adverb":"Adverbs","glueCat_particle":"Particles","glueCat_filler":"Fillers","glueCat_pair":"Casual ↔ Polite","glueGuide_connector":"Sentence glue — words like 但是 and 所以 that stick two sentences together, like glue.","glueGuide_adverb":"A light touch that lightly decorates an action or feeling — like 有点 or 特别.","glueGuide_particle":"A role tag stuck after a word — like 的 (of) or 吗 (question).","glueGuide_filler":"A natural cushion word while you get your words out — like 那个 or 怎么说呢.","glueGuide_pair":"The same word as casual and polite side by side — 啥 ↔ 什么.","glueEasyTag":"💡 In plain words","glueExTag":"🗣️ Example","glueCasualTag":"😎 Casual","gluePoliteTag":"🙇 Polite","glueEmpty":"No glue words match that filter."},"ko":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 연결어 (100)","gsConnectors":"🔗 연결어","gsVocab":"📚 단어","gsVibe":"🌡️ 말투","gsRizz":"💘 러브 & 리즈","gsPatterns":"🧩 패턴","gsSurvival":"🧳 생존 회화","gsDialects":"🌏 지역 비교","gsTextbook":"📚 교과서 vs 현실","glueHeroKicker":"🔗 연결어 100 · 접속사·부사·조사·추임새·편한 말↔정중한 말","glueHeroTitle":"문장을 이어 주는 작은 말들","glueHeroSub":"연결어 100개 — 접속사·부사·조사·추임새, 편한 말 ↔ 정중한 말 짝까지. 카드마다 한 줄 쉬운 뜻풀이와 실전 예문이 있어요.","glueHeroStats":"연결어 100개 · 5개 분류 · 샘플 15개","glueCountTpl":"{n}개","glueMetaHint":"샘플 15개는 지금 열려 있어요 · 85개는 Pro로","glueMetaPro":"Pro로 100개 연결어 모두 열림","glueDataNote":"한 줄 뜻풀이와 예문은 영어로 표시됩니다.","glueProNoteT":"Pro로 나머지 85개 연결어 잠금 해제","glueProNoteS":"샘플 15개가 열려 있어요 — 5개 분류에 85개가 더 있어요.","glueLockAria":"MalPop Pro로 이 단어와 나머지 84개를 잠금 해제하세요","glueGuideTitle":"🔎 이게 뭐예요? — 딱딱한 용어 없이 쉽게","glueCat_connector":"접속사","glueCat_adverb":"부사","glueCat_particle":"조사·어기조사","glueCat_filler":"추임새","glueCat_pair":"편한 말 ↔ 정중한 말","glueGuide_connector":"문장 사이를 이어 주는 '풀(접착제) 같은 말' — 但是·所以","glueGuide_adverb":"동작·느낌을 '살짝 꾸며 주는 말' — 有点·特别","glueGuide_particle":"단어 뒤에 붙는 '역할·느낌 꼬리표' — 的·吗","glueGuide_filler":"말 꺼낼 때 숨 돌리는 '자연스러운 쿠션 말' — 那个·怎么说呢","glueGuide_pair":"같은 말을 편한 말과 정중한 말로 나란히 — 啥 ↔ 什么","glueEasyTag":"💡 쉬운 뜻풀이","glueExTag":"🗣️ 실전 예문","glueCasualTag":"😎 편한 말","gluePoliteTag":"🙇 정중한 말","glueEmpty":"이 분류에는 연결어가 없어요."},"ja":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 つなぎ言葉 (100)","gsConnectors":"🔗 つなぎ言葉","gsVocab":"📚 単語","gsVibe":"🌡️ ニュアンス","gsRizz":"💘 ラブ＆リズ","gsPatterns":"🧩 パターン","gsSurvival":"🧳 サバイバル","gsDialects":"🌏 地域比較","gsTextbook":"📚 教科書 vs 現実","glueHeroKicker":"🔗 つなぎ言葉 100 · 接続詞・副詞・助詞・つなぎ表現・くだけた↔丁寧","glueHeroTitle":"文と文をつなぐ小さな言葉","glueHeroSub":"つなぎ言葉 100 個 — 接続詞・副詞・助詞・つなぎ表現、くだけた言い方 ↔ 丁寧な言い方のペアまで。各カードに一行のやさしい意味と実例つき。","glueHeroStats":"つなぎ言葉 100 個 · 5 カテゴリ · サンプル 15 個","glueCountTpl":"{n} 個","glueMetaHint":"サンプル 15 個は試せます · 残り 85 個は Pro で","glueMetaPro":"Pro で 100 個すべてのつなぎ言葉が解放","glueDataNote":"一行の意味と例文は英語で表示されます。","glueProNoteT":"Pro で残り 85 個のつなぎ言葉を解放","glueProNoteS":"サンプル 15 個が試せます — 5 カテゴリにもう 85 個あります。","glueLockAria":"MalPop Pro でこの言葉と残り 84 個を解放","glueGuideTitle":"🔎 これは何？——かんたんに説明","glueCat_connector":"接続詞","glueCat_adverb":"副詞","glueCat_particle":"助詞・語気助詞","glueCat_filler":"つなぎ表現","glueCat_pair":"くだけた言い方 ↔ 丁寧な言い方","glueGuide_connector":"文と文をつなぐ「のり」のような言葉——但是・所以 など。","glueGuide_adverb":"動きや気持ちをそっと飾る「ちょっとした修飾語」——有点・特别 など。","glueGuide_particle":"言葉の後ろに貼る「役割・気持ちのラベル」——的・吗 など。","glueGuide_filler":"話し始めるときのクッションになる「自然なつなぎ言葉」——那个・怎么说呢 など。","glueGuide_pair":"同じ言葉のくだけた言い方と丁寧な言い方を並べて——啥 ↔ 什么。","glueEasyTag":"💡 やさしい意味","glueExTag":"🗣️ 実例","glueCasualTag":"😎 くだけた","gluePoliteTag":"🙇 丁寧","glueEmpty":"この分類にはつなぎ言葉がありません。"},"es":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Conectores (100)","gsConnectors":"🔗 Conectores","gsVocab":"📚 Vocabulario","gsVibe":"🌡️ Tono","gsRizz":"💘 Amor & Rizz","gsPatterns":"🧩 Patrones","gsSurvival":"🧳 Supervivencia","gsDialects":"🌏 Regional","gsTextbook":"📚 Libro vs Real","glueHeroKicker":"🔗 CONECTORES · 100 CONECTORES, ADVERBIOS Y PARTÍCULAS","glueHeroTitle":"Las palabritas que unen la frase","glueHeroSub":"100 palabras de enlace: conectores, adverbios, partículas, muletillas y pares informal ↔ formal. Cada tarjeta trae una explicación sencilla en una línea y un ejemplo real.","glueHeroStats":"100 palabras de enlace · 5 categorías · 15 de muestra","glueCountTpl":"{n} palabras","glueMetaHint":"15 palabras de muestra abiertas para probar · 85 más con Pro","glueMetaPro":"Las 100 palabras de enlace desbloqueadas con Pro","glueDataNote":"Las explicaciones y los ejemplos se muestran en inglés.","glueProNoteT":"Desbloquea las otras 85 palabras de enlace con Pro","glueProNoteS":"15 palabras de muestra abiertas para probar — 85 más en 5 categorías.","glueLockAria":"Desbloquea esta palabra y 84 más con MalPop Pro","glueGuideTitle":"🔎 ¿Qué es? — en palabras sencillas","glueCat_connector":"Conectores","glueCat_adverb":"Adverbios","glueCat_particle":"Partículas","glueCat_filler":"Muletillas","glueCat_pair":"Informal ↔ Formal","glueGuide_connector":"El pegamento de la frase: palabras como 但是 y 所以 que unen dos frases, como cola.","glueGuide_adverb":"Un toque ligero que decora una acción o un sentimiento: como 有点 o 特别.","glueGuide_particle":"Una etiqueta de papel pegada tras una palabra: como 的 (de) o 吗 (pregunta).","glueGuide_filler":"Una palabra cojín natural mientras empiezas a hablar: como 那个 o 怎么说呢.","glueGuide_pair":"La misma palabra en informal y formal, lado a lado: 啥 ↔ 什么.","glueEasyTag":"💡 En palabras sencillas","glueExTag":"🗣️ Ejemplo","glueCasualTag":"😎 Informal","gluePoliteTag":"🙇 Formal","glueEmpty":"Ninguna palabra coincide con ese filtro."},"vi":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Từ nối (100)","gsConnectors":"🔗 Từ nối","gsVocab":"📚 Từ vựng","gsVibe":"🌡️ Sắc thái","gsRizz":"💘 Tình yêu & Rizz","gsPatterns":"🧩 Mẫu câu","gsSurvival":"🧳 Sinh tồn","gsDialects":"🌏 Vùng miền","gsTextbook":"📚 Sách vs Thực tế","glueHeroKicker":"🔗 TỪ NỐI · 100 TỪ NỐI, TRẠNG TỪ & TRỢ TỪ","glueHeroTitle":"Những từ nhỏ nối câu lại với nhau","glueHeroSub":"100 từ nối — từ nối, trạng từ, trợ từ, từ đệm và các cặp thân mật ↔ lịch sự. Mỗi thẻ có một dòng nghĩa bình thường và một ví dụ thực tế.","glueHeroStats":"100 từ nối · 5 nhóm · 15 từ xem thử","glueCountTpl":"{n} từ","glueMetaHint":"15 từ xem thử · 85 từ nữa với Pro","glueMetaPro":"Đã mở khóa cả 100 từ nối với Pro","glueDataNote":"Nghĩa một dòng và ví dụ được hiển thị bằng tiếng Anh.","glueProNoteT":"Mở khóa 85 từ nối còn lại với Pro","glueProNoteS":"15 từ xem thử đang mở — 85 từ nữa thuộc 5 nhóm.","glueLockAria":"Mở khóa từ này và 84 từ nữa với MalPop Pro","glueGuideTitle":"🔎 Đây là gì? — nói thật đơn giản","glueCat_connector":"Từ nối","glueCat_adverb":"Trạng từ","glueCat_particle":"Trợ từ","glueCat_filler":"Từ đệm","glueCat_pair":"Thân mật ↔ Lịch sự","glueGuide_connector":"Keo dính của câu — những từ như 但是, 所以 nối hai câu lại với nhau.","glueGuide_adverb":"Một nét nhẹ tô điểm cho hành động hay cảm xúc — như 有点, 特别.","glueGuide_particle":"Nhãn vai trò dán sau một từ — như 的 (của) hay 吗 (câu hỏi).","glueGuide_filler":"Từ đệm tự nhiên khi bạn bắt đầu nói — như 那个, 怎么说呢.","glueGuide_pair":"Cùng một từ ở dạng thân mật và lịch sự đặt cạnh nhau — 啥 ↔ 什么.","glueEasyTag":"💡 Nghĩa đơn giản","glueExTag":"🗣️ Ví dụ","glueCasualTag":"😎 Thân mật","gluePoliteTag":"🙇 Lịch sự","glueEmpty":"Không có từ nối nào khớp bộ lọc đó."},"th":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 คำเชื่อม (100)","gsConnectors":"🔗 คำเชื่อม","gsVocab":"📚 คำศัพท์","gsVibe":"🌡️ โทน","gsRizz":"💘 ความรัก & Rizz","gsPatterns":"🧩 แพตเทิร์น","gsSurvival":"🧳 เอาชีวิตรอด","gsDialects":"🌏 ภูมิภาค","gsTextbook":"📚 ตำรา vs จริง","glueHeroKicker":"🔗 คำเชื่อม · 100 คำเชื่อม คำวิเศษณ์ และคำช่วย","glueHeroTitle":"คำเล็ก ๆ ที่คอยเชื่อมประโยคเข้าด้วยกัน","glueHeroSub":"100 คำเชื่อม — คำเชื่อม คำวิเศษณ์ คำช่วย คำเติม และคู่กันเอง ↔ สุภาพ แต่ละการ์ดมีคำอธิบายสั้น ๆ หนึ่งบรรทัดและตัวอย่างจริง","glueHeroStats":"100 คำเชื่อม · 5 หมวด · 15 ตัวอย่าง","glueCountTpl":"{n} คำ","glueMetaHint":"15 คำตัวอย่างเปิดให้ลอง · อีก 85 ด้วย Pro","glueMetaPro":"ปลดล็อกครบทั้ง 100 คำเชื่อมด้วย Pro","glueDataNote":"คำอธิบายและตัวอย่างแสดงเป็นภาษาอังกฤษ","glueProNoteT":"ปลดล็อกอีก 85 คำเชื่อมด้วย Pro","glueProNoteS":"15 คำตัวอย่างเปิดให้ลอง — อีก 85 อยู่ใน 5 หมวด","glueLockAria":"ปลดล็อกคำนี้และอีก 84 ด้วย MalPop Pro","glueGuideTitle":"🔎 นี่คืออะไร? — อธิบายแบบง่าย ๆ","glueCat_connector":"คำเชื่อม","glueCat_adverb":"คำวิเศษณ์","glueCat_particle":"คำช่วย","glueCat_filler":"คำเติม","glueCat_pair":"กันเอง ↔ สุภาพ","glueGuide_connector":"กาวเชื่อมประโยค — คำอย่าง 但是 หรือ 所以 ที่เชื่อมสองประโยคเข้าด้วยกัน","glueGuide_adverb":"คำที่คอยแต่งการกระทำหรือความรู้สึกเบา ๆ — อย่าง 有点 หรือ 特别","glueGuide_particle":"ป้ายบอกบทบาทที่ต่อท้ายคำ — อย่าง 的 (ของ) หรือ 吗 (คำถาม)","glueGuide_filler":"คำถ่วงเวลาธรรมชาติตอนเริ่มพูด — อย่าง 那个 หรือ 怎么说呢","glueGuide_pair":"คำเดียวกันในแบบกันเองและสุภาพวางเคียงกัน — 啥 ↔ 什么","glueEasyTag":"💡 ความหมายแบบง่าย","glueExTag":"🗣️ ตัวอย่าง","glueCasualTag":"😎 กันเอง","gluePoliteTag":"🙇 สุภาพ","glueEmpty":"ไม่มีคำเชื่อมที่ตรงกับตัวกรองนี้"},"fr":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Mots-liens (100)","gsConnectors":"🔗 Mots-liens","gsVocab":"📚 Vocabulaire","gsVibe":"🌡️ Tonalité","gsRizz":"💘 Amour & Rizz","gsPatterns":"🧩 Modèles","gsSurvival":"🧳 Survie","gsDialects":"🌏 Régional","gsTextbook":"📚 Manuel vs Réel","glueHeroKicker":"🔗 MOTS-LIENS · 100 CONNECTEURS, ADVERBES ET PARTICULES","glueHeroTitle":"Les petits mots qui collent la phrase","glueHeroSub":"100 mots-liens — connecteurs, adverbes, particules, tics de langage et paires familier ↔ poli. Chaque carte donne une explication simple en une ligne et un exemple réel.","glueHeroStats":"100 mots-liens · 5 catégories · 15 aperçus","glueCountTpl":"{n} mots","glueMetaHint":"15 mots d'aperçu à essayer · 85 de plus avec Pro","glueMetaPro":"Les 100 mots-liens débloqués avec Pro","glueDataNote":"Les explications et les exemples sont affichés en anglais.","glueProNoteT":"Débloquez les 85 autres mots-liens avec Pro","glueProNoteS":"15 mots d'aperçu ouverts à l'essai — 85 de plus dans 5 catégories.","glueLockAria":"Débloquez ce mot et 84 autres avec MalPop Pro","glueGuideTitle":"🔎 C'est quoi ? — en mots simples","glueCat_connector":"Connecteurs","glueCat_adverb":"Adverbes","glueCat_particle":"Particules","glueCat_filler":"Tics de langage","glueCat_pair":"Familier ↔ Poli","glueGuide_connector":"La colle de la phrase — des mots comme 但是 ou 所以 qui relient deux phrases, comme de la colle.","glueGuide_adverb":"Une touche légère qui décore une action ou un sentiment — comme 有点 ou 特别.","glueGuide_particle":"Une étiquette de rôle collée après un mot — comme 的 (de) ou 吗 (question).","glueGuide_filler":"Un mot coussin naturel quand on commence à parler — comme 那个 ou 怎么说呢.","glueGuide_pair":"Le même mot en familier et en poli côte à côte — 啥 ↔ 什么.","glueEasyTag":"💡 En mots simples","glueExTag":"🗣️ Exemple","glueCasualTag":"😎 Familier","gluePoliteTag":"🙇 Poli","glueEmpty":"Aucun mot ne correspond à ce filtre."},"de":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Bindewörter (100)","gsConnectors":"🔗 Bindewörter","gsVocab":"📚 Vokabeln","gsVibe":"🌡️ Ton","gsRizz":"💘 Liebe & Rizz","gsPatterns":"🧩 Muster","gsSurvival":"🧳 Überleben","gsDialects":"🌏 Regional","gsTextbook":"📚 Lehrbuch vs Real","glueHeroKicker":"🔗 BINDEWÖRTER · 100 KONNEKTOREN, ADVERBIEN & PARTIKELN","glueHeroTitle":"Die kleinen Wörter, die einen Satz zusammenkleben","glueHeroSub":"100 Bindewörter — Konnektoren, Adverbien, Partikeln, Füllwörter und Paare lässig ↔ höflich. Jede Karte gibt eine einfache Erklärung in einer Zeile und ein echtes Beispiel.","glueHeroStats":"100 Bindewörter · 5 Kategorien · 15 Proben","glueCountTpl":"{n} Wörter","glueMetaHint":"15 Probenwörter zum Ausprobieren · 85 weitere mit Pro","glueMetaPro":"Alle 100 Bindewörter mit Pro freigeschaltet","glueDataNote":"Erklärungen und Beispiele werden auf Englisch angezeigt.","glueProNoteT":"Die anderen 85 Bindewörter mit Pro freischalten","glueProNoteS":"15 Probenwörter sind offen zum Ausprobieren — 85 weitere in 5 Kategorien.","glueLockAria":"Dieses Wort und 84 weitere mit MalPop Pro freischalten","glueGuideTitle":"🔎 Was ist das? — ganz einfach erklärt","glueCat_connector":"Konnektoren","glueCat_adverb":"Adverbien","glueCat_particle":"Partikeln","glueCat_filler":"Füllwörter","glueCat_pair":"Lässig ↔ Höflich","glueGuide_connector":"Der Satz-Kleber — Wörter wie 但是 und 所以, die zwei Sätze wie Kleber verbinden.","glueGuide_adverb":"Ein leichter Pinselstrich, der eine Handlung oder ein Gefühl schmückt — wie 有点 oder 特别.","glueGuide_particle":"Ein Rollen-Etikett hinter einem Wort — wie 的 (von) oder 吗 (Frage).","glueGuide_filler":"Ein natürliches Polsterwort, wenn du anfängst zu sprechen — wie 那个 oder 怎么说呢.","glueGuide_pair":"Dasselbe Wort lässig und höflich nebeneinander — 啥 ↔ 什么.","glueEasyTag":"💡 Einfach erklärt","glueExTag":"🗣️ Beispiel","glueCasualTag":"😎 Lässig","gluePoliteTag":"🙇 Höflich","glueEmpty":"Keine Wörter passen zu diesem Filter."},"id":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Kata Sambung (100)","gsConnectors":"🔗 Kata Sambung","gsVocab":"📚 Kosakata","gsVibe":"🌡️ Nada","gsRizz":"💘 Cinta & Rizz","gsPatterns":"🧩 Pola","gsSurvival":"🧳 Bertahan","gsDialects":"🌏 Daerah","gsTextbook":"📚 Buku vs Nyata","glueHeroKicker":"🔗 KATA SAMBUNG · 100 KATA SAMBUNG, KATA KETERANGAN & PARTIKEL","glueHeroTitle":"Kata-kata kecil yang menyambung kalimat","glueHeroSub":"100 kata sambung — kata sambung, kata keterangan, partikel, kata pengisi, dan pasangan santai ↔ sopan. Tiap kartu memberi penjelasan singkat satu baris dan contoh nyata.","glueHeroStats":"100 kata sambung · 5 kategori · 15 contoh","glueCountTpl":"{n} kata","glueMetaHint":"15 kata contoh bisa dicoba · 85 lagi dengan Pro","glueMetaPro":"Semua 100 kata sambung terbuka dengan Pro","glueDataNote":"Penjelasan dan contoh ditampilkan dalam bahasa Inggris.","glueProNoteT":"Buka 85 kata sambung lainnya dengan Pro","glueProNoteS":"15 kata contoh terbuka untuk dicoba — 85 lagi di 5 kategori.","glueLockAria":"Buka kata ini dan 84 lainnya dengan MalPop Pro","glueGuideTitle":"🔎 Apa ini? — dijelaskan dengan sederhana","glueCat_connector":"Kata Sambung","glueCat_adverb":"Kata Keterangan","glueCat_particle":"Partikel","glueCat_filler":"Kata Pengisi","glueCat_pair":"Santai ↔ Sopan","glueGuide_connector":"Perekat kalimat — kata seperti 但是 dan 所以 yang menyambung dua kalimat, seperti lem.","glueGuide_adverb":"Sentuhan ringan yang menghiasi tindakan atau perasaan — seperti 有点 atau 特别.","glueGuide_particle":"Label peran yang menempel setelah kata — seperti 的 (milik) atau 吗 (pertanyaan).","glueGuide_filler":"Kata bantalan alami saat mulai berbicara — seperti 那个 atau 怎么说呢.","glueGuide_pair":"Kata yang sama dalam bentuk santai dan sopan berdampingan — 啥 ↔ 什么.","glueEasyTag":"💡 Arti sederhana","glueExTag":"🗣️ Contoh","glueCasualTag":"😎 Santai","gluePoliteTag":"🙇 Sopan","glueEmpty":"Tidak ada kata sambung yang cocok dengan filter itu."},"pt":{"wpText":"cn.malpop.com · v2.1","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.1","tabConnectors":"🔗 Conectivos (100)","gsConnectors":"🔗 Conectivos","gsVocab":"📚 Vocabulário","gsVibe":"🌡️ Tom","gsRizz":"💘 Amor & Rizz","gsPatterns":"🧩 Padrões","gsSurvival":"🧳 Sobrevivência","gsDialects":"🌏 Regional","gsTextbook":"📚 Livro vs Real","glueHeroKicker":"🔗 CONECTIVOS · 100 CONECTIVOS, ADVÉRBIOS E PARTÍCULAS","glueHeroTitle":"As palavrinhas que colam a frase","glueHeroSub":"100 conectivos — conectivos, advérbios, partículas, muletas e pares informal ↔ formal. Cada carta traz uma explicação simples em uma linha e um exemplo real.","glueHeroStats":"100 conectivos · 5 categorias · 15 amostras","glueCountTpl":"{n} palavras","glueMetaHint":"15 palavras de amostra abertas para testar · 85 mais com Pro","glueMetaPro":"As 100 palavras liberadas com Pro","glueDataNote":"As explicações e os exemplos são exibidos em inglês.","glueProNoteT":"Libere os outros 85 conectivos com Pro","glueProNoteS":"15 palavras de amostra abertas para testar — 85 mais em 5 categorias.","glueLockAria":"Libere esta palavra e mais 84 com MalPop Pro","glueGuideTitle":"🔎 O que é? — em palavras simples","glueCat_connector":"Conectivos","glueCat_adverb":"Advérbios","glueCat_particle":"Partículas","glueCat_filler":"Muletas","glueCat_pair":"Informal ↔ Formal","glueGuide_connector":"A cola da frase — palavras como 但是 e 所以 que ligam duas frases, como cola.","glueGuide_adverb":"Um toque leve que enfeita uma ação ou um sentimento — como 有点 ou 特别.","glueGuide_particle":"Uma etiqueta de papel colada depois de uma palavra — como 的 (de) ou 吗 (pergunta).","glueGuide_filler":"Uma palavra-coxim natural quando você começa a falar — como 那个 ou 怎么说呢.","glueGuide_pair":"A mesma palavra no informal e no formal lado a lado — 啥 ↔ 什么.","glueEasyTag":"💡 Em palavras simples","glueExTag":"🗣️ Exemplo","glueCasualTag":"😎 Informal","gluePoliteTag":"🙇 Formal","glueEmpty":"Nenhuma palavra corresponde a esse filtro."}};
+  LANGS.forEach(function (l) {
+    if (!I18N_V21[l]) return;
+    extend(I18N[l], I18N_V21[l]);
+    I18N[l].proNoteConnectors = (I18N[l].glueProNoteT || '') + ' ' + (I18N[l].glueProNoteS || '');
+  });
   function t(key) {
     var d = I18N[state.lang] || I18N.en;
     var v = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
@@ -2840,7 +2849,7 @@
   }
   function hfDefaultSource() {
     var t0 = state.tab;
-    if (t0 === 'vocab' || t0 === 'patterns' || t0 === 'survival' || t0 === 'business' || t0 === 'humor' || t0 === 'literal') return t0;
+    if (t0 === 'vocab' || t0 === 'patterns' || t0 === 'survival' || t0 === 'business' || t0 === 'humor' || t0 === 'literal' || t0 === 'connectors') return t0;
     if (t0 === 'vibe' && state.vibeMode === 'rizz') return 'rizz';
     return 'patterns';
   }
@@ -2948,6 +2957,7 @@
     if (bizReady) renderBusiness();
     if (humReady) renderHumor();
     if (litReady) renderLiteral();
+    if (glueReady) renderConnectors();
     micUi();
     hfRender();
     if (!$('#proModal').hidden) updateProView();
@@ -2983,7 +2993,7 @@
   }
 
   /* ═══════════════ Tabs ═══════════════ */
-  var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal', 'review', 'quiz'];
+  var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal', 'connectors', 'review', 'quiz'];
   function renderTab(tab) {
     if (tab === 'pinyin') renderPy();
     else if (tab === 'vocab') renderVocab();
@@ -2997,6 +3007,7 @@
     else if (tab === 'business') { if (bizReady) renderBusiness(); else ensureBusiness(renderBusiness); }
     else if (tab === 'humor') { if (humReady) renderHumor(); else ensureHumor(renderHumor); }
     else if (tab === 'literal') { if (litReady) renderLiteral(); else ensureLiteral(renderLiteral); }
+    else if (tab === 'connectors') { if (glueReady) renderConnectors(); else ensureConnectors(renderConnectors); }
     else if (tab === 'review') renderReview();
     else if (tab === 'quiz') renderQuiz();
   }
@@ -4168,10 +4179,12 @@
      data-rizz-200.js (window.MALPOP_ZH_RIZZ_PACKS · +170 lines → Love & Rizz 200) is loaded eagerly. */
   var PAT_EXT_TOTAL = 2000;
   var KLOOK_URL = 'https://saleinfo.co.kr/rO5HgH';
-  var BZ = null, HM = null, LT = null;
+  var BZ = null, HM = null, LT = null, GL = null;
   var bizReady = false, bizLoading = false, bizWaiters = [];
   var humReady = false, humLoading = false, humWaiters = [];
   var litReady = false, litLoading = false, litWaiters = [];
+  var glueReady = false, glueLoading = false, glueWaiters = [];
+  var GLUE_CATS = ['connector', 'adverb', 'particle', 'filler', 'pair'];
   var patExtLoading = false, patExtWaiters = [];
   var BIZ_CATS = ['email', 'meeting', 'schedule', 'negotiation', 'titles'];
   var BIZ_ICONS = { email: '✉️', meeting: '📊', schedule: '📅', negotiation: '🤝', titles: '👔' };
@@ -4179,10 +4192,11 @@
   var HUM_ICONS = { softno: '🙅', irony: '🙃', banter: '😂', kuuki: '👀', idiom: '💬', social: '🍻' };
   var LIT_CATS = ['grammar', 'honorific', 'wordorder', 'vocab', 'idiom'];
   var LIT_ICONS = { grammar: '🧩', honorific: '🎩', wordorder: '🔀', vocab: '📝', idiom: '💬' };
-  var bizFilter = 'all', humFilter = 'all', litFilter = 'all';
+  var GLUE_ICONS = { connector: '🔗', adverb: '✨', particle: '🏷️', filler: '🗣️', pair: '⚖️' };
+  var bizFilter = 'all', humFilter = 'all', litFilter = 'all', glueFilter = 'all';
   var PARITY_PAGE = 12;
   var PAT_PAGE = 12;
-  var bizShown = PARITY_PAGE, humShown = PARITY_PAGE, litShown = PARITY_PAGE;
+  var bizShown = PARITY_PAGE, humShown = PARITY_PAGE, litShown = PARITY_PAGE, glueShown = PARITY_PAGE;
 
   function gsInvalidate() {
     gsCache = null;
@@ -4246,6 +4260,19 @@
       document.dispatchEvent(new Event('malpop:literal-ready'));
     }, function () { litLoading = false; console.error('MalPop Chinese: data-literal-200.js failed to load'); });
   }
+  function ensureConnectors(cb) {
+    if (glueReady) { if (cb) cb(); return; }
+    if (cb) glueWaiters.push(cb);
+    if (glueLoading) return;
+    glueLoading = true;
+    loadLazyScript('data-connectors-100.js', function () {
+      glueLoading = false; GL = window.MALPOP_ZH_CONNECTORS; glueReady = true;
+      var ws = glueWaiters; glueWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[connectors]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:connectors-ready'));
+    }, function () { glueLoading = false; console.error('MalPop Chinese: data-connectors-100.js failed to load'); });
+  }
 
   /* ── 🔖 Bookmarks (this browser only · localStorage malpop_zh_bookmarks_v1) ── */
   var bmSet = null;
@@ -4277,9 +4304,11 @@
   function bizList() { return (BZ && BZ.items) ? BZ.items : []; }
   function humList() { return (HM && HM.items) ? HM.items : []; }
   function litList() { return (LT && LT.items) ? LT.items : []; }
+  function glueList() { return (GL && GL.items) ? GL.items : []; }
   function bizCatLabel(cid) { return (BIZ_ICONS[cid] || '💼') + ' ' + t('bizCat_' + cid); }
   function humCatLabel(cid) { return (HUM_ICONS[cid] || '😂') + ' ' + t('humCat_' + cid); }
   function litCatLabel(cid) { return (LIT_ICONS[cid] || '🔄') + ' ' + t('litCat_' + cid); }
+  function glueCatLabel(cid) { return (GLUE_ICONS[cid] || '🔗') + ' ' + t('glueCat_' + cid); }
   function parityCount(tplKey, n) { return String(t(tplKey) || '{n}').replace('{n}', n); }
   function parityNum(it) { return '#' + String(it.id || '').split('-')[1]; }
   function parityProNoteHTML(reason, tKey, sKey) {
@@ -4464,6 +4493,76 @@
     var em = $('#litEmpty'); if (em) em.hidden = items.length > 0;
   }
 
+  /* ── 🔗 Glue Words 100 — connectors · adverbs · particles · fillers · casual ↔ polite pairs ──
+     Data: data-connectors-100.js (window.MALPOP_ZH_CONNECTORS) — lazy-loaded the first time the 🔗 tab, 🔍 Search or 🎧 Hands-Free needs it. */
+  function glueFiltered() { return glueList().filter(function (it) { return glueFilter === 'all' || it.cat === glueFilter; }); }
+  function gluePillsHTML() {
+    var list = glueList();
+    var html = '<button class="pill' + (glueFilter === 'all' ? ' is-active' : '') + '" type="button" data-glue-cat="all">' + esc(fmt('survAll', { n: list.length })) + '</button>';
+    GLUE_CATS.forEach(function (cid) {
+      var n = 0; for (var i = 0; i < list.length; i++) if (list[i].cat === cid) n++;
+      html += '<button class="pill' + (glueFilter === cid ? ' is-active' : '') + '" type="button" data-glue-cat="' + cid + '">' + esc(glueCatLabel(cid)) + ' · ' + n + '</button>';
+    });
+    return html;
+  }
+  function glueCardHTML(it) {
+    var unlocked = it.tier === 'sample' || isPro();
+    var isPair = it.cat === 'pair';
+    var top = '<div class="card-top">' +
+      '<span class="chip pat-num">' + esc(parityNum(it)) + '</span>' +
+      '<span class="chip sit-chip">' + esc(glueCatLabel(it.cat)) + '</span>' +
+      (unlocked ? (it.tier === 'sample' && !isPro() ? '<span class="pc-sample parity-sample">' + esc(t('pSample')) + '</span>' : '') : '<span class="pro-badge">👑 PRO</span>') +
+    '</div>';
+    var head;
+    if (isPair) {
+      head = '<div class="glue-pair">' +
+        '<div class="glue-pair-row glue-pair-casual"><span class="glue-pair-tag">' + esc(t('glueCasualTag')) + '</span>' +
+          '<b class="glue-pair-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</b>' +
+          '<span class="glue-pair-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</span></div>' +
+        '<div class="glue-pair-arrow" aria-hidden="true">↔</div>' +
+        '<div class="glue-pair-row glue-pair-polite"><span class="glue-pair-tag">' + esc(t('gluePoliteTag')) + '</span>' +
+          '<b class="glue-pair-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.polite) + '</b>' +
+          '<span class="glue-pair-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.politePinyin) + '</span></div>' +
+      '</div>' +
+      '<p class="parity-en">' + esc(pick(it.t)) + '</p>';
+    } else {
+      head = '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
+        '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+        '<p class="parity-en">' + esc(pick(it.t)) + '</p>';
+    }
+    var easy = '<div class="glue-easy' + (unlocked ? '' : ' is-blurred') + '"' + (unlocked ? '' : ' aria-hidden="true"') + '><span class="hm-tag">' + esc(t('glueEasyTag')) + '</span><p>' + esc(pick(it.easy)) + '</p></div>';
+    if (!unlocked) {
+      return '<article class="card parity-card glue-card is-locked" data-glue-id="' + esc(it.id) + '" data-pro-open="connectors" role="button" tabindex="0" aria-label="' + esc(it.zh + ' — ' + t('glueLockAria')) + '">' +
+        top + head + easy +
+        '<button class="lock-row" type="button" data-pro-open="connectors"><span>' + esc(t('glueLockAria')) + '</span><span class="lock-arrow" aria-hidden="true">›</span></button>' +
+      '</article>';
+    }
+    var ex = it.ex || {};
+    var exHtml = '<div class="glue-ex"><span class="hm-tag">' + esc(t('glueExTag')) + '</span>' +
+      '<p class="glue-ex-zh notranslate" lang="zh-Hans" translate="no">' + esc(ex.zh) + '</p>' +
+      '<p class="glue-ex-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(ex.pinyin) + '</p>' +
+      '<p class="glue-ex-t">' + esc(pick(ex.t)) + '</p></div>';
+    return '<article class="card parity-card glue-card" data-glue-id="' + esc(it.id) + '">' + top + head + easy + exHtml +
+      parityActsHTML(ex.zh || it.zh, 'connectors:' + it.id) +
+    '</article>';
+  }
+  function renderConnectors() {
+    if (!glueReady) return;
+    var items = glueFiltered();
+    var list = $('#glueList'); if (!list) return;
+    var host = $('#gluePills'); if (host) host.innerHTML = gluePillsHTML();
+    var cnt = $('#glueCount'); if (cnt) cnt.textContent = parityCount('glueCountTpl', items.length);
+    var hint = $('#glueMetaHint'); if (hint) hint.textContent = isPro() ? t('glueMetaPro') : t('glueMetaHint');
+    var dn = $('#glueDataNote'); if (dn) dn.hidden = (['en', 'ko', 'es', 'ja'].indexOf(state.lang) !== -1);
+    var pn = $('#glueProNote');
+    if (pn) { if (isPro()) { pn.hidden = true; pn.innerHTML = ''; } else { pn.hidden = false; pn.innerHTML = parityProNoteHTML('connectors', 'glueProNoteT', 'glueProNoteS'); } }
+    var show = items.slice(0, glueShown);
+    list.innerHTML = show.map(glueCardHTML).join('');
+    var more = $('#glueMore');
+    if (more) { var left = items.length - show.length; if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); } else more.hidden = true; }
+    var em = $('#glueEmpty'); if (em) em.hidden = items.length > 0;
+  }
+
   /* ── 🎧 Hands-free continuous listening (zero-cost TTS · Pro unlimited · non-Pro 3-sentence preview) ──
      Each sentence: Chinese 1.0x → 0.8 s rest → meaning → 0.8 s rest → Chinese 0.8x → next.
      Mini player (fixed, bottom): ⏮ prev · ▶/⏸ play-pause · ⏭ next · speed · ✕ close. */
@@ -4493,6 +4592,8 @@
       humFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: it.en }); });
     } else if (src === 'literal') {
       litFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: it.en }); });
+    } else if (src === 'connectors') {
+      glueFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: (it.ex && it.ex.zh) || it.zh, py: (it.ex && it.ex.pinyin) || it.pinyin, mean: pick((it.ex && it.ex.t) || it.t) }); });
     } else if (src === 'rizz') {
       rizzFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: pick(it.t) }); });
     }
@@ -4603,13 +4704,14 @@
     var q = hfQueueFor(src);
     if (!q.length) {
       /* the list may still be on its lazy file (Business · Humor · Natural · Patterns +2,000) — load then start */
-      var waiting = (src === 'business' && !bizReady) || (src === 'humor' && !humReady) || (src === 'literal' && !litReady) ||
+      var waiting = (src === 'business' && !bizReady) || (src === 'humor' && !humReady) || (src === 'literal' && !litReady) || (src === 'connectors' && !glueReady) ||
                     (src === 'patterns' && !(window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items));
       if (waiting) {
         var again = function () { hfStart(src); };
         if (src === 'business') ensureBusiness(again);
         else if (src === 'humor') ensureHumor(again);
         else if (src === 'literal') ensureLiteral(again);
+        else if (src === 'connectors') ensureConnectors(again);
         else ensurePatExt(again);
         return;
       }
@@ -4677,9 +4779,10 @@
   }
 
   /* ═══════════════ 🔍 GLOBAL INSTANT SEARCH (all tabs at once) ═══════════════ */
-  var GS_ORDER = ['vocab', 'vibe', 'rizz', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal'];
-  var GS_BADGE = { vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', places: 'gsPlaces', cfood: 'gsCfood', business: 'seTabBusiness', humor: 'seTabHumor', literal: 'seTabLiteral' };
-  var GS_TAB = { vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', places: 'places', cfood: 'cfood', business: 'business', humor: 'humor', literal: 'literal' };
+  var GS_ORDER = ['vocab', 'vibe', 'rizz', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal', 'connectors'];
+  /* v2.1 · every group badge is an i18n key translated in all 10 UI languages (was leaking raw keys gsVocab · gsRizz …) */
+  var GS_LABEL = { vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', places: 'gsPlaces', cfood: 'gsCfood', business: 'seTabBusiness', humor: 'seTabHumor', literal: 'seTabLiteral', connectors: 'gsConnectors' };
+  var GS_TAB = { vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', places: 'places', cfood: 'cfood', business: 'business', humor: 'humor', literal: 'literal', connectors: 'connectors' };
   var gsCache = null;
   function gs4(o) { return o ? LANGS.map(function (k) { return o[k] || ''; }).join(' ') : ''; }
   function gsIndex() {
@@ -4738,6 +4841,11 @@
     litList().forEach(function (it) {
       add('literal', it.id, it.zh, it.pinyin, it.en, it.zh, 'zh-CN', it.wrong + ' ' + it.wrongPinyin + ' ' + it.en + ' ' + it.why + ' ' + t('litCat_' + it.cat));
     });
+    glueList().forEach(function (it) {
+      var ex = it.ex || {};
+      var extra = gs4(it.t) + ' ' + gs4(it.easy) + ' ' + ex.zh + ' ' + ex.pinyin + ' ' + gs4(ex.t || {}) + ' ' + (it.cat === 'pair' ? (it.polite || '') + ' ' + (it.politePinyin || '') : '') + ' ' + t('glueCat_' + it.cat);
+      add('connectors', it.id, it.zh, it.pinyin, pick(it.t), ex.zh || it.zh, 'zh-CN', extra);
+    });
     gsCache = idx;
     return idx;
   }
@@ -4759,7 +4867,7 @@
       if (!items.length) return '';
       var show = items.slice(0, 10);
       return '<section class="gs-group" data-gs-group="' + esc(key) + '">' +
-        '<div class="gs-ghead"><span class="gs-badge gs-' + esc(key) + '">' + esc(t(GS_BADGE[key])) + '</span><span class="gs-gcount">' + items.length + '</span></div>' +
+        '<div class="gs-ghead"><span class="gs-badge gs-' + esc(key) + '">' + esc(t(GS_LABEL[key])) + '</span><span class="gs-gcount">' + items.length + '</span></div>' +
         show.map(function (h) {
           return '<div class="gs-item" data-id="' + esc(h.id) + '" data-gs-key="' + esc(h.key) + '">' +
             '<div class="gs-main">' +
@@ -4787,6 +4895,7 @@
     ensureBusiness(gsInvalidate);
     ensureHumor(gsInvalidate);
     ensureLiteral(gsInvalidate);
+    ensureConnectors(gsInvalidate);
     gsRender();
     var inp = $('#gSearchInput');
     if (inp) { try { inp.focus(); } catch (e) {} }
@@ -4811,13 +4920,14 @@
     else if (key === 'business') { bizFilter = 'all'; bizShown = PARITY_PAGE; if (bizReady) renderBusiness(); }
     else if (key === 'humor') { humFilter = 'all'; humShown = PARITY_PAGE; if (humReady) renderHumor(); }
     else if (key === 'literal') { litFilter = 'all'; litShown = PARITY_PAGE; if (litReady) renderLiteral(); }
+    else if (key === 'connectors') { glueFilter = 'all'; glueShown = PARITY_PAGE; if (glueReady) renderConnectors(); }
     selectTab(GS_TAB[key] || key);
     window.scrollTo(0, 0);
   }
 
   /* ═══════════════ Pro modal & toast ═══════════════ */
   var proReason = null;
-  var REASON_KEY = { survival: 'proNoteSurvival', dialects: 'proNoteDialects', textbook: 'proNoteTextbook', patterns: 'proNotePatterns', vocab: 'proNoteVocab', vibe: 'proNoteVibe', rizz: 'proNoteRizz', generic: 'proNoteGeneric', business: 'proNoteBusiness', humor: 'proNoteHumor', literal: 'proNoteLiteral', mic: 'proNoteMic', handsfree: 'proNoteHandsfree' };
+  var REASON_KEY = { survival: 'proNoteSurvival', dialects: 'proNoteDialects', textbook: 'proNoteTextbook', patterns: 'proNotePatterns', vocab: 'proNoteVocab', vibe: 'proNoteVibe', rizz: 'proNoteRizz', generic: 'proNoteGeneric', business: 'proNoteBusiness', humor: 'proNoteHumor', literal: 'proNoteLiteral', connectors: 'proNoteConnectors', mic: 'proNoteMic', handsfree: 'proNoteHandsfree' };
   function updateProView() {
     var note = $('#proNote');
     if (note) {
@@ -4920,12 +5030,12 @@
       var vb = vbById(id); if (!vb) return null; var L = vb.levels[1] || vb.levels[0];
       return { id: srsKey('vibe', id), type: 'vibe', zh: L.zh, py: L.pinyin, mean: pick(L.t), speak: L.zh, src: '🌡️ Vibe Lab' };
     }
-    if (type === 'business' || type === 'humor' || type === 'literal') {
-      var arr = type === 'business' ? bizList() : type === 'humor' ? humList() : litList();
+    if (type === 'business' || type === 'humor' || type === 'literal' || type === 'connectors') {
+      var arr = type === 'business' ? bizList() : type === 'humor' ? humList() : type === 'literal' ? litList() : glueList();
       var f = null; arr.forEach(function (x) { if (x.id === id) f = x; }); if (!f) return null;
-      var ico = type === 'business' ? '💼 ' : type === 'humor' ? '😂 ' : '🔄 ';
-      return { id: srsKey(type, id), type: type, zh: f.zh, py: f.pinyin, mean: f.en, speak: f.zh,
-               src: ico + t(type === 'business' ? 'srcBusiness' : type === 'humor' ? 'srcHumor' : 'srcLiteral') };
+      var ico = type === 'business' ? '💼 ' : type === 'humor' ? '😂 ' : type === 'literal' ? '🔄 ' : '';
+      var srcLabel = type === 'connectors' ? t('gsConnectors') : (ico + t(type === 'business' ? 'srcBusiness' : type === 'humor' ? 'srcHumor' : 'srcLiteral'));
+      return { id: srsKey(type, id), type: type, zh: f.zh, py: f.pinyin, mean: f.en, speak: f.zh, src: srcLabel };
     }
     return null;
   }
@@ -5203,9 +5313,12 @@
     if (hcp) { humFilter = hcp.getAttribute('data-hum-cat'); humShown = PARITY_PAGE; renderHumor(); return; }
     var lcp = tgt.closest('[data-lit-cat]');
     if (lcp) { litFilter = lcp.getAttribute('data-lit-cat'); litShown = PARITY_PAGE; renderLiteral(); return; }
+    var gcp = tgt.closest('[data-glue-cat]');
+    if (gcp) { glueFilter = gcp.getAttribute('data-glue-cat'); glueShown = PARITY_PAGE; renderConnectors(); return; }
     if (tgt.closest('#bizMore')) { bizShown += PARITY_PAGE; renderBusiness(); return; }
     if (tgt.closest('#humMore')) { humShown += PARITY_PAGE; renderHumor(); return; }
     if (tgt.closest('#litMore')) { litShown += PARITY_PAGE; renderLiteral(); return; }
+    if (tgt.closest('#glueMore')) { glueShown += PARITY_PAGE; renderConnectors(); return; }
     var bmb = tgt.closest('[data-bm]');
     if (bmb) { toggleBookmark(bmb.getAttribute('data-bm')); return; }
     if (tgt.closest('#patMore')) { state.patPage++; renderPatterns(); return; }
@@ -5377,6 +5490,7 @@
       else if (state.tab === 'business') renderBusiness();
       else if (state.tab === 'humor') renderHumor();
       else if (state.tab === 'literal') renderLiteral();
+      else if (state.tab === 'connectors') renderConnectors();
       return;
     }
     if (tgt.closest('[data-rev-start]')) {
@@ -5807,6 +5921,9 @@
     ensurePatExt: ensurePatExt, ensureBusiness: ensureBusiness, ensureHumor: ensureHumor, ensureLiteral: ensureLiteral,
     patternsData: patternsData, bizList: bizList, humList: humList, litList: litList,
     renderBusiness: renderBusiness, renderHumor: renderHumor, renderLiteral: renderLiteral,
+    /* v2.1 */
+    ensureConnectors: ensureConnectors, glueList: glueList, renderConnectors: renderConnectors, glueFiltered: glueFiltered,
+    connectorsData: function () { return GL; }, connectorsReady: function () { return glueReady; }, GS_LABEL: GS_LABEL,
     bmHas: bmHas, toggleBookmark: toggleBookmark, readBookmarks: readBookmarks,
     hfState: hf, hfStart: hfStart, hfPlay: hfPlay, hfClose: hfClose, hfPrev: hfPrev, hfNext: hfNext, hfCycleSpeed: hfCycleSpeed,
     micStart: micStart, micStop: micStop, micSupported: micSupported, MIC_LOCALE: MIC_LOCALE,
