@@ -260,17 +260,26 @@ def main():
             page.set_viewport_size({'width': 1280, 'height': 900}); page.wait_for_timeout(200)
             page.evaluate('() => window.scrollTo(0, 0)'); page.wait_for_timeout(200)
             shots['d_top'] = os.path.join(SHOTS_DIR, 'd_top.png'); page.screenshot(path=shots['d_top'])
+            def scroll_to(pills_sel, delta=-150):
+                page.evaluate('''(sel) => { const el = document.querySelector(sel); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - %d)); }''' % abs(delta), pills_sel)
+                page.wait_for_timeout(180)
             page.locator('.mode-tab[data-tab="dialects"]').click(); page.wait_for_timeout(200)
             page.locator('#dialPills .pill[data-dial-region="sichuan"]').click(); page.wait_for_timeout(220)
-            page.locator('.cmp-card[data-dial="dl-sichuan-01"] .cmp-head').click() if page.locator('.cmp-card[data-dial="dl-sichuan-01"] .cmp-body').is_hidden() else None
-            page.wait_for_timeout(180)
+            if page.locator('.cmp-card[data-dial="dl-sichuan-02"] .cmp-body').is_hidden():
+                page.locator('.cmp-card[data-dial="dl-sichuan-02"] .cmp-head').click(); page.wait_for_timeout(200)
+            scroll_to('#dialPills')
             shots['d_sichuan'] = os.path.join(SHOTS_DIR, 'd_sichuan.png'); page.screenshot(path=shots['d_sichuan'])
             page.locator('#gSearchBtn').click(); page.wait_for_timeout(180)
             page.locator('#gSearchInput').fill('巴适'); page.wait_for_timeout(280)
             shots['d_search'] = os.path.join(SHOTS_DIR, 'd_search.png'); page.screenshot(path=shots['d_search'])
             page.locator('#gSearchClose').click(); page.wait_for_timeout(120)
+            page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(200)
+            page.locator('#survPills .pill[data-surv-cat="airport"]').click(); page.wait_for_timeout(220)
+            scroll_to('#survPills')
+            shots['d_surv'] = os.path.join(SHOTS_DIR, 'd_surv.png'); page.screenshot(path=shots['d_surv'])
+            page.locator('#survPills .pill[data-surv-cat="all"]').click(); page.wait_for_timeout(150)
             page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_timeout(200)
-            page.evaluate('() => window.scrollTo(0, 0)'); page.wait_for_timeout(150)
+            scroll_to('#vocPills')
             shots['d_vocab'] = os.path.join(SHOTS_DIR, 'd_vocab.png'); page.screenshot(path=shots['d_vocab'])
             # mobile hero
             mp.set_viewport_size({'width': 390, 'height': 844}); mp.wait_for_timeout(150)
@@ -296,44 +305,42 @@ def build_live(shots, out_path, url, d):
     W = 2000; pad = 24; gap = 16
     bg = (251, 245, 234); ink = (21, 36, 63); accent = (206, 68, 11)
     def font(size, bold=False):
-        for p in (['/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'] if bold else
-                  ['/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']):
+        for p in (['/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'] if bold else
+                  ['/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']):
             if os.path.exists(p):
                 try: return ImageFont.truetype(p, size)
                 except Exception: pass
         return ImageFont.load_default()
-    f_title = font(44, True); f_cap = font(20, True); f_cap2 = font(17)
-    # hero block: big desktop top shot (left, 2/3) + mobile top shot (right, 1/3)
+    f_title = font(44, True); f_cap = font(21, True); f_cap2 = font(17)
     hero_h = 150
     mw = 380; mh = int(mw * 844 / 390)
     dw = W - pad * 2 - gap - mw; dh = int(dw * 900 / 1280)
-    row2_h = dh + 40
-    canvas_h = hero_h + 24 + row2_h + gap + 44 + row2_h + pad
+    cw = (W - pad * 2 - gap * 3) // 4; ch = int(cw * 900 / 1280)
+    y = hero_h + 6
+    row1_h = 30 + dh
+    y2 = y + row1_h + gap + 8
+    row2_h = 28 + ch
+    canvas_h = y2 + row2_h + pad
     canvas = Image.new('RGB', (W, canvas_h), bg); dr = ImageDraw.Draw(canvas)
     dr.rectangle([0, 0, W, 12], fill=(255, 94, 26))
     dr.text((pad, 26), 'MalPop Chinese v1.3 — LIVE at cn.malpop.com', font=f_title, fill=ink)
-    dr.text((pad, 76), f'Verified live {time.strftime("%Y-%m-%d %H:%M")} KST · HTTP 200 · 0 console errors · 0 overflow · zero FREE overclaiming', font=font(18), fill=accent)
-    dr.text((pad, 104), f'Vocab {d["voc"]:,} · Vibe 50 · Rizz 30 · Patterns {d["pat"]} · Survival {d["surv"]} (8 × 50) · Regional {d["dial"]} (6 regions incl. 🌶️ Sichuanese · ❄️ Dongbei) · Textbook {d["tb"]} · Global Search {d["gs"]:,}', font=font(18), fill=ink)
-    y = hero_h + 6
-    dr.text((pad, y), '① LIVE hero: bar cn.malpop.com · v1.3 + new numbers + tabs (desktop 1280×900)', font=f_cap, fill=ink)
+    dr.text((pad, 78), 'Verified live %s KST  ·  HTTP 200  ·  0 console errors  ·  0 overflow  ·  zero FREE overclaiming' % time.strftime('%Y-%m-%d %H:%M'), font=font(18), fill=accent)
+    dr.text((pad, 106), 'Vocab %s  ·  Vibe 50  ·  Rizz 30  ·  Patterns %s  ·  Survival %s (8 x 50)  ·  Regional %s (6 regions incl. Sichuanese & Dongbei)  ·  Textbook %s  ·  Global Search %s'
+            % (format(d['voc'], ','), d['pat'], d['surv'], d['dial'], d['tb'], format(d['gs'], ',')), font=font(18), fill=ink)
+    dr.text((pad, y), '1) LIVE hero: bar cn.malpop.com · v1.3 + new numbers + tabs (desktop 1280x900)', font=f_cap, fill=ink)
     im = Image.open(shots['d_top']).convert('RGB').resize((dw, dh), Image.LANCZOS)
     canvas.paste(im, (pad, y + 30)); dr.rectangle([pad, y + 30, pad + dw - 1, y + 30 + dh - 1], outline=(220, 210, 195), width=1)
     mx = pad + dw + gap
     m_im = Image.open(shots['m_top']).convert('RGB').resize((mw, mh), Image.LANCZOS)
     canvas.paste(m_im, (mx, y + 30)); dr.rectangle([mx, y + 30, mx + mw - 1, y + 30 + mh - 1], outline=(220, 210, 195), width=1)
     dr.text((mx + 4, y + 30 + mh + 4), 'mobile 390', font=f_cap2, fill=ink)
-    # row 2: three desktop tab shots
-    y2 = y + 30 + dh + gap + 8
-    cw = (W - pad * 2 - gap * 2) // 3; ch = int(cw * 900 / 1280)
-    row3 = [('d_sichuan', '② Regional 160 · 🌶️ Sichuanese · 10 (5 SAMPLE)'), ('d_search', '③ Global Search · 巴适 → Sichuanese'), ('d_vocab', '④ Vocab 1,000 · 10 × 100')]
-    for i, (k, cap) in enumerate(row3):
+    row = [('d_sichuan', '2) Regional 160: Sichuanese 10 (5 SAMPLE)'), ('d_search', '3) Global Search: bashi (Sichuanese)'),
+           ('d_surv', '4) Survival 400: Airport 50 (6 SAMPLE)'), ('d_vocab', '5) Vocab 1,000: 10 x 100')]
+    for i, (k, cap) in enumerate(row):
         x = pad + i * (cw + gap)
         dr.text((x + 4, y2), cap, font=f_cap, fill=ink)
         im = Image.open(shots[k]).convert('RGB').resize((cw, ch), Image.LANCZOS)
         canvas.paste(im, (x, y2 + 28)); dr.rectangle([x, y2 + 28, x + cw - 1, y2 + 28 + ch - 1], outline=(220, 210, 195), width=1)
-    # crop canvas to actual content
-    used_h = y2 + 28 + ch + pad
-    canvas = canvas.crop((0, 0, W, used_h))
     canvas.save(out_path, optimize=True)
     print('live screenshot written:', out_path, canvas.size)
 
