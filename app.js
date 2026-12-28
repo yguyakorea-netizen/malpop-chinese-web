@@ -1,4 +1,4 @@
-/* MalPop Chinese v1.4 — app logic
+/* MalPop Chinese v2.0 — app logic
    Pure vanilla JS. No external requests, no CDN.
    Data files: data-pinyin.js · data-patterns.js + pack2..pack5 (1,000) · data-places-cn.js (30) · data-cfood.js (30) ·
    data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
@@ -12,7 +12,8 @@
     lang: 'malpop_zh_lang_v1', phon: 'malpop_zh_phon_v1', pro: 'malpop_zh_pro_v1',
     streak: 'malpop_zh_streak_v1', saved: 'malpop_zh_saved_v1', quiz: 'malpop_zh_quiz_v1',
     quest: 'malpop_zh_quest_v1', vocSaved: 'malpop_zh_vocab_saved_v1', vibeSaved: 'malpop_zh_vibe_saved_v1',
-    srs: 'malpop_zh_srs_v1'
+    srs: 'malpop_zh_srs_v1',
+    bm: 'malpop_zh_bookmarks_v1'
   };
   var store = {
     get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
@@ -24,7 +25,7 @@
   var state = {
     lang: 'en', tab: 'pinyin', phon: true,
     pyFilter: 'all', pySel: 'tone-1',
-    patLevel: 'all', patQuery: '',
+    patLevel: 'all', patQuery: '', patPage: 1,
     survCat: 'all', survQuery: '', survPage: 1,
     vocCat: 'all', vocQuery: '', vocPage: 1, vocSaved: {},
     vibeMode: 'slider', vibeCat: 'all', vibePage: 1, vibeSel: {}, vbSaved: {},
@@ -53,7 +54,7 @@
   /* ═══════════════ i18n (10 learner UI languages: EN · KO · JA · ES · VI · TH · FR · DE · ID · PT) ═══════════════ */
   var I18N = {
     en: {
-      wpText: 'cn.malpop.com · v1.4',
+      wpText: 'cn.malpop.com · v2.0',
       langAria: 'Learner language',
       streakOne: '🔥 Day 1 streak', streakMany: '🔥 {n}-day streak',
       heroTitle: 'Speak real Chinese,<br>one pop at a time.',
@@ -130,7 +131,7 @@
       soonToast: 'Pro opens at launch — enjoy the SAMPLE items for now.',
       close: 'Close',
       footTerms: 'Terms: educational preview. SAMPLE items are open to browse; PRO items unlock with MalPop Pro. All phrases are original content, not copied from textbooks, shows or any publisher.',
-      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
+      footPrivacy: 'Privacy Policy', footContact: 'Contact', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v2.0',
       ttsUnsupported: 'Speech is not available on this browser — read the pinyin aloud instead.',
       questTitle: '🔥 Daily 3-Min Quest', questAria: 'Daily 3-minute quest', questProgress: '{n} / 3 done',
       questListen: 'Listen 3 times', questSave: 'Save 1 bookmark', questQuiz: 'Finish 1 quiz',
@@ -174,7 +175,7 @@
       gsPlaces: '🏯 Places', gsCfood: '🥟 C-Food',
     },
     ko: {
-      wpText: 'cn.malpop.com · v1.4',
+      wpText: 'cn.malpop.com · v2.0',
       langAria: '학습 언어',
       streakOne: '🔥 1일 연속', streakMany: '🔥 {n}일 연속',
       heroTitle: '진짜 중국어를,<br>한 음씩.',
@@ -251,7 +252,7 @@
       soonToast: 'Pro는 출시와 함께 열려요 — 지금은 SAMPLE 항목을 즐겨 주세요.',
       close: '닫기',
       footTerms: '약관: 교육용 미리보기입니다. SAMPLE 항목은 누구나 볼 수 있고 PRO 항목은 MalPop Pro로 열려요. 모든 문장은 직접 만든 오리지널 콘텐츠이며 교재·방송·출판사의 글을 복제하지 않았어요.',
-      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
+      footPrivacy: '개인정보처리방침', footContact: '문의', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v2.0',
       ttsUnsupported: '이 브라우저에서는 음성 재생이 안 돼요 — 병음을 소리 내어 읽어 보세요.',
       questTitle: '🔥 오늘의 3분 퀘스트', questAria: '오늘의 3분 퀘스트', questProgress: '{n} / 3 완료',
       questListen: '3번 듣기', questSave: '북마크 1개 저장', questQuiz: '퀴즈 1개 완료',
@@ -295,7 +296,7 @@
       gsPlaces: '🏯 명소', gsCfood: '🥟 음식',
     },
     es: {
-      wpText: 'cn.malpop.com · v1.4',
+      wpText: 'cn.malpop.com · v2.0',
       langAria: 'Idioma de estudio',
       streakOne: '🔥 Racha de 1 día', streakMany: '🔥 Racha de {n} días',
       heroTitle: 'Habla chino de verdad,<br>pop a pop.',
@@ -371,7 +372,7 @@
       soonToast: 'Pro abre en el lanzamiento: disfruta por ahora de los elementos SAMPLE.',
       close: 'Cerrar',
       footTerms: 'Términos: vista previa educativa. Los elementos SAMPLE son de acceso libre; los PRO se desbloquean con MalPop Pro. Todas las frases son contenido original, no copiado de libros, programas ni editoriales.',
-      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
+      footPrivacy: 'Política de privacidad', footContact: 'Contacto', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v2.0',
       ttsUnsupported: 'La voz no está disponible en este navegador: lee el pinyin en voz alta.',
       questTitle: '🔥 Misión diaria de 3 min', questAria: 'Misión diaria de 3 minutos', questProgress: '{n} / 3 hechas',
       questListen: 'Escuchar 3 veces', questSave: 'Guardar 1 favorito', questQuiz: 'Completar 1 quiz',
@@ -415,7 +416,7 @@
       gsPlaces: '🏯 Lugares', gsCfood: '🥟 Comida',
     },
     ja: {
-      wpText: 'cn.malpop.com · v1.4',
+      wpText: 'cn.malpop.com · v2.0',
       langAria: '学習言語',
       streakOne: '🔥 連続 1 日', streakMany: '🔥 連続 {n} 日',
       heroTitle: '本物の中国語を、<br>ひと口ずつ。',
@@ -491,7 +492,7 @@
       soonToast: 'Pro はリリース時に開放 — 今は SAMPLE 項目をお楽しみください。',
       close: '閉じる',
       footTerms: '規約：教育用プレビュー。SAMPLE 項目は自由に閲覧でき、PRO 項目は MalPop Pro で開放されます。すべてのフレーズはオリジナルで、教科書・番組・出版社の文章を複製していません。',
-      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v1.4',
+      footPrivacy: 'プライバシーポリシー', footContact: 'お問い合わせ', footCopy: '© 2026 Onvia Trading Inc. · MalPop Chinese v2.0',
       ttsUnsupported: 'このブラウザでは音声再生ができません — ピンインを声に出して読んでみましょう。',
       questTitle: '🔥 今日の3分クエスト', questAria: '今日の3分クエスト', questProgress: '{n} / 3 完了',
       questListen: '3回聞く', questSave: 'ブックマーク1件保存', questQuiz: 'クイズ1回完了',
@@ -539,7 +540,7 @@
   /* ═══════════════ i18n · 6 new learner UI languages (VI · TH · FR · DE · ID · PT) — full 270-key dictionaries ═══════════════ */
   var I18N_EXTRA = {
     vi: {
-      "wpText": "cn.malpop.com · v1.4",
+      "wpText": "cn.malpop.com · v2.0",
       "langAria": "Ngôn ngữ học",
       "streakOne": "🔥 Chuỗi 1 ngày",
       "streakMany": "🔥 Chuỗi {n} ngày",
@@ -695,7 +696,7 @@
       "footTerms": "Điều khoản: bản xem trước giáo dục. Mục SAMPLE mở để xem; mục PRO mở khóa với MalPop Pro. Mọi câu đều là nội dung gốc, không sao chép từ sách giáo khoa, chương trình hay nhà xuất bản nào.",
       "footPrivacy": "Chính sách quyền riêng tư",
       "footContact": "Liên hệ",
-      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v1.4",
+      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.0",
       "ttsUnsupported": "Trình duyệt này không hỗ trợ đọc to — hãy đọc to bính âm thay thế.",
       "questTitle": "🔥 Nhiệm vụ 3 phút mỗi ngày",
       "questAria": "Nhiệm vụ 3 phút mỗi ngày",
@@ -811,7 +812,7 @@
       "gsCfood": "🥟 Ẩm thực"
     },
     th: {
-      "wpText": "cn.malpop.com · v1.4",
+      "wpText": "cn.malpop.com · v2.0",
       "langAria": "ภาษาที่เรียน",
       "streakOne": "🔥 ต่อเนื่อง 1 วัน",
       "streakMany": "🔥 ต่อเนื่อง {n} วัน",
@@ -967,7 +968,7 @@
       "footTerms": "เงื่อนไข: พรีวิวเพื่อการศึกษา รายการ SAMPLE เปิดให้ดู ส่วนรายการ PRO ปลดล็อกด้วย MalPop Pro ประโยคทั้งหมดเป็นเนื้อหาต้นฉบับ ไม่ได้คัดลอกจากตำรา รายการ หรือสำนักพิมพ์ใด",
       "footPrivacy": "นโยบายความเป็นส่วนตัว",
       "footContact": "ติดต่อ",
-      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v1.4",
+      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.0",
       "ttsUnsupported": "เบราว์เซอร์นี้อ่านออกเสียงไม่ได้ — ลองอ่านพินอินออกเสียงเองแทน",
       "questTitle": "🔥 ภารกิจ 3 นาทีประจำวัน",
       "questAria": "ภารกิจ 3 นาทีประจำวัน",
@@ -1083,7 +1084,7 @@
       "gsCfood": "🥟 อาหาร"
     },
     fr: {
-      "wpText": "cn.malpop.com · v1.4",
+      "wpText": "cn.malpop.com · v2.0",
       "langAria": "Langue d’apprentissage",
       "streakOne": "🔥 Série de 1 jour",
       "streakMany": "🔥 Série de {n} jours",
@@ -1239,7 +1240,7 @@
       "footTerms": "Conditions : aperçu éducatif. Les éléments SAMPLE sont ouverts ; les éléments PRO se débloquent avec MalPop Pro. Toutes les phrases sont du contenu original, non copié de manuels, d’émissions ou d’éditeurs.",
       "footPrivacy": "Politique de confidentialité",
       "footContact": "Contact",
-      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v1.4",
+      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.0",
       "ttsUnsupported": "La synthèse vocale n’est pas disponible dans ce navigateur — lisez le pinyin à voix haute.",
       "questTitle": "🔥 Quête quotidienne de 3 min",
       "questAria": "Quête quotidienne de 3 minutes",
@@ -1355,7 +1356,7 @@
       "gsCfood": "🥟 Cuisine"
     },
     de: {
-      "wpText": "cn.malpop.com · v1.4",
+      "wpText": "cn.malpop.com · v2.0",
       "langAria": "Lernsprache",
       "streakOne": "🔥 1 Tag in Folge",
       "streakMany": "🔥 {n} Tage in Folge",
@@ -1511,7 +1512,7 @@
       "footTerms": "Bedingungen: Bildungsvorschau. SAMPLE-Elemente sind offen; PRO-Elemente werden mit MalPop Pro freigeschaltet. Alle Sätze sind eigene Inhalte, nicht aus Lehrbüchern, Sendungen oder von Verlagen kopiert.",
       "footPrivacy": "Datenschutzerklärung",
       "footContact": "Kontakt",
-      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v1.4",
+      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.0",
       "ttsUnsupported": "Sprachausgabe ist in diesem Browser nicht verfügbar — lies das Pinyin stattdessen laut vor.",
       "questTitle": "🔥 Tägliche 3-Minuten-Quest",
       "questAria": "Tägliche 3-Minuten-Quest",
@@ -1627,7 +1628,7 @@
       "gsCfood": "🥟 C-Food"
     },
     id: {
-      "wpText": "cn.malpop.com · v1.4",
+      "wpText": "cn.malpop.com · v2.0",
       "langAria": "Bahasa belajar",
       "streakOne": "🔥 Streak 1 hari",
       "streakMany": "🔥 Streak {n} hari",
@@ -1783,7 +1784,7 @@
       "footTerms": "Ketentuan: pratinjau edukatif. Item SAMPLE terbuka untuk dilihat; item PRO terbuka dengan MalPop Pro. Semua frasa adalah konten orisinal, bukan salinan buku teks, acara, atau penerbit mana pun.",
       "footPrivacy": "Kebijakan Privasi",
       "footContact": "Kontak",
-      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v1.4",
+      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.0",
       "ttsUnsupported": "Ucapan tidak tersedia di browser ini — baca pinyin dengan lantang sebagai gantinya.",
       "questTitle": "🔥 Misi 3 Menit Harian",
       "questAria": "Misi 3 menit harian",
@@ -1899,7 +1900,7 @@
       "gsCfood": "🥟 Kuliner"
     },
     pt: {
-      "wpText": "cn.malpop.com · v1.4",
+      "wpText": "cn.malpop.com · v2.0",
       "langAria": "Idioma de estudo",
       "streakOne": "🔥 Sequência de 1 dia",
       "streakMany": "🔥 Sequência de {n} dias",
@@ -2055,7 +2056,7 @@
       "footTerms": "Termos: prévia educativa. Itens SAMPLE estão abertos para navegar; itens PRO são liberados com o MalPop Pro. Todas as frases são conteúdo original, não copiadas de livros didáticos, programas ou editoras.",
       "footPrivacy": "Política de Privacidade",
       "footContact": "Contato",
-      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v1.4",
+      "footCopy": "© 2026 Onvia Trading Inc. · MalPop Chinese v2.0",
       "ttsUnsupported": "A fala não está disponível neste navegador — leia o pinyin em voz alta.",
       "questTitle": "🔥 Missão diária de 3 min",
       "questAria": "Missão diária de 3 minutos",
@@ -2450,6 +2451,20 @@
     if (!I18N[code]) I18N[code] = {};
     extend(I18N[code], EMERG_WALL_I18N[code]);
   });
+
+  /* ═══════════════ i18n · v2.0 — 💼 Business 140 · 😂 Humor 300 · 🔄 Literal 200 · 🎙️ Voice search · 🎧 Hands-free · 🎟️ Klook · heroSub (10 learner UI languages) ═══════════════ */
+  var I18N_V2 = {"en":{"tabBusiness":"💼 Business (140)","tabHumor":"😂 Humor (300)","tabLiteral":"🔄 Natural (200)","srcBusiness":"Business","srcHumor":"Humor","srcLiteral":"Natural","seTabBusiness":"Business","seTabHumor":"Humor","seTabLiteral":"Natural","bizHeroKicker":"💼 BUSINESS CHINESE · 140 LINES","bizHeroTitle":"Business Chinese that sounds right at work","bizHeroSub":"140 workplace lines — emails & WeChat, meetings & reports, schedules & refusals, negotiation & requests, titles & business etiquette.","bizHeroStats":"140 lines · 5 categories · 20 sample lines","bizCountTpl":"{n} lines","bizMetaHint":"20 sample lines open to try · 120 more with Pro","bizMetaPro":"All 140 lines unlocked with Pro","bizDataNote":"Usage tips are shown in English.","bizProNoteT":"Unlock the other 120 lines with Pro","bizProNoteS":"20 sample lines are open to try — 120 more across 5 workplace categories.","bizLockAria":"Unlock this line and 119 more with MalPop Pro","bizTipTag":"💡 How to use it","bizEmpty":"No lines match that filter.","bizCat_email":"Email & WeChat","bizCat_meeting":"Meetings & Reports","bizCat_schedule":"Schedules & Refusals","bizCat_negotiation":"Negotiation & Requests","bizCat_titles":"Titles & Etiquette","humHeroKicker":"😂 HUMOR & HIDDEN MEANING · 300 LINES","humHeroTitle":"What Chinese people really mean","humHeroSub":"300 lines of reading the room, irony, banter and soft refusals — the surface meaning and the real one, side by side.","humHeroStats":"300 lines · 6 categories · 30 sample lines","humCountTpl":"{n} lines","humMetaHint":"30 sample lines open to try · 270 more with Pro","humMetaPro":"All 300 lines unlocked with Pro","humDataNote":"Surface meanings, hidden meanings and reading-the-room notes are shown in English.","humProNoteT":"Unlock the other 270 lines with Pro","humProNoteS":"30 sample lines are open to try — 270 more across 6 categories.","humLockAria":"Unlock this line and 269 more with MalPop Pro","humSurfaceTag":"👀 Surface meaning","humRealTag":"💡 What they really mean","humNunchiTag":"👃 Reading-the-room point","humEmpty":"No lines match that filter.","humCat_softno":"Soft refusal","humCat_irony":"Irony","humCat_banter":"Banter & teasing","humCat_kuuki":"Reading the room","humCat_idiom":"Idioms & sayings","humCat_social":"Dinners & social life","litHeroKicker":"🔄 LITERAL vs NATURAL · 200 PAIRS","litHeroTitle":"Don't translate word for word","litHeroSub":"200 pairs — the awkward literal Chinese and the natural Chinese, with one line on why.","litHeroStats":"200 pairs · 5 categories · 20 sample pairs","litCountTpl":"{n} pairs","litMetaHint":"20 sample pairs open to try · 180 more with Pro","litMetaPro":"All 200 pairs unlocked with Pro","litDataNote":"Explanations are shown in English.","litProNoteT":"Unlock the other 180 pairs with Pro","litProNoteS":"20 sample pairs are open to try — 180 more across 5 categories.","litLockAria":"Unlock this pair and 179 more with MalPop Pro","litWrongTag":"❌ Literal (sounds off)","litRightTag":"✅ Natural Chinese","litWhyTag":"💡 Why","litEmpty":"No pairs match that filter.","litCat_grammar":"Grammar & Particles","litCat_honorific":"Politeness & Honorifics","litCat_wordorder":"Word Order & Omission","litCat_vocab":"Word Choice","litCat_idiom":"Natural Phrasing","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× Loop","pLoopAria":"Play 3 times in a row","pBmAdd":"🔖 Bookmark","pBmOn":"🔖 Bookmarked","pBmAria":"Bookmark this line","pBmToast":"Bookmarked — saved in this browser.","pBmToastOff":"Bookmark removed.","pSample":"SAMPLE","proNoteBusiness":"PRO business lines ({bizP} of {biz}) unlock with MalPop Pro. {bizS} SAMPLE lines — 4 in every category — are open now.","proNoteHumor":"PRO humor lines ({humP} of {hum}) unlock with MalPop Pro. {humS} SAMPLE lines — 5 in every category — are open now.","proNoteLiteral":"PRO natural pairs ({litP} of {lit}) unlock with MalPop Pro. {litS} SAMPLE pairs — 4 in every category — are open now.","proNoteMic":"🎙️ Voice search is a MalPop Pro feature. Unlock it with MalPop Pro at launch.","proNoteHandsfree":"🎧 Hands-free continuous listening is a MalPop Pro feature. The first 3 sentences are a preview.","micAria":"Voice search","micListening":"Listening…","micUnsupported":"Voice search is not supported on this browser — type your search instead.","micDenied":"Microphone access was blocked — allow the mic or type your search.","micError":"Couldn't hear that — please try again or type your search.","micDone":"Voice captured — showing matches.","hfStart":"🎧 Hands-free","hfStartAria":"Hands-free continuous listening: Chinese, meaning, then slow Chinese","hfPrev":"Previous sentence","hfPlay":"Play","hfPause":"Pause","hfNext":"Next sentence","hfSpeed":"Speed","hfClose":"Close player","hfLabel":"Hands-free","hfUnsupported":"This browser can't read text aloud — try Chrome, Edge or Safari.","hfEmpty":"Nothing to play in this list.","hfTrialEnd":"That's the 3-sentence preview — unlock unlimited Hands-free with MalPop Pro.","hfProNote":"🎧 Hands-free: the first 3 sentences are a preview — Pro plays the whole list without limits.","hfStepZh":"Chinese","hfStepMeaning":"Meaning","hfStepSlow":"Slow","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Book on Klook","kitAffiliate":"Affiliate link: we may earn a small commission at no extra cost to you.","klookBannerTitle":"🎟️ Travel tickets & tours · Klook","klookBannerSub":"Airport trains, attraction tickets and day tours — book ahead on Klook.","klookBannerBtn":"Book on Klook ↗","rizzTitle":"💘 Love & Rizz — {rz} lines","rizzSub":"PG-rated love lines in 5 vibes: Cute compliments · Crush & flutter · Flirting · Confession & sincerity · Date & couple. Each card tells you when to use it — and when to skip it.","heroSub":"5 tones + 40 syllables · {voc} vocab · {pat} patterns · {vb} vibe · {rz} rizz · {surv} survival · {dial} regional · {tb} textbook vs real · {pl} places · {cf} C-Food · 🔁 SRS"},"ko":{"tabBusiness":"💼 비즈니스 (140)","tabHumor":"😂 유머 (300)","tabLiteral":"🔄 자연 (200)","srcBusiness":"비즈니스","srcHumor":"유머","srcLiteral":"자연적인","seTabBusiness":"비즈니스","seTabHumor":"유머","seTabLiteral":"자연적인","bizHeroKicker":"💼 비즈니스 중국어 · 140라인","bizHeroTitle":"직장에서 들리는 비즈니스 중국어","bizHeroSub":"140개 직장 라인 — 이메일 및 WeChat, 회의 및 보고서, 일정 및 거부, 협상 및 요청, 직위 및 비즈니스 에티켓.","bizHeroStats":"140개 라인 · 5개 카테고리 · 20개 샘플 라인","bizCountTpl":"{n}줄","bizMetaHint":"시험해 볼 수 있는 20개 샘플 라인 · Pro의 경우 120개 이상","bizMetaPro":"Pro로 140개 라인 모두 잠금 해제","bizDataNote":"사용 팁은 영어로 표시됩니다.","bizProNoteT":"Pro로 나머지 120개 라인 잠금 해제","bizProNoteS":"20개의 샘플 라인이 열려 있으며 5개 작업장 카테고리에 걸쳐 120개가 더 있습니다.","bizLockAria":"MalPop Pro로 이 라인과 119개 이상의 라인을 잠금 해제하세요","bizTipTag":"💡 사용 방법","bizEmpty":"해당 필터와 일치하는 라인이 없습니다.","bizCat_email":"이메일 및 위챗","bizCat_meeting":"회의 및 보고서","bizCat_schedule":"일정 및 거부","bizCat_negotiation":"협상 및 요청","bizCat_titles":"직위 및 에티켓","humHeroKicker":"😂 유머와 숨겨진 의미 · 300줄","humHeroTitle":"중국 사람들이 실제로 의미하는 바는 무엇입니까?","humHeroSub":"300줄의 방 읽기, 아이러니, 농담, 부드러운 거절 — 표면의 의미와 실제의 의미가 나란히 있습니다.","humHeroStats":"300개 라인 · 6개 카테고리 · 30개 샘플 라인","humCountTpl":"{n}줄","humMetaHint":"시험해 볼 수 있는 30개 샘플 라인 · Pro의 경우 270개 이상","humMetaPro":"Pro로 300개 라인 모두 잠금 해제","humDataNote":"표면적인 의미와 숨은 의미, 독서실 메모는 영어로 표시됩니다.","humProNoteT":"Pro로 나머지 270개 라인 잠금 해제","humProNoteS":"30개의 샘플 라인이 열려 있으며, 6개 카테고리에 걸쳐 270개가 더 있습니다.","humLockAria":"MalPop Pro로 이 라인과 269개 이상의 라인을 잠금 해제하세요","humSurfaceTag":"🙌 표면적 의미","humRealTag":"💡 실제로 의미하는 것","humNunchiTag":"👃 열람실 포인트","humEmpty":"해당 필터와 일치하는 라인이 없습니다.","humCat_softno":"부드러운 거절","humCat_irony":"아이러니","humCat_banter":"농담과 놀림","humCat_kuuki":"방을 읽고","humCat_idiom":"숙어 및 속담","humCat_social":"저녁 식사 및 사회 생활","litHeroKicker":"🔄 LITERAL 대 NATURAL · 200쌍","litHeroTitle":"단어 그대로 번역하지 마세요","litHeroSub":"200쌍 - 어색한 문자 그대로의 중국어와 자연스러운 중국어, 그 이유를 한 줄로 설명합니다.","litHeroStats":"200개 쌍 · 5개 범주 · 20개 샘플 쌍","litCountTpl":"{n} 쌍","litMetaHint":"시험해 볼 수 있는 20개 샘플 쌍 · Pro의 경우 180개 이상","litMetaPro":"Pro로 200쌍 모두 잠금 해제","litDataNote":"설명은 영어로 표시됩니다.","litProNoteT":"Pro로 나머지 180쌍 잠금 해제","litProNoteS":"20개의 샘플 쌍이 열려 있으며, 5개 카테고리에 걸쳐 180개가 더 있습니다.","litLockAria":"MalPop Pro로 이 쌍과 179개 이상의 쌍을 잠금 해제하세요","litWrongTag":"❌ 리터럴(소리가 나지 않음)","litRightTag":"✅ 자연스러운 중국어","litWhyTag":"💡 왜","litEmpty":"해당 필터와 일치하는 쌍이 없습니다.","litCat_grammar":"문법 및 입자","litCat_honorific":"공손함과 존경심","litCat_wordorder":"어순 및 생략","litCat_vocab":"단어 선택","litCat_idiom":"자연스러운 표현","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× 루프","pLoopAria":"연속 3번 플레이","pBmAdd":"🔖 북마크","pBmOn":"🔖 북마크됨","pBmAria":"이 줄을 북마크에 추가하세요","pBmToast":"북마크됨 — 이 브라우저에 저장되었습니다.","pBmToastOff":"북마크가 삭제되었습니다.","pSample":"SAMPLE","proNoteBusiness":"PRO 비즈니스 라인({biz}의 {bizP})은 MalPop Pro로 잠금 해제됩니다. 현재 모든 카테고리에 4개의 {bizS} 샘플 라인이 열려 있습니다.","proNoteHumor":"PRO 유머 대사({humP}/{hum})는 MalPop Pro로 잠금 해제됩니다. {humS} 샘플 라인(각 카테고리마다 5개)이 현재 열려 있습니다.","proNoteLiteral":"PRO 자연 쌍({litP} of {lit})은 MalPop Pro로 잠금 해제됩니다. 현재 모든 카테고리에 4개의 {litS} 샘플 쌍이 열려 있습니다.","proNoteMic":"🎙️ 음성 검색은 MalPop Pro 기능입니다. 출시 시 MalPop Pro로 잠금을 해제하세요.","proNoteHandsfree":"🎧 핸즈프리 연속 청취는 MalPop Pro 기능입니다. 처음 3문장은 미리보기입니다.","micAria":"음성 검색","micListening":"듣는 중…","micUnsupported":"이 브라우저에서는 음성 검색이 지원되지 않습니다. 대신 검색어를 입력하세요.","micDenied":"마이크 액세스가 차단되었습니다. 마이크를 허용하거나 검색어를 입력하세요.","micError":"들을 수 없습니다. 다시 시도하거나 검색어를 입력해 주세요.","micDone":"음성 캡처 - 일치 항목 표시.","hfStart":"🎧 핸즈프리","hfStartAria":"핸즈프리 연속 듣기: 중국어, 의미, 그 다음 느린 중국어","hfPrev":"이전 문장","hfPlay":"플레이","hfPause":"일시중지","hfNext":"다음 문장","hfSpeed":"속도","hfClose":"플레이어 닫기","hfLabel":"핸즈프리","hfUnsupported":"이 브라우저는 텍스트를 소리내어 읽을 수 없습니다. Chrome, Edge 또는 Safari를 사용해 보세요.","hfEmpty":"이 목록에는 재생할 항목이 없습니다.","hfTrialEnd":"3문장 미리보기입니다. MalPop Pro로 무제한 핸즈프리를 잠금 해제하세요.","hfProNote":"🎧 핸즈프리: 처음 3개 문장은 미리보기입니다. Pro는 전체 목록을 제한 없이 재생합니다.","hfStepZh":"중국어","hfStepMeaning":"의미","hfStepSlow":"느림","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"클룩에서 예약하세요","kitAffiliate":"제휴 링크: 추가 비용 없이 소액의 커미션을 받을 수 있습니다.","klookBannerTitle":"🎟️ 여행 티켓 & 투어 · Klook","klookBannerSub":"공항 열차, 명소 티켓, 일일 투어를 클룩에서 미리 예약하세요.","klookBannerBtn":"클룩에서 예약하세요 ↗","rizzTitle":"😘 사랑 & 리즈 — {rz} 라인","rizzSub":"PG 등급 5가지 느낌의 러브라인: 귀여운 칭찬 · 설렘 & 설레임 · 유혹 · 고백 & 진심 · 데이트 & 커플. 각 카드는 언제 사용해야 하는지, 언제 건너뛰어야 하는지 알려줍니다.","heroSub":"성조 5개 + 음절 40 · 단어 {voc}개 · 패턴 {pat}개 · 말투 {vb} · 리즈 {rz} · 생존 회화 {surv}문장 · 지역 비교 {dial} · 교과서 vs 현실 {tb} · 명소 {pl}곳 · 중화 음식 {cf}가지 · 🔁 SRS"},"ja":{"tabBusiness":"💼 ビジネス (140)","tabHumor":"😂 ユーモア (300)","tabLiteral":"🔄 ナチュラル (200)","srcBusiness":"ビジネス","srcHumor":"ユーモア","srcLiteral":"ナチュラル","seTabBusiness":"ビジネス","seTabHumor":"ユーモア","seTabLiteral":"ナチュラル","bizHeroKicker":"💼 ビジネス中国語 · 140 行","bizHeroTitle":"職場で使えるビジネス中国語","bizHeroSub":"職場の 140 のライン - 電子メールと WeChat、会議と報告書、スケジュールと断り、交渉と要求、肩書とビジネス マナー。","bizHeroStats":"140 ライン · 5 カテゴリ · 20 サンプルライン","bizCountTpl":"{n} 行","bizMetaHint":"20 のサンプル ラインを試してみてください · Pro ではさらに 120 のサンプル ラインを試すことができます","bizMetaPro":"Pro で 140 行すべてのロックが解除されました","bizDataNote":"使い方のヒントは英語で表示されます。","bizProNoteT":"Pro で残りの 120 行のロックを解除します","bizProNoteS":"20 のサンプル ラインが試用可能で、5 つの職場カテゴリにわたってさらに 120 ラインが試用可能です。","bizLockAria":"MalPop Pro でこのラインとその他 119 行のロックを解除します","bizTipTag":"💡使用方法","bizEmpty":"そのフィルターに一致する行はありません。","bizCat_email":"電子メールとWeChat","bizCat_meeting":"会議と報告書","bizCat_schedule":"スケジュールと拒否","bizCat_negotiation":"交渉と要望","bizCat_titles":"称号とエチケット","humHeroKicker":"😂 ユーモアと隠された意味 · 300 行","humHeroTitle":"中国人の本当の意味","humHeroSub":"300 行の朗読、皮肉、冗談、やんわりとした拒否、表面的な意味と本当の意味を並べて読みます。","humHeroStats":"300 ライン · 6 カテゴリ · 30 サンプルライン","humCountTpl":"{n} 行","humMetaHint":"30 のサンプルラインが試用可能 · Pro ではさらに 270 ライン","humMetaPro":"Pro で 300 行すべてのロックが解除されました","humDataNote":"表面的な意味、隠れた意味、読書メモが英語で表示されます。","humProNoteT":"Pro で残りの 270 行のロックを解除します","humProNoteS":"30 のサンプル ラインが試用可能で、6 つのカテゴリにわたってさらに 270 ラインが試用可能です。","humLockAria":"MalPop Pro でこのラインとその他 269 行のロックを解除します","humSurfaceTag":"👀 表面の意味","humRealTag":"💡 本当の意味は","humNunchiTag":"👃 部屋を読むポイント","humEmpty":"そのフィルターに一致する行はありません。","humCat_softno":"ソフトな拒否","humCat_irony":"皮肉","humCat_banter":"冗談とからかい","humCat_kuuki":"部屋を読む","humCat_idiom":"慣用句とことわざ","humCat_social":"ディナーと社交生活","litHeroKicker":"🔄 リテラル vs ナチュラル · 200 ペア","litHeroTitle":"一語一語翻訳しないでください","litHeroSub":"200 組 - ぎこちない文字通りの中国語と自然な中国語、その理由が 1 行で表示されます。","litHeroStats":"200ペア・5カテゴリ・20サンプルペア","litCountTpl":"{n} ペア","litMetaHint":"20 のサンプルペアを試してみてください · Pro ではさらに 180 ペア","litMetaPro":"200 ペアすべてが Pro でロック解除されました","litDataNote":"説明は英語で表示されます。","litProNoteT":"Pro で残りの 180 ペアのロックを解除する","litProNoteS":"20 のサンプル ペアが試用可能です。5 つのカテゴリにわたってさらに 180 ペアが試用できます。","litLockAria":"MalPop Pro でこのペアとその他 179 のロックを解除します","litWrongTag":"❌ リテラル (消音)","litRightTag":"✅ ナチュラルチャイニーズ","litWhyTag":"💡なぜ","litEmpty":"そのフィルターに一致するペアはありません。","litCat_grammar":"文法と助詞","litCat_honorific":"礼儀と敬語","litCat_wordorder":"語順と省略","litCat_vocab":"言葉の選択","litCat_idiom":"自然なフレージング","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× ループ","pLoopAria":"3回連続でプレイする","pBmAdd":"🔖ブックマーク","pBmOn":"🔖ブックマークしました","pBmAria":"この行をブックマークする","pBmToast":"ブックマーク済み — このブラウザに保存されました。","pBmToastOff":"ブックマークが削除されました。","pSample":"SAMPLE","proNoteBusiness":"PRO ビジネス ライン ({biz} の {bizP}) は、MalPop Pro でロックを解除します。 {bizS} のサンプル ライン (各カテゴリーに 4 つ) が現在オープンしています。","proNoteHumor":"PRO ユーモア ライン ({hum} の {humP}) は MalPop Pro でロック解除されます。 {humS} サンプル ライン — 各カテゴリ 5 ライン — 現在オープン中です。","proNoteLiteral":"PRO ナチュラル ペア ({litP}/{lit}) は MalPop Pro でロックを解除します。 {litS} 個のサンプル ペア (各カテゴリで 4 個) が現在オープン中です。","proNoteMic":"🎙️ 音声検索は MalPop Pro の機能です。起動時に MalPop Pro でロックを解除します。","proNoteHandsfree":"🎧 ハンズフリーの連続リスニングは MalPop Pro の機能です。最初の 3 文はプレビューです。","micAria":"音声検索","micListening":"聞いています…","micUnsupported":"このブラウザでは音声検索がサポートされていません。代わりに検索内容を入力してください。","micDenied":"マイクへのアクセスがブロックされました — マイクを許可するか、検索を入力してください。","micError":"聞き取れませんでした。もう一度試すか、検索内容を入力してください。","micDone":"音声がキャプチャされました - 試合を表示しています。","hfStart":"🎧 ハンズフリー","hfStartAria":"ハンズフリーで連続リスニング: 中国語、意味、その後ゆっくりとした中国語","hfPrev":"前の文","hfPlay":"遊ぶ","hfPause":"一時停止","hfNext":"次の文","hfSpeed":"速度","hfClose":"プレーヤーを閉じる","hfLabel":"ハンズフリー","hfUnsupported":"このブラウザではテキストを読み上げることができません。Chrome、Edge、または Safari をお試しください。","hfEmpty":"このリストには再生できるものがありません。","hfTrialEnd":"これが 3 文のプレビューです。MalPop Pro で無制限のハンズフリーのロックを解除します。","hfProNote":"🎧 ハンズフリー: 最初の 3 文はプレビューです — Pro はリスト全体を制限なく再生します。","hfStepZh":"中国語","hfStepMeaning":"意味","hfStepSlow":"遅い","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"KLOOKで予約する","kitAffiliate":"アフィリエイトリンク: 追加費用なしで少額のコミッションを得る場合があります。","klookBannerTitle":"🎟️ 旅行チケット＆ツアー · KLOOK (クルック)","klookBannerSub":"空港列車、観光スポットのチケット、日帰りツアー - KLOOK で事前予約。","klookBannerBtn":"KLOOKで予約 ↗","rizzTitle":"💘 ラブ＆リズ — {rz} 行","rizzSub":"PG 指定の 5 つの雰囲気のラブ ライン: かわいい褒め言葉、ときめき、イチャイチャ、告白と誠実、デートとカップル。各カードは、それをいつ使用するか、いつスキップするかを示します。","heroSub":"声調5＋音節40 · 単語{voc} · パターン{pat} · 語気{vb} · リズ{rz} · サバイバル{surv} · 地域比較{dial} · 教科書 vs リアル{tb} · 中国名所{pl}か所 · 中華グルメ{cf}品 · 🔁 SRS"},"es":{"tabBusiness":"💼 Negocios (140)","tabHumor":"😂 Humor (300)","tabLiteral":"🔄 Naturales (200)","srcBusiness":"Negocios","srcHumor":"Humor","srcLiteral":"naturales","seTabBusiness":"Negocios","seTabHumor":"Humor","seTabLiteral":"naturales","bizHeroKicker":"💼 CHINO DE NEGOCIOS · 140 LÍNEAS","bizHeroTitle":"Chino de negocios que suena bien en el trabajo","bizHeroSub":"140 líneas en el lugar de trabajo: correos electrónicos y WeChat, reuniones e informes, horarios y rechazos, negociaciones y solicitudes, títulos y etiqueta comercial.","bizHeroStats":"140 líneas · 5 categorías · 20 líneas de muestra","bizCountTpl":"{n} líneas","bizMetaHint":"20 líneas de muestra abiertas para probar · 120 más con Pro","bizMetaPro":"Las 140 líneas desbloqueadas con Pro","bizDataNote":"Los consejos de uso se muestran en inglés.","bizProNoteT":"Desbloquea las otras 120 líneas con Pro","bizProNoteS":"Se pueden probar 20 líneas de muestra: 120 más en 5 categorías de lugares de trabajo.","bizLockAria":"Desbloquea esta línea y 119 más con MalPop Pro","bizTipTag":"💡 Cómo usarlo","bizEmpty":"Ninguna línea coincide con ese filtro.","bizCat_email":"Correo electrónico y WeChat","bizCat_meeting":"Reuniones e informes","bizCat_schedule":"Horarios y rechazos","bizCat_negotiation":"Negociación y Solicitudes","bizCat_titles":"Títulos y etiqueta","humHeroKicker":"😂 HUMOR Y SIGNIFICADO OCULTO · 300 LÍNEAS","humHeroTitle":"Lo que realmente quieren decir los chinos","humHeroSub":"300 líneas de lectura en la sala, ironía, bromas y suaves rechazos: el significado superficial y el real, uno al lado del otro.","humHeroStats":"300 líneas · 6 categorías · 30 líneas de muestra","humCountTpl":"{n} líneas","humMetaHint":"30 líneas de muestra abiertas para probar · 270 más con Pro","humMetaPro":"Las 300 líneas desbloqueadas con Pro","humDataNote":"Los significados superficiales, los significados ocultos y las notas de lectura en la sala se muestran en inglés.","humProNoteT":"Desbloquea las otras 270 líneas con Pro","humProNoteS":"Se pueden probar 30 líneas de muestra: 270 más en 6 categorías.","humLockAria":"Desbloquea esta línea y 269 más con MalPop Pro","humSurfaceTag":"👀 Significado de la superficie","humRealTag":"💡 Lo que realmente significan","humNunchiTag":"👃 Punto de lectura de la sala","humEmpty":"Ninguna línea coincide con ese filtro.","humCat_softno":"Rechazo suave","humCat_irony":"ironía","humCat_banter":"Bromas y burlas","humCat_kuuki":"leyendo la habitación","humCat_idiom":"Modismos y refranes","humCat_social":"Cenas y vida social","litHeroKicker":"🔄 LITERAL vs NATURAL · 200 PARES","litHeroTitle":"No traduzcas palabra por palabra","litHeroSub":"200 pares: el incómodo chino literal y el chino natural, con una línea que explica por qué.","litHeroStats":"200 pares · 5 categorías · 20 pares de muestra","litCountTpl":"{n} pares","litMetaHint":"20 pares de muestra abiertos para probar · 180 más con Pro","litMetaPro":"Los 200 pares desbloqueados con Pro","litDataNote":"Las explicaciones se muestran en inglés.","litProNoteT":"Desbloquea los otros 180 pares con Pro","litProNoteS":"Se pueden probar 20 pares de muestra: 180 más en 5 categorías.","litLockAria":"Desbloquea este par y 179 más con MalPop Pro","litWrongTag":"❌ Literal (suena apagado)","litRightTag":"✅ Chino natural","litWhyTag":"💡 Por qué","litEmpty":"Ningún par coincide con ese filtro.","litCat_grammar":"Gramática y partículas","litCat_honorific":"Cortesía y honoríficos","litCat_wordorder":"Orden y omisión de las palabras","litCat_vocab":"Elección de palabras","litCat_idiom":"Fraseo natural","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 Bucle 3 ×","pLoopAria":"Juega 3 veces seguidas","pBmAdd":"🔖 Marcador","pBmOn":"🔖 Marcado como favorito","pBmAria":"Marcar esta línea","pBmToast":"Marcado: guardado en este navegador.","pBmToastOff":"Marcador eliminado.","pSample":"SAMPLE","proNoteBusiness":"Las líneas de negocio PRO ({bizP} de {biz}) se desbloquean con MalPop Pro. {bizS} líneas de MUESTRA (4 en cada categoría) ya están abiertas.","proNoteHumor":"Las líneas de humor PRO ({humP} de {hum}) se desbloquean con MalPop Pro. {humS} Líneas de MUESTRA (5 en cada categoría) ya están abiertas.","proNoteLiteral":"Los pares naturales PRO ({litP} de {lit}) se desbloquean con MalPop Pro. {litS} pares de MUESTRAS (4 en cada categoría) ya están abiertos.","proNoteMic":"🎙️ La búsqueda por voz es una función de MalPop Pro. Desbloquéalo con MalPop Pro en el lanzamiento.","proNoteHandsfree":"🎧 La escucha continua con manos libres es una función de MalPop Pro. Las primeras 3 frases son un adelanto.","micAria":"Búsqueda por voz","micListening":"Escuchando…","micUnsupported":"La búsqueda por voz no es compatible con este navegador; en su lugar, escriba su búsqueda.","micDenied":"Se bloqueó el acceso al micrófono: permite el micrófono o escribe tu búsqueda.","micError":"No pude escuchar eso. Inténtalo de nuevo o escribe tu búsqueda.","micDone":"Voz capturada: muestra coincidencias.","hfStart":"🎧 Manos libres","hfStartAria":"Escucha continua con manos libres: chino, es decir, luego chino lento","hfPrev":"frase anterior","hfPlay":"Jugar","hfPause":"Pausa","hfNext":"siguiente frase","hfSpeed":"Velocidad","hfClose":"Cerrar jugador","hfLabel":"manos libres","hfUnsupported":"Este navegador no puede leer texto en voz alta; prueba Chrome, Edge o Safari.","hfEmpty":"No hay nada que jugar en esta lista.","hfTrialEnd":"Esa es la vista previa de 3 oraciones: desbloquea manos libres ilimitadas con MalPop Pro.","hfProNote":"🎧 Manos libres: las primeras 3 frases son una vista previa: Pro reproduce la lista completa sin límites.","hfStepZh":"chino","hfStepMeaning":"Significado","hfStepSlow":"Lento","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Reserva en Klook","kitAffiliate":"Enlace de afiliado: podemos ganar una pequeña comisión sin costo adicional para usted.","klookBannerTitle":"🎟️ Boletos de viaje y tours · Klook","klookBannerSub":"Trenes al aeropuerto, entradas para atracciones y excursiones de un día: reserve con antelación en Klook.","klookBannerBtn":"Reserva en Klook ↗","rizzTitle":"💘 Love & Rizz — {rz} líneas","rizzSub":"Líneas de amor con clasificación PG en 5 vibraciones: lindos cumplidos · Enamoramiento y aleteo · Coqueteo · Confesión y sinceridad · Cita y pareja. Cada tarjeta le indica cuándo usarla y cuándo omitirla.","heroSub":"5 tonos + 40 sílabas · {voc} vocab · {pat} patrones · {vb} vibe · {rz} rizz · {surv} supervivencia · {dial} regional · {tb} libro vs realidad · {pl} lugares · {cf} C-Food · 🔁 SRS"},"vi":{"tabBusiness":"💼 Kinh doanh (140)","tabHumor":"😂 Hài hước (300)","tabLiteral":"🔄 Tự nhiên (200)","srcBusiness":"Kinh doanh","srcHumor":"hài hước","srcLiteral":"tự nhiên","seTabBusiness":"Kinh doanh","seTabHumor":"hài hước","seTabLiteral":"tự nhiên","bizHeroKicker":"💼 KINH DOANH TRUNG QUỐC · 140 LINE","bizHeroTitle":"Tiếng Trung thương mại nghe có vẻ phù hợp ở nơi làm việc","bizHeroSub":"140 đường dây nơi làm việc - email & WeChat, cuộc họp và báo cáo, lịch trình và từ chối, đàm phán và yêu cầu, chức danh & nghi thức kinh doanh.","bizHeroStats":"140 dòng · 5 loại · 20 dòng mẫu","bizCountTpl":"{n} dòng","bizMetaHint":"20 dòng mẫu được mở để thử · 120 dòng khác với Pro","bizMetaPro":"Tất cả 140 dòng được mở khóa bằng Pro","bizDataNote":"Lời khuyên sử dụng được hiển thị bằng tiếng Anh.","bizProNoteT":"Mở khóa 120 dòng còn lại bằng Pro","bizProNoteS":"20 dòng mẫu được mở để thử — thêm 120 dòng nữa trên 5 danh mục nơi làm việc.","bizLockAria":"Mở khóa dòng này và 119 dòng khác với MalPop Pro","bizTipTag":"💡 Cách sử dụng","bizEmpty":"Không có dòng nào khớp với bộ lọc đó.","bizCat_email":"Email & WeChat","bizCat_meeting":"Cuộc họp & Báo cáo","bizCat_schedule":"Lịch trình & Từ chối","bizCat_negotiation":"Đàm phán & Yêu cầu","bizCat_titles":"Tiêu đề & Nghi thức","humHeroKicker":"😂 HÀI HƯỚC & Ý NGHĨA ẨN · 300 DÒNG","humHeroTitle":"Người Trung Quốc thực sự muốn nói gì","humHeroSub":"300 dòng đọc căn phòng, sự mỉa mai, đùa cợt và những lời từ chối nhẹ nhàng - ý nghĩa bề ngoài và ý nghĩa thực sự, cạnh nhau.","humHeroStats":"300 dòng · 6 loại · 30 dòng mẫu","humCountTpl":"{n} dòng","humMetaHint":"30 dòng mẫu được mở để dùng thử · 270 dòng khác với Pro","humMetaPro":"Tất cả 300 dòng được mở khóa bằng Pro","humDataNote":"Ý nghĩa bề ngoài, ý nghĩa ẩn giấu và ghi chú đọc sách trong phòng đều được thể hiện bằng tiếng Anh.","humProNoteT":"Mở khóa 270 dòng còn lại bằng Pro","humProNoteS":"30 dòng mẫu được mở để thử — thêm 270 dòng nữa trên 6 danh mục.","humLockAria":"Mở khóa dòng này và 269 dòng khác với MalPop Pro","humSurfaceTag":"👀 Ý nghĩa bề mặt","humRealTag":"💡 Ý nghĩa thực sự của chúng là gì","humNunchiTag":"👃 Điểm đọc sách trong phòng","humEmpty":"Không có dòng nào khớp với bộ lọc đó.","humCat_softno":"Từ chối nhẹ nhàng","humCat_irony":"Trớ trêu","humCat_banter":"Nói đùa và trêu chọc","humCat_kuuki":"Đọc phòng","humCat_idiom":"Thành ngữ và câu nói","humCat_social":"Bữa tối và đời sống xã hội","litHeroKicker":"🔄 NGỌT vs TỰ NHIÊN · 200 CẶP","litHeroTitle":"Đừng dịch từng chữ","litHeroSub":"200 cặp - tiếng Trung theo nghĩa đen vụng về và tiếng Trung tự nhiên, với một dòng giải thích tại sao.","litHeroStats":"200 cặp · 5 loại · 20 cặp mẫu","litCountTpl":"{n} cặp","litMetaHint":"20 cặp mẫu được mở để dùng thử · Thêm 180 cặp với Pro","litMetaPro":"Tất cả 200 cặp được mở khóa bằng Pro","litDataNote":"Giải thích được hiển thị bằng tiếng Anh.","litProNoteT":"Mở khóa 180 cặp còn lại bằng Pro","litProNoteS":"20 cặp mẫu được mở để thử — thêm 180 cặp nữa trên 5 danh mục.","litLockAria":"Mở khóa cặp này và 179 cặp khác với MalPop Pro","litWrongTag":"❌ Nghĩa đen (tắt âm thanh)","litRightTag":"✅ Tiếng Trung tự nhiên","litWhyTag":"💡 Tại sao","litEmpty":"Không có cặp nào khớp với bộ lọc đó.","litCat_grammar":"Ngữ pháp & Phân từ","litCat_honorific":"Lịch sự và kính trọng","litCat_wordorder":"Trật tự từ & Thiếu sót","litCat_vocab":"Lựa chọn từ","litCat_idiom":"cách diễn đạt tự nhiên","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 Vòng lặp 3×","pLoopAria":"Chơi 3 lần liên tiếp","pBmAdd":"🔖 Đánh dấu","pBmOn":"🔖 Đã đánh dấu","pBmAria":"Đánh dấu dòng này","pBmToast":"Đã đánh dấu - được lưu trong trình duyệt này.","pBmToastOff":"Đã xóa dấu trang.","pSample":"SAMPLE","proNoteBusiness":"Mở khóa các ngành nghề kinh doanh PRO ({bizP} của {biz}) bằng MalPop Pro. {bizS} Các dòng MẪU — 4 dòng trong mỗi danh mục — hiện đang mở.","proNoteHumor":"Dòng hài hước PRO ({humP} của {hum}) mở khóa bằng MalPop Pro. {humS} Dòng MẪU — 5 dòng trong mỗi danh mục — hiện đang mở.","proNoteLiteral":"Mở khóa các cặp PRO tự nhiên ({litP} của {lit}) bằng MalPop Pro. {litS} cặp MẪU — 4 cặp trong mỗi danh mục — hiện đang mở.","proNoteMic":"🎙️ Tìm kiếm bằng giọng nói là một tính năng của MalPop Pro. Mở khóa nó bằng MalPop Pro khi ra mắt.","proNoteHandsfree":"🎧 Nghe liên tục rảnh tay là một tính năng của MalPop Pro. 3 câu đầu tiên là một bản xem trước.","micAria":"Tìm kiếm bằng giọng nói","micListening":"Đang nghe…","micUnsupported":"Tìm kiếm bằng giọng nói không được hỗ trợ trên trình duyệt này — thay vào đó hãy nhập tìm kiếm của bạn.","micDenied":"Quyền truy cập micrô đã bị chặn — cho phép micrô hoặc nhập tìm kiếm của bạn.","micError":"Không thể nghe thấy — vui lòng thử lại hoặc nhập tìm kiếm của bạn.","micDone":"Đã ghi lại giọng nói - hiển thị các kết quả trùng khớp.","hfStart":"🎧 Rảnh tay","hfStartAria":"Nghe rảnh tay liên tục: Tiếng Trung, nghĩa, rồi tiếng Trung chậm","hfPrev":"Câu trước","hfPlay":"Chơi","hfPause":"Tạm dừng","hfNext":"Câu tiếp theo","hfSpeed":"Tốc độ","hfClose":"Đóng trình phát","hfLabel":"Rảnh tay","hfUnsupported":"Trình duyệt này không thể đọc to văn bản — hãy thử Chrome, Edge hoặc Safari.","hfEmpty":"Không có gì để chơi trong danh sách này.","hfTrialEnd":"Đó là bản xem trước 3 câu — mở khóa rảnh tay không giới hạn với MalPop Pro.","hfProNote":"🎧 Rảnh tay: 3 câu đầu là bản xem trước — Pro phát toàn bộ danh sách không giới hạn.","hfStepZh":"Tiếng Trung","hfStepMeaning":"Ý nghĩa","hfStepSlow":"Chậm","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Đặt chỗ trên Klook","kitAffiliate":"Liên kết liên kết: chúng tôi có thể kiếm được một khoản hoa hồng nhỏ mà bạn không phải trả thêm phí.","klookBannerTitle":"🎟️ Vé du lịch & tour du lịch · Klook","klookBannerSub":"Tàu sân bay, vé tham quan và các chuyến tham quan trong ngày — đặt trước trên Klook.","klookBannerBtn":"Đặt trên Klook ↗","rizzTitle":"💘 Love & Rizz — {rz} dòng","rizzSub":"Đường tình duyên được xếp hạng PG theo 5 rung cảm: Lời khen dễ thương · Crush & rung động · Tán tỉnh · Tỏ tình & chân thành · Hẹn hò & cặp đôi. Mỗi thẻ sẽ cho bạn biết khi nào nên sử dụng thẻ đó — và khi nào nên bỏ qua thẻ đó.","heroSub":"5 thanh điệu + 40 âm tiết · {voc} từ vựng · {pat} mẫu câu · {vb} sắc thái · {rz} rizz · {surv} sinh tồn · {dial} vùng miền · {tb} sách vs thực tế · {pl} danh thắng · {cf} C-Food · 🔁 SRS"},"th":{"tabBusiness":"💼 ธุรกิจ (140)","tabHumor":"😂 อารมณ์ขัน (300)","tabLiteral":"🔄 ธรรมชาติ (200)","srcBusiness":"ธุรกิจ","srcHumor":"อารมณ์ขัน","srcLiteral":"เป็นธรรมชาติ","seTabBusiness":"ธุรกิจ","seTabHumor":"อารมณ์ขัน","seTabLiteral":"เป็นธรรมชาติ","bizHeroKicker":"💼 ธุรกิจจีน · 140 เส้น","bizHeroTitle":"ภาษาจีนธุรกิจที่ฟังดูถูกต้องในที่ทำงาน","bizHeroSub":"140 บรรทัดในที่ทำงาน — อีเมลและ WeChat การประชุมและรายงาน กำหนดการและการปฏิเสธ การเจรจาและการร้องขอ ตำแหน่ง และมารยาททางธุรกิจ","bizHeroStats":"140 บรรทัด · 5 หมวดหมู่ · 20 บรรทัดตัวอย่าง","bizCountTpl":"{n} บรรทัด","bizMetaHint":"เปิดให้ลองตัวอย่าง 20 บรรทัด · อีก 120 รายการด้วย Pro","bizMetaPro":"ปลดล็อคทั้งหมด 140 บรรทัดด้วย Pro","bizDataNote":"คำแนะนำการใช้งานจะแสดงเป็นภาษาอังกฤษ","bizProNoteT":"ปลดล็อคอีก 120 เส้นด้วย Pro","bizProNoteS":"เปิดให้ลองใช้ตัวอย่าง 20 บรรทัด — อีก 120 รายการจาก 5 หมวดหมู่สถานที่ทำงาน","bizLockAria":"ปลดล็อกบรรทัดนี้และอีก 119 รายการด้วย MalPop Pro","bizTipTag":"💡 วิธีใช้งาน","bizEmpty":"ไม่มีบรรทัดที่ตรงกับตัวกรองนั้น","bizCat_email":"อีเมลและ WeChat","bizCat_meeting":"การประชุมและรายงาน","bizCat_schedule":"กำหนดการและการปฏิเสธ","bizCat_negotiation":"การเจรจาต่อรองและการร้องขอ","bizCat_titles":"ชื่อเรื่องและมารยาท","humHeroKicker":"😂 อารมณ์ขันและความหมายที่ซ่อนอยู่ · 300 บรรทัด","humHeroTitle":"คนจีนหมายถึงอะไรจริงๆ","humHeroSub":"การอ่าน 300 บรรทัดในห้อง การประชด การล้อเล่น และการปฏิเสธอย่างนุ่มนวล - ความหมายพื้นผิวและความหมายที่แท้จริง เคียงข้างกัน","humHeroStats":"300 บรรทัด · 6 หมวดหมู่ · 30 บรรทัดตัวอย่าง","humCountTpl":"{n} บรรทัด","humMetaHint":"30 บรรทัดตัวอย่างที่เปิดให้ลอง · อีก 270 รายการด้วย Pro","humMetaPro":"ปลดล็อคทั้งหมด 300 เส้นด้วย Pro","humDataNote":"ความหมายพื้นผิว ความหมายที่ซ่อนอยู่ และบันทึกการอ่านในห้องแสดงเป็นภาษาอังกฤษ","humProNoteT":"ปลดล็อคอีก 270 เส้นด้วย Pro","humProNoteS":"เปิดให้ลองใช้ตัวอย่าง 30 บรรทัด — มากกว่า 270 รายการใน 6 หมวดหมู่","humLockAria":"ปลดล็อกบรรทัดนี้และอีก 269 รายการด้วย MalPop Pro","humSurfaceTag":"👀 ความหมายพื้นผิว","humRealTag":"💡 สิ่งที่พวกเขาหมายถึงจริงๆ","humNunchiTag":"👃 จุดอ่านหนังสือในห้อง","humEmpty":"ไม่มีบรรทัดที่ตรงกับตัวกรองนั้น","humCat_softno":"การปฏิเสธที่นุ่มนวล","humCat_irony":"ประชด","humCat_banter":"ล้อเล่นและล้อเล่น","humCat_kuuki":"กำลังอ่านหนังสืออยู่ห้อง.","humCat_idiom":"สำนวนและคำพูด","humCat_social":"อาหารเย็นและชีวิตทางสังคม","litHeroKicker":"🔄 ตัวอักษรเทียบกับธรรมชาติ · 200 คู่","litHeroTitle":"อย่าแปลคำต่อคำ","litHeroSub":"200 คู่ – ภาษาจีนตามตัวอักษรที่น่าอึดอัดใจและภาษาจีนโดยธรรมชาติ โดยมีบรรทัดเดียวว่าทำไม","litHeroStats":"200 คู่ · 5 หมวดหมู่ · คู่ตัวอย่าง 20 คู่","litCountTpl":"{n} คู่","litMetaHint":"คู่ตัวอย่าง 20 คู่เปิดให้ทดลองใช้ · อีก 180 คู่ด้วย Pro","litMetaPro":"ปลดล็อคทั้งหมด 200 คู่ด้วย Pro","litDataNote":"คำอธิบายแสดงเป็นภาษาอังกฤษ","litProNoteT":"ปลดล็อคอีก 180 คู่ด้วย Pro","litProNoteS":"คู่ตัวอย่าง 20 คู่เปิดให้ทดลองใช้ — อีก 180 คู่จาก 5 หมวดหมู่","litLockAria":"ปลดล็อคคู่นี้และอีก 179 รายการด้วย MalPop Pro","litWrongTag":"❌ ตัวอักษร (ปิดเสียง)","litRightTag":"✅จีนธรรมชาติ","litWhyTag":"💡 ทำไม","litEmpty":"ไม่มีคู่ที่ตรงกับตัวกรองนั้น","litCat_grammar":"ไวยากรณ์และอนุภาค","litCat_honorific":"ความสุภาพและให้เกียรติ","litCat_wordorder":"ลำดับคำและการละเว้น","litCat_vocab":"การเลือกคำ","litCat_idiom":"การใช้ถ้อยคำที่เป็นธรรมชาติ","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× ห่วง","pLoopAria":"เล่น 3 ครั้งติดต่อกัน","pBmAdd":"🔖 บุ๊คมาร์ค","pBmOn":"🔖 บุ๊คมาร์คไว้","pBmAria":"คั่นบรรทัดนี้","pBmToast":"บุ๊คมาร์ค — บันทึกไว้ในเบราว์เซอร์นี้","pBmToastOff":"ลบบุ๊กมาร์กแล้ว","pSample":"SAMPLE","proNoteBusiness":"สายธุรกิจ PRO ({bizP} จาก {biz}) ปลดล็อคด้วย MalPop Pro {bizS} ตัวอย่างบรรทัด — 4 ในทุกหมวดหมู่ — เปิดอยู่ในขณะนี้","proNoteHumor":"ปลดล็อกบรรทัดอารมณ์ขัน PRO ({humP} จาก {hum}) ด้วย MalPop Pro {humS} ตัวอย่างบรรทัด — 5 ในทุกหมวดหมู่ — เปิดอยู่ในขณะนี้","proNoteLiteral":"คู่ธรรมชาติ PRO ({litP} จาก {lit}) ปลดล็อคด้วย MalPop Pro {litS} คู่ตัวอย่าง — 4 คู่ในทุกหมวดหมู่ — เปิดอยู่ในขณะนี้","proNoteMic":"🎙️ การค้นหาด้วยเสียงเป็นฟีเจอร์ MalPop Pro ปลดล็อคด้วย MalPop Pro เมื่อเปิดตัว","proNoteHandsfree":"🎧 การฟังต่อเนื่องแบบมือว่างเป็นคุณสมบัติของ MalPop Pro 3 ประโยคแรกเป็นตัวอย่าง","micAria":"ค้นหาด้วยเสียง","micListening":"กำลังฟัง...","micUnsupported":"เบราว์เซอร์นี้ไม่รองรับการค้นหาด้วยเสียง — พิมพ์การค้นหาของคุณแทน","micDenied":"การเข้าถึงไมโครโฟนถูกบล็อก — อนุญาตให้ใช้ไมโครโฟนหรือพิมพ์การค้นหาของคุณ","micError":"ไม่ได้ยิน — โปรดลองอีกครั้งหรือพิมพ์คำค้นหาของคุณ","micDone":"บันทึกเสียง — กำลังแสดงการแข่งขัน","hfStart":"🎧 มือว่าง","hfStartAria":"การฟังต่อเนื่องแบบมือว่าง: ภาษาจีน ความหมาย จากนั้นภาษาจีนช้าๆ","hfPrev":"ประโยคก่อนหน้า","hfPlay":"เล่น","hfPause":"หยุดชั่วคราว","hfNext":"ประโยคถัดไป","hfSpeed":"ความเร็ว","hfClose":"ปิดผู้เล่น","hfLabel":"มือว่าง","hfUnsupported":"เบราว์เซอร์นี้ไม่สามารถอ่านออกเสียงข้อความได้ ลองใช้ Chrome, Edge หรือ Safari","hfEmpty":"ไม่มีอะไรให้เล่นในรายการนี้","hfTrialEnd":"นั่นคือตัวอย่าง 3 ประโยค - ปลดล็อกมือว่างไม่จำกัดด้วย MalPop Pro","hfProNote":"🎧 มือว่าง: 3 ประโยคแรกเป็นเพียงตัวอย่าง — Pro เล่นรายการทั้งหมดได้ไม่จำกัด","hfStepZh":"จีน","hfStepMeaning":"ความหมาย","hfStepSlow":"ช้า","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"จองผ่าน Klook","kitAffiliate":"ลิงค์พันธมิตร: เราอาจได้รับค่าคอมมิชชั่นเล็กน้อยโดยไม่มีค่าใช้จ่ายเพิ่มเติมสำหรับคุณ","klookBannerTitle":"🎟️ ตั๋วท่องเที่ยวและทัวร์ · Klook","klookBannerSub":"รถไฟสนามบิน ตั๋วสถานที่ท่องเที่ยว และทัวร์แบบไปเช้าเย็นกลับ — จองล่วงหน้ากับ Klook","klookBannerBtn":"จองผ่าน Klook ↗","rizzTitle":"💘 Love & Rizz — {rz} บรรทัด","rizzSub":"รักเรท PG ใน 5 ความรู้สึก ได้แก่ คำชมน่ารักๆ · ตกหลุมรักและพลิ้วไหว · เจ้าชู้ · คำสารภาพและความจริงใจ · เดทและคู่รัก การ์ดแต่ละใบจะบอกคุณว่าควรใช้เมื่อใด และควรข้ามเมื่อใด","heroSub":"5 วรรณยุกต์ + 40 พยางค์ · {voc} คำศัพท์ · {pat} สำนวน · {vb} น้ำเสียง · {rz} ริซซ์ · {surv} เอาตัวรอด · {dial} ภูมิภาค · {tb} ตำรา vs ของจริง · {pl} ที่เที่ยวจีน · {cf} เมนูจีน · 🔁 SRS"},"fr":{"tabBusiness":"💼 Affaires (140)","tabHumor":"😂 Humour (300)","tabLiteral":"🔄 Naturel (200)","srcBusiness":"Affaires","srcHumor":"Humour","srcLiteral":"Naturel","seTabBusiness":"Affaires","seTabHumor":"Humour","seTabLiteral":"Naturel","bizHeroKicker":"💼 CHINOIS DES AFFAIRES · 140 LIGNES","bizHeroTitle":"Un chinois des affaires qui sonne bien au travail","bizHeroSub":"140 lignes sur le lieu de travail : e-mails et WeChat, réunions et rapports, horaires et refus, négociations et demandes, titres et étiquette professionnelle.","bizHeroStats":"140 lignes · 5 catégories · 20 lignes d'échantillonnage","bizCountTpl":"{n} lignes","bizMetaHint":"20 lignes d'échantillonnage ouvertes à essayer · 120 de plus avec Pro","bizMetaPro":"Les 140 lignes débloquées avec Pro","bizDataNote":"Les conseils d'utilisation sont affichés en anglais.","bizProNoteT":"Débloquez les 120 autres lignes avec Pro","bizProNoteS":"20 lignes d'échantillonnage sont ouvertes à l'essai, soit 120 de plus dans 5 catégories de lieux de travail.","bizLockAria":"Débloquez cette ligne et 119 autres avec MalPop Pro","bizTipTag":"💡 Comment l'utiliser","bizEmpty":"Aucune ligne ne correspond à ce filtre.","bizCat_email":"Courriel et WeChat","bizCat_meeting":"Réunions et rapports","bizCat_schedule":"Horaires et refus","bizCat_negotiation":"Négociation et demandes","bizCat_titles":"Titres et étiquette","humHeroKicker":"😂 HUMOUR & SENS CACHÉ · 300 LIGNES","humHeroTitle":"Ce que pensent vraiment les Chinois","humHeroSub":"300 lignes de lecture de la pièce, ironie, plaisanterie et refus doux — le sens superficiel et le sens réel, côte à côte.","humHeroStats":"300 lignes · 6 catégories · 30 lignes d'échantillonnage","humCountTpl":"{n} lignes","humMetaHint":"30 lignes d'échantillonnage ouvertes pour essayer · 270 de plus avec Pro","humMetaPro":"Les 300 lignes débloquées avec Pro","humDataNote":"Les significations superficielles, les significations cachées et les notes de lecture dans la pièce sont affichées en anglais.","humProNoteT":"Débloquez les 270 autres lignes avec Pro","humProNoteS":"30 lignes d'échantillonnage sont ouvertes à l'essai, soit 270 de plus dans 6 catégories.","humLockAria":"Débloquez cette ligne et 269 autres avec MalPop Pro","humSurfaceTag":"👀 Signification de la surface","humRealTag":"💡 Ce qu'ils veulent vraiment dire","humNunchiTag":"👃 Point lecture de la salle","humEmpty":"Aucune ligne ne correspond à ce filtre.","humCat_softno":"Refus doux","humCat_irony":"Ironie","humCat_banter":"Plaisanteries et taquineries","humCat_kuuki":"Lire la pièce","humCat_idiom":"Expressions idiomatiques et dictons","humCat_social":"Dîners et vie sociale","litHeroKicker":"🔄 LITTÉRAL vs NATUREL · 200 PAIRES","litHeroTitle":"Ne traduisez pas mot à mot","litHeroSub":"200 paires – le chinois littéral maladroit et le chinois naturel, avec une seule ligne expliquant pourquoi.","litHeroStats":"200 paires · 5 catégories · 20 paires d'échantillons","litCountTpl":"{n} paires","litMetaHint":"20 paires d'échantillons ouvertes pour essayer · 180 de plus avec Pro","litMetaPro":"Les 200 paires débloquées avec Pro","litDataNote":"Les explications sont présentées en anglais.","litProNoteT":"Débloquez les 180 autres paires avec Pro","litProNoteS":"20 paires d’échantillons sont ouvertes à l’essai – 180 de plus dans 5 catégories.","litLockAria":"Débloquez cette paire et 179 autres avec MalPop Pro","litWrongTag":"❌ Littéral (ça sonne faux)","litRightTag":"✅ Chinois naturel","litWhyTag":"💡Pourquoi","litEmpty":"Aucune paire ne correspond à ce filtre.","litCat_grammar":"Grammaire et particules","litCat_honorific":"Politesse et distinctions honorifiques","litCat_wordorder":"Ordre des mots et omission","litCat_vocab":"Choix de mots","litCat_idiom":"Phrase naturelle","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× Boucle","pLoopAria":"Jouez 3 fois de suite","pBmAdd":"🔖 Signet","pBmOn":"🔖 Mis en signet","pBmAria":"Ajouter cette ligne à vos favoris","pBmToast":"Mis en signet : enregistré dans ce navigateur.","pBmToastOff":"Signet supprimé.","pSample":"SAMPLE","proNoteBusiness":"Les secteurs d'activité PRO ({bizP} sur {biz}) sont débloqués avec MalPop Pro. {bizS} ÉCHANTILLONS de lignes – 4 dans chaque catégorie – sont maintenant ouvertes.","proNoteHumor":"Les lignes d'humour PRO ({humP} de {hum}) se débloquent avec MalPop Pro. {humS} Lignes d'échantillons – 5 dans chaque catégorie – sont maintenant ouvertes.","proNoteLiteral":"Les paires naturelles PRO ({litP} de {lit}) se débloquent avec MalPop Pro. {litS} LES paires d'ÉCHANTILLONS – 4 dans chaque catégorie – sont ouvertes dès maintenant.","proNoteMic":"🎙️ La recherche vocale est une fonctionnalité MalPop Pro. Débloquez-le avec MalPop Pro au lancement.","proNoteHandsfree":"🎧 L'écoute continue mains libres est une fonctionnalité MalPop Pro. Les 3 premières phrases sont un aperçu.","micAria":"Recherche vocale","micListening":"A l'écoute…","micUnsupported":"La recherche vocale n'est pas prise en charge sur ce navigateur : saisissez plutôt votre recherche.","micDenied":"L'accès au microphone a été bloqué : activez le micro ou saisissez votre recherche.","micError":"Je n'ai pas entendu cela. Veuillez réessayer ou saisir votre recherche.","micDone":"Voix capturée – montrant les correspondances.","hfStart":"🎧 Mains libres","hfStartAria":"Écoute continue mains libres : chinois, sens, puis chinois lent","hfPrev":"Phrase précédente","hfPlay":"Jouer","hfPause":"Pause","hfNext":"Phrase suivante","hfSpeed":"Vitesse","hfClose":"Fermer le joueur","hfLabel":"Mains libres","hfUnsupported":"Ce navigateur ne peut pas lire le texte à haute voix : essayez Chrome, Edge ou Safari.","hfEmpty":"Rien à jouer dans cette liste.","hfTrialEnd":"C'est l'aperçu en 3 phrases : débloquez le mode mains libres illimité avec MalPop Pro.","hfProNote":"🎧 Mains libres : les 3 premières phrases sont un aperçu — Pro lit toute la liste sans limites.","hfStepZh":"Chinois","hfStepMeaning":"Signification","hfStepSlow":"Lent","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Réserver sur Klook","kitAffiliate":"Lien d'affiliation : nous pouvons gagner une petite commission sans frais supplémentaires pour vous.","klookBannerTitle":"🎟️ Billets de voyage et circuits · Klook","klookBannerSub":"Trains d'aéroport, billets d'attractions et excursions d'une journée : réservez à l'avance sur Klook.","klookBannerBtn":"Réservez sur Klook ↗","rizzTitle":"💘 Love & Rizz — lignes {rz}","rizzSub":"Lignes d'amour classées PG en 5 ambiances : compliments mignons · Écrasement et battement de cœur · Flirt · Confession et sincérité · Rendez-vous et couple. Chaque carte vous indique quand l'utiliser et quand l'ignorer.","heroSub":"5 tons + 40 syllabes · {voc} mots · {pat} structures · {vb} registre · {rz} rizz · {surv} survie · {dial} régional · {tb} manuel vs réel · {pl} sites · {cf} C-Food · 🔁 SRS"},"de":{"tabBusiness":"💼 Geschäft (140)","tabHumor":"😂 Humor (300)","tabLiteral":"🔄 Natürlich (200)","srcBusiness":"Geschäft","srcHumor":"Humor","srcLiteral":"Natürlich","seTabBusiness":"Geschäft","seTabHumor":"Humor","seTabLiteral":"Natürlich","bizHeroKicker":"💼 BUSINESS-CHINESISCH · 140 ZEILEN","bizHeroTitle":"Business-Chinesisch, das sich bei der Arbeit gut anhört","bizHeroSub":"140 Rufnummern am Arbeitsplatz – E-Mails und WeChat, Besprechungen und Berichte, Zeitpläne und Ablehnungen, Verhandlungen und Anfragen, Titel und Geschäftsetikette.","bizHeroStats":"140 Zeilen · 5 Kategorien · 20 Musterzeilen","bizCountTpl":"{n} Zeilen","bizMetaHint":"20 Beispiellinien zum Ausprobieren · 120 weitere mit Pro","bizMetaPro":"Alle 140 Leitungen sind mit Pro freigeschaltet","bizDataNote":"Anwendungstipps werden auf Englisch angezeigt.","bizProNoteT":"Schalten Sie die anderen 120 Leitungen mit Pro frei","bizProNoteS":"20 Musterlinien stehen zum Ausprobieren bereit – 120 weitere in 5 Arbeitsplatzkategorien.","bizLockAria":"Schalten Sie diese und 119 weitere Zeilen mit MalPop Pro frei","bizTipTag":"💡 So verwenden Sie es","bizEmpty":"Keine Zeile entspricht diesem Filter.","bizCat_email":"E-Mail und WeChat","bizCat_meeting":"Besprechungen und Berichte","bizCat_schedule":"Zeitpläne und Absagen","bizCat_negotiation":"Verhandlung & Anfragen","bizCat_titles":"Titel und Etikette","humHeroKicker":"😂 HUMOR & VERSTECKTE BEDEUTUNG · 300 ZEILEN","humHeroTitle":"Was Chinesen wirklich meinen","humHeroSub":"300 Zeilen lesen den Raum, Ironie, Scherz und sanfte Ablehnung – die oberflächliche Bedeutung und die wahre Bedeutung, Seite an Seite.","humHeroStats":"300 Zeilen · 6 Kategorien · 30 Musterzeilen","humCountTpl":"{n} Zeilen","humMetaHint":"30 Musterlinien zum Ausprobieren · 270 weitere mit Pro","humMetaPro":"Alle 300 Leitungen sind mit Pro freigeschaltet","humDataNote":"Oberflächenbedeutungen, verborgene Bedeutungen und Lesenotizen werden auf Englisch angezeigt.","humProNoteT":"Schalten Sie die anderen 270 Leitungen mit Pro frei","humProNoteS":"30 Musterlinien stehen zum Ausprobieren offen – 270 weitere in 6 Kategorien.","humLockAria":"Schalten Sie diese und 269 weitere Zeilen mit MalPop Pro frei","humSurfaceTag":"👀 Oberflächenbedeutung","humRealTag":"💡 Was sie wirklich bedeuten","humNunchiTag":"👃 Lese-Raum-Punkt","humEmpty":"Keine Zeile entspricht diesem Filter.","humCat_softno":"Sanfte Ablehnung","humCat_irony":"Ironie","humCat_banter":"Scherze und Neckereien","humCat_kuuki":"Den Raum lesen","humCat_idiom":"Redewendungen und Sprüche","humCat_social":"Abendessen und geselliges Leben","litHeroKicker":"🔄 Wörtlich vs. NATÜRLICH · 200 PAARE","litHeroTitle":"Übersetzen Sie nicht Wort für Wort","litHeroSub":"200 Paare – das unbeholfene wörtliche Chinesisch und das natürliche Chinesisch, mit einer Zeile zum Warum.","litHeroStats":"200 Paare · 5 Kategorien · 20 Musterpaare","litCountTpl":"{n} Paare","litMetaHint":"20 Musterpaare zum Ausprobieren geöffnet · 180 weitere mit Pro","litMetaPro":"Alle 200 Paare sind mit Pro freigeschaltet","litDataNote":"Erläuterungen werden auf Englisch angezeigt.","litProNoteT":"Schalten Sie die anderen 180 Paare mit Pro frei","litProNoteS":"20 Musterpaare stehen zum Ausprobieren bereit – 180 weitere in 5 Kategorien.","litLockAria":"Schalten Sie dieses und 179 weitere Paar mit MalPop Pro frei","litWrongTag":"❌ Wörtlich (klingt aus)","litRightTag":"✅ Natürliches Chinesisch","litWhyTag":"💡 Warum","litEmpty":"Mit diesem Filter stimmen keine Paare überein.","litCat_grammar":"Grammatik und Partikel","litCat_honorific":"Höflichkeit und Ehrungen","litCat_wordorder":"Wortreihenfolge und Auslassung","litCat_vocab":"Wortwahl","litCat_idiom":"Natürliche Phrasierung","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× Schleife","pLoopAria":"Spielen Sie dreimal hintereinander","pBmAdd":"🔖 Lesezeichen","pBmOn":"🔖 Mit Lesezeichen versehen","pBmAria":"Setzen Sie ein Lesezeichen für diese Zeile","pBmToast":"Mit Lesezeichen versehen – in diesem Browser gespeichert.","pBmToastOff":"Lesezeichen entfernt.","pSample":"SAMPLE","proNoteBusiness":"PRO-Geschäftslinien ({bizP} von {biz}) werden mit MalPop Pro freigeschaltet. {bizS} SAMPLE-Linien – 4 in jeder Kategorie – sind jetzt geöffnet.","proNoteHumor":"PRO-Humorzeilen ({humP} von {hum}) werden mit MalPop Pro freigeschaltet. {humS} SAMPLE-Zeilen – 5 in jeder Kategorie – sind jetzt geöffnet.","proNoteLiteral":"PRO natürliche Paare ({litP} von {lit}) werden mit MalPop Pro freigeschaltet. {litS} SAMPLE-Paare – 4 in jeder Kategorie – sind jetzt geöffnet.","proNoteMic":"🎙️ Die Sprachsuche ist eine Funktion von MalPop Pro. Schalten Sie es beim Start mit MalPop Pro frei.","proNoteHandsfree":"🎧 Freihändiges, kontinuierliches Hören ist eine Funktion von MalPop Pro. Die ersten 3 Sätze sind eine Vorschau.","micAria":"Sprachsuche","micListening":"Zuhören…","micUnsupported":"Die Sprachsuche wird in diesem Browser nicht unterstützt. Geben Sie stattdessen Ihre Suche ein.","micDenied":"Der Zugriff auf das Mikrofon wurde blockiert. Lassen Sie das Mikrofon zu oder geben Sie Ihren Suchbegriff ein.","micError":"Konnte das nicht hören – versuchen Sie es bitte erneut oder geben Sie Ihren Suchbegriff ein.","micDone":"Sprachaufnahme – Übereinstimmungen werden angezeigt.","hfStart":"🎧 Freihändig","hfStartAria":"Freihändiges kontinuierliches Zuhören: Chinesisch, Bedeutung, dann langsames Chinesisch","hfPrev":"Vorheriger Satz","hfPlay":"Spielen","hfPause":"Pause","hfNext":"Nächster Satz","hfSpeed":"Geschwindigkeit","hfClose":"Spieler schließen","hfLabel":"Freihändig","hfUnsupported":"Dieser Browser kann Text nicht vorlesen. Versuchen Sie es mit Chrome, Edge oder Safari.","hfEmpty":"In dieser Liste gibt es nichts zu spielen.","hfTrialEnd":"Das ist die 3-Satz-Vorschau – schalten Sie mit MalPop Pro unbegrenzte Freisprechfunktionen frei.","hfProNote":"🎧 Freihändig: Die ersten 3 Sätze sind eine Vorschau – Pro spielt die gesamte Liste ohne Einschränkungen ab.","hfStepZh":"Chinesisch","hfStepMeaning":"Bedeutung","hfStepSlow":"Langsam","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Buchen Sie auf Klook","kitAffiliate":"Affiliate-Link: Möglicherweise erhalten wir eine kleine Provision, ohne dass Ihnen zusätzliche Kosten entstehen.","klookBannerTitle":"🎟️ Reisetickets und Touren · Klook","klookBannerSub":"Flughafenzüge, Eintrittskarten für Sehenswürdigkeiten und Tagestouren – buchen Sie im Voraus auf Klook.","klookBannerBtn":"Buchen Sie auf Klook ↗","rizzTitle":"💘 Love & Rizz – {rz} Zeilen","rizzSub":"PG-bewertete Liebeszeilen in 5 Stimmungen: Süße Komplimente · Crush & Flatter · Flirten · Geständnis & Aufrichtigkeit · Date & Paar. Auf jeder Karte erfahren Sie, wann Sie sie verwenden sollten – und wann Sie sie überspringen sollten.","heroSub":"5 Töne + 40 Silben · {voc} Wortschatz · {pat} Muster · {vb} Tonfall · {rz} Rizz · {surv} Überleben · {dial} regional · {tb} Lehrbuch vs. Realität · {pl} Orte · {cf} C-Food · 🔁 SRS"},"id":{"tabBusiness":"💼 Bisnis (140)","tabHumor":"😂 Humor (300)","tabLiteral":"🔄 Alami (200)","srcBusiness":"Bisnis","srcHumor":"humor","srcLiteral":"Alami","seTabBusiness":"Bisnis","seTabHumor":"humor","seTabLiteral":"Alami","bizHeroKicker":"💼 BISNIS CINA · 140 GARIS","bizHeroTitle":"Bisnis Cina yang terdengar tepat di tempat kerja","bizHeroSub":"140 jalur kerja — email & WeChat, rapat & laporan, jadwal & penolakan, negosiasi & permintaan, jabatan & etiket bisnis.","bizHeroStats":"140 baris · 5 kategori · 20 baris sampel","bizCountTpl":"{n} baris","bizMetaHint":"20 baris sampel terbuka untuk dicoba · 120 baris lagi dengan Pro","bizMetaPro":"Semua 140 baris dibuka dengan Pro","bizDataNote":"Tip penggunaan ditampilkan dalam bahasa Inggris.","bizProNoteT":"Buka kunci 120 baris lainnya dengan Pro","bizProNoteS":"20 jalur sampel terbuka untuk dicoba — 120 jalur lagi di 5 kategori tempat kerja.","bizLockAria":"Buka kunci jalur ini dan 119 jalur lainnya dengan MalPop Pro","bizTipTag":"💡 Cara menggunakannya","bizEmpty":"Tidak ada garis yang cocok dengan filter itu.","bizCat_email":"Email & WeChat","bizCat_meeting":"Rapat & Laporan","bizCat_schedule":"Jadwal & Penolakan","bizCat_negotiation":"Negosiasi & Permintaan","bizCat_titles":"Judul & Etiket","humHeroKicker":"😂 HUMOR & MAKNA TERSEMBUNYI · 300 GARIS","humHeroTitle":"Apa yang sebenarnya dimaksud oleh orang Tionghoa","humHeroSub":"300 baris ruang baca, ironi, olok-olok, dan penolakan lembut — makna permukaan dan makna nyata, berdampingan.","humHeroStats":"300 baris · 6 kategori · 30 baris sampel","humCountTpl":"{n} baris","humMetaHint":"30 baris sampel terbuka untuk dicoba · 270 baris lagi dengan Pro","humMetaPro":"Semua 300 baris dibuka dengan Pro","humDataNote":"Makna permukaan, makna tersembunyi, dan catatan membaca di ruangan ditampilkan dalam bahasa Inggris.","humProNoteT":"Buka kunci 270 baris lainnya dengan Pro","humProNoteS":"30 baris sampel terbuka untuk dicoba — 270 baris lainnya dalam 6 kategori.","humLockAria":"Buka kunci jalur ini dan 269 jalur lainnya dengan MalPop Pro","humSurfaceTag":"👀 Arti permukaan","humRealTag":"💡 Apa maksud sebenarnya","humNunchiTag":"👃 Titik membaca di ruangan","humEmpty":"Tidak ada garis yang cocok dengan filter itu.","humCat_softno":"Penolakan lembut","humCat_irony":"Ironi","humCat_banter":"Berolok-olok & menggoda","humCat_kuuki":"Membaca ruangan","humCat_idiom":"Idiom & ucapan","humCat_social":"Makan malam & kehidupan sosial","litHeroKicker":"🔄 LITERAL vs ALAMI · 200 PASANG","litHeroTitle":"Jangan menerjemahkan kata demi kata","litHeroSub":"200 pasang — bahasa Mandarin literal yang canggung dan bahasa Mandarin alami, dengan satu baris penjelasan alasannya.","litHeroStats":"200 pasang · 5 kategori · 20 pasang sampel","litCountTpl":"{n} berpasangan","litMetaHint":"20 pasangan sampel terbuka untuk dicoba · 180 lagi dengan Pro","litMetaPro":"Semua 200 pasang dibuka dengan Pro","litDataNote":"Penjelasan ditampilkan dalam bahasa Inggris.","litProNoteT":"Buka kunci 180 pasangan lainnya dengan Pro","litProNoteS":"20 pasangan sampel terbuka untuk dicoba — 180 lagi dalam 5 kategori.","litLockAria":"Buka kunci pasangan ini dan 179 lainnya dengan MalPop Pro","litWrongTag":"❌ Harfiah (kedengarannya tidak terdengar)","litRightTag":"✅ Cina Alami","litWhyTag":"💡 Mengapa","litEmpty":"Tidak ada pasangan yang cocok dengan filter itu.","litCat_grammar":"Tata Bahasa & Partikel","litCat_honorific":"Kesopanan & Kehormatan","litCat_wordorder":"Urutan & Penghilangan Kata","litCat_vocab":"Pilihan Kata","litCat_idiom":"Ungkapan Alami","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× Lingkaran","pLoopAria":"Mainkan 3 kali berturut-turut","pBmAdd":"🔖 Penanda buku","pBmOn":"🔖 Ditandai","pBmAria":"Tandai baris ini","pBmToast":"Ditandai — disimpan di browser ini.","pBmToastOff":"Penanda dihapus.","pSample":"SAMPLE","proNoteBusiness":"Lini bisnis PRO ({bizP} dari {biz}) terbuka dengan MalPop Pro. {bizS} SAMPEL baris — 4 di setiap kategori — kini dibuka.","proNoteHumor":"Baris humor PRO ({humP} dari {hum}) terbuka dengan MalPop Pro. {humS} SAMPEL baris — 5 di setiap kategori — kini dibuka.","proNoteLiteral":"Pasangan natural PRO ({litP} dari {lit}) dibuka dengan MalPop Pro. {litS} SAMPEL pasangan — 4 di setiap kategori — sudah dibuka sekarang.","proNoteMic":"🎙️ Pencarian suara adalah fitur MalPop Pro. Buka kuncinya dengan MalPop Pro saat peluncuran.","proNoteHandsfree":"🎧 Mendengarkan terus menerus secara handsfree adalah fitur MalPop Pro. 3 kalimat pertama adalah preview.","micAria":"Pencarian suara","micListening":"Mendengarkan…","micUnsupported":"Penelusuran suara tidak didukung di browser ini — ketik penelusuran Anda saja.","micDenied":"Akses mikrofon diblokir — izinkan mikrofon atau ketik pencarian Anda.","micError":"Tidak dapat mendengarnya — coba lagi atau ketik penelusuran Anda.","micDone":"Suara ditangkap — menampilkan kecocokan.","hfStart":"🎧 Bebas genggam","hfStartAria":"Mendengarkan terus-menerus tanpa menggunakan tangan: bahasa Mandarin, artinya, lalu bahasa Mandarin lambat","hfPrev":"Kalimat sebelumnya","hfPlay":"Mainkan","hfPause":"Jeda","hfNext":"Kalimat selanjutnya","hfSpeed":"Kecepatan","hfClose":"Tutup pemain","hfLabel":"Bebas genggam","hfUnsupported":"Browser ini tidak dapat membaca teks dengan lantang — coba Chrome, Edge, atau Safari.","hfEmpty":"Tidak ada yang bisa dimainkan dalam daftar ini.","hfTrialEnd":"Itulah pratinjau 3 kalimat — buka Handsfree tanpa batas dengan MalPop Pro.","hfProNote":"🎧 Bebas genggam: 3 kalimat pertama adalah pratinjau — Pro memutar seluruh daftar tanpa batas.","hfStepZh":"Cina","hfStepMeaning":"Artinya","hfStepSlow":"Lambat","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Pesan di Klook","kitAffiliate":"Tautan afiliasi: kami mungkin mendapat komisi kecil tanpa biaya tambahan untuk Anda.","klookBannerTitle":"🎟️ Tiket perjalanan & tur · Klook","klookBannerSub":"Kereta bandara, tiket atraksi, dan wisata sehari — pesan terlebih dahulu di Klook.","klookBannerBtn":"Pesan di Klook ↗","rizzTitle":"💘 Cinta & Rizz — baris {rz}","rizzSub":"Garis cinta berperingkat PG dalam 5 getaran: Pujian lucu · Hancur & bergetar · Menggoda · Pengakuan & ketulusan · Kencan & pasangan. Setiap kartu memberi tahu Anda kapan harus menggunakannya — dan kapan harus melewatkannya.","heroSub":"5 nada + 40 suku kata · {voc} kosakata · {pat} pola · {vb} gaya bicara · {rz} rizz · {surv} bertahan hidup · {dial} regional · {tb} buku vs nyata · {pl} wisata · {cf} C-Food · 🔁 SRS"},"pt":{"tabBusiness":"💼 Negócios (140)","tabHumor":"😂 Humor (300)","tabLiteral":"🔄 Naturais (200)","srcBusiness":"Negócios","srcHumor":"Humor","srcLiteral":"Naturais","seTabBusiness":"Negócios","seTabHumor":"Humor","seTabLiteral":"Naturais","bizHeroKicker":"💼 NEGÓCIOS CHINÊS · 140 LINHAS","bizHeroTitle":"Chinês empresarial que soa bem no trabalho","bizHeroSub":"140 linhas no local de trabalho – e-mails e WeChat, reuniões e relatórios, agendamentos e recusas, negociações e solicitações, títulos e etiqueta comercial.","bizHeroStats":"140 linhas · 5 categorias · 20 linhas de amostra","bizCountTpl":"{n} linhas","bizMetaHint":"20 linhas de amostra disponíveis para teste · Mais 120 com Pro","bizMetaPro":"Todas as 140 linhas desbloqueadas com Pro","bizDataNote":"As dicas de uso são mostradas em inglês.","bizProNoteT":"Desbloqueie as outras 120 linhas com Pro","bizProNoteS":"20 sample lines are open to try — 120 more across 5 workplace categories.","bizLockAria":"Desbloqueie esta linha e mais 119 com MalPop Pro","bizTipTag":"💡 Como usar","bizEmpty":"Nenhuma linha corresponde a esse filtro.","bizCat_email":"E-mail e WeChat","bizCat_meeting":"Reuniões e Relatórios","bizCat_schedule":"Cronogramas e recusas","bizCat_negotiation":"Negociação e Solicitações","bizCat_titles":"Títulos e etiqueta","humHeroKicker":"😂 HUMOR E SIGNIFICADO OCULTO · 300 LINHAS","humHeroTitle":"O que o povo chinês realmente quer dizer","humHeroSub":"300 linhas de leitura da sala, ironia, brincadeiras e recusas suaves - o significado superficial e o real, lado a lado.","humHeroStats":"300 linhas · 6 categorias · 30 linhas de amostra","humCountTpl":"{n} linhas","humMetaHint":"30 linhas de amostra disponíveis para teste · Mais 270 com Pro","humMetaPro":"Todas as 300 linhas desbloqueadas com Pro","humDataNote":"Significados superficiais, significados ocultos e notas de leitura da sala são mostrados em inglês.","humProNoteT":"Desbloqueie as outras 270 linhas com Pro","humProNoteS":"30 linhas de amostra estão abertas para teste – mais 270 em 6 categorias.","humLockAria":"Desbloqueie esta linha e mais 269 com MalPop Pro","humSurfaceTag":"👀 Significado superficial","humRealTag":"💡 O que eles realmente significam","humNunchiTag":"👃 Ponto de leitura da sala","humEmpty":"Nenhuma linha corresponde a esse filtro.","humCat_softno":"Recusa suave","humCat_irony":"Ironia","humCat_banter":"Brincadeiras e provocações","humCat_kuuki":"Lendo a sala","humCat_idiom":"Expressões idiomáticas e provérbios","humCat_social":"Jantares e vida social","litHeroKicker":"🔄 LITERAL x NATURAL · 200 PARES","litHeroTitle":"Não traduza palavra por palavra","litHeroSub":"200 pares – o estranho chinês literal e o chinês natural, com uma linha explicando o porquê.","litHeroStats":"200 pares · 5 categorias · 20 pares de amostra","litCountTpl":"{n} pares","litMetaHint":"20 pares de amostras disponíveis para teste · Mais 180 com o Pro","litMetaPro":"Todos os 200 pares desbloqueados com Pro","litDataNote":"As explicações são mostradas em inglês.","litProNoteT":"Desbloqueie os outros 180 pares com Pro","litProNoteS":"20 pares de amostras estão abertos para teste – mais 180 em 5 categorias.","litLockAria":"Desbloqueie este par e mais 179 com MalPop Pro","litWrongTag":"❌ Literal (soa estranho)","litRightTag":"✅ Chinês Natural","litWhyTag":"💡 Por que","litEmpty":"Nenhum par corresponde a esse filtro.","litCat_grammar":"Gramática e partículas","litCat_honorific":"Polidez e Honoríficos","litCat_wordorder":"Ordem e omissão de palavras","litCat_vocab":"Escolha de palavras","litCat_idiom":"Frases Naturais","pListen":"🔊 1.0x","pSlow":"🐢 0.8x","pLoop":"🔁 3× Ciclo","pLoopAria":"Jogue 3 vezes seguidas","pBmAdd":"🔖 Marcador","pBmOn":"🔖 Marcado como favorito","pBmAria":"Marque esta linha","pBmToast":"Marcado – salvo neste navegador.","pBmToastOff":"Marcador removido.","pSample":"SAMPLE","proNoteBusiness":"Linhas de negócios PRO ({bizP} de {biz}) são desbloqueadas com MalPop Pro. {bizS} Linhas de AMOSTRA — 4 em cada categoria — estão abertas agora.","proNoteHumor":"Linhas de humor PRO ({humP} de {hum}) são desbloqueadas com MalPop Pro. {humS} Linhas de EXEMPLO - 5 em cada categoria - estão abertas agora.","proNoteLiteral":"Pares naturais PRO ({litP} de {lit}) são desbloqueados com MalPop Pro. {litS} Pares SAMPLE — 4 em cada categoria — já estão abertos.","proNoteMic":"🎙️ A pesquisa por voz é um recurso do MalPop Pro. Desbloqueie-o com o MalPop Pro no lançamento.","proNoteHandsfree":"🎧 A escuta contínua com viva-voz é um recurso do MalPop Pro. As primeiras 3 frases são uma prévia.","micAria":"Pesquisa por voz","micListening":"Ouvindo…","micUnsupported":"A pesquisa por voz não é compatível com este navegador. Em vez disso, digite sua pesquisa.","micDenied":"O acesso ao microfone foi bloqueado – permita o microfone ou digite sua pesquisa.","micError":"Não foi possível ouvir. Tente novamente ou digite sua pesquisa.","micDone":"Voz capturada — mostrando correspondências.","hfStart":"🎧 Viva-voz","hfStartAria":"Escuta contínua com viva-voz: chinês, ou seja, chinês lento","hfPrev":"Frase anterior","hfPlay":"Jogar","hfPause":"Pausa","hfNext":"Próxima frase","hfSpeed":"Velocidade","hfClose":"Fechar jogador","hfLabel":"Viva-voz","hfUnsupported":"Este navegador não consegue ler texto em voz alta. Experimente o Chrome, Edge ou Safari.","hfEmpty":"Nada para jogar nesta lista.","hfTrialEnd":"Essa é a prévia de 3 frases – desbloqueie o viva-voz ilimitado com o MalPop Pro.","hfProNote":"🎧 Viva-voz: as três primeiras frases são uma prévia — o Pro reproduz a lista inteira sem limites.","hfStepZh":"Chinês","hfStepMeaning":"Significado","hfStepSlow":"Lento","hfCount":"{i} / {n}","hfProBadge":"👑 PRO","kitKlookBook":"Reserve no Klook","kitAffiliate":"Link de afiliado: podemos ganhar uma pequena comissão sem nenhum custo extra para você.","klookBannerTitle":"🎟️ Bilhetes de viagem e passeios · Klook","klookBannerSub":"Trens do aeroporto, ingressos para atrações e passeios diurnos – reserve com antecedência no Klook.","klookBannerBtn":"Reserve no Klook ↗","rizzTitle":"💘 Love & Rizz — linhas {rz}","rizzSub":"Linhas de amor com classificação PG em 5 vibrações: Elogios fofos · Paixão e vibração · Paquera · Confissão e sinceridade · Encontro e casal. Cada cartão informa quando usá-lo – e quando ignorá-lo.","heroSub":"5 tons + 40 sílabas · {voc} vocabulário · {pat} padrões · {vb} registro · {rz} rizz · {surv} sobrevivência · {dial} regional · {tb} livro vs real · {pl} lugares · {cf} C-Food · 🔁 SRS"}};
+  Object.keys(I18N_V2).forEach(function (code) {
+    if (!I18N[code]) I18N[code] = {};
+    extend(I18N[code], I18N_V2[code]);
+  });
+
+  /* ═══════════════ i18n · v2.0b — 🔥 Today's 3-Min Course + Flame Calendar (unified with en.malpop.com · korean.malpop.com) + Hands-free quest button + patSub / vibeSegRizz overrides ═══════════════ */
+  var I18N_V3 = {"en":{"questTitle":"🔥 Today's 3-Min Course","questAria":"Daily 3-Min Quest","questProgress":"{n} / 3 done","questListen":"Listen 3×","questSave":"Bookmark or review 1","questQuiz":"Finish 1 quiz","questDoneMsg":"🎉 Malpopi: today's 3-min course complete! See you tomorrow.","questStreak":"🔥 {n}-day streak","questStreakZero":"🔥 Start today","questFreezeTitle":"Weekly streak freeze — refills every Monday, used automatically if you miss a day","questWeekAria":"This week's flame calendar","questDays":"M,T,W,T,F,S,S","questSrsBtn":"🔁 Review","questSrsDue":"Today's review: {n}","questNoDue":"No reviews due","hfBtn":"Hands-Free","hfBtnSub":"Tap to listen · 3-line preview","hfBtnPro":"Endless listening","hfAria":"Hands-Free Radio — listen to this tab with your eyes closed","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Freeze {n}","patSub":"Beginner {patB} · Travel/Daily {patT} · Polite/Natural {patD}. Swap the slots and speak — every pattern comes with a ready-to-use example.","vibeSegRizz":"💘 Love & Rizz · {rz}"},"ko":{"questTitle":"🔥 오늘의 3분 코스","questAria":"오늘의 3분 코스","questProgress":"{n} / 3 완료","questListen":"3번 듣기","questSave":"북마크·복습 1회","questQuiz":"퀴즈 1개 완료","questDoneMsg":"🎉 오늘의 3분 코스 완료! 내일 또 만나요.","questStreak":"🔥 {n}일 연속","questStreakZero":"🔥 오늘 시작","questFreezeTitle":"주간 연속 냉동권 — 매주 월요일 충전, 하루 빠지면 자동으로 사용돼요","questWeekAria":"이번 주 불꽃 달력","questDays":"월,화,수,목,금,토,일","questSrsBtn":"🔁 복습","questSrsDue":"오늘 복습 {n}개","questNoDue":"오늘 복습 없음","hfBtn":"핸즈프리","hfBtnSub":"눌러서 듣기 · 3문장 미리듣기","hfBtnPro":"무한 연속 듣기","hfAria":"핸즈프리 라디오 — 눈 감고 이 탭을 이어서 들어보세요","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 냉동권 {n}","patSub":"초보자 {patB} · 여행/일상 {patT} · 공손함/자연스러움 {patD}. 슬롯을 교환하고 말해보세요. 모든 패턴에는 바로 사용할 수 있는 예시가 함께 제공됩니다.","vibeSegRizz":"💘 사랑과 리즈 · {rz}"},"ja":{"questTitle":"🔥 今日の3分コース","questAria":"毎日3分コース","questProgress":"{n} / 3 完了","questListen":"3回聞く","questSave":"ブックマーク・復習 1回","questQuiz":"クイズ1回","questDoneMsg":"🎉 マルポピ：今日の3分コース完了！また明日。","questStreak":"🔥 {n}日連続","questStreakZero":"🔥 今日からスタート","questFreezeTitle":"週1回の連続フリーズ — 毎週月曜に補充、1日空くと自動で使われます","questWeekAria":"今週のフレームカレンダー","questDays":"月,火,水,木,金,土,日","questSrsBtn":"🔁 復習","questSrsDue":"今日の復習：{n}枚","questNoDue":"今日の復習なし","hfBtn":"ハンズフリー","hfBtnSub":"タップで再生 · お試し3文","hfBtnPro":"エンドレス連続再生","hfAria":"ハンズフリー・ラジオ — 目を閉じてこのタブを連続再生","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 フリーズ {n}","patSub":"初心者 {patB} · 旅行/日常 {patT} · 丁寧/自然 {patD}。スロットを交換して話してください。すべてのパターンにすぐに使用できる例が付属しています。","vibeSegRizz":"💘 ラブ＆リズ · {rz}"},"es":{"questTitle":"🔥 Curso de 3 minutos de hoy","questAria":"Curso diario de 3 minutos","questProgress":"{n} / 3 hechas","questListen":"Escuchar 3 veces","questSave":"Guardar o repasar 1","questQuiz":"Completar 1 quiz","questDoneMsg":"🎉 Malpopi: ¡curso de 3 minutos completado! Nos vemos mañana.","questStreak":"🔥 Racha de {n} días","questStreakZero":"🔥 Empieza hoy","questFreezeTitle":"Congelación semanal de racha — se recarga cada lunes y se usa sola si te saltas un día","questWeekAria":"Calendario de llamas de esta semana","questDays":"L,M,X,J,V,S,D","questSrsBtn":"🔁 Repaso","questSrsDue":"Repaso de hoy: {n}","questNoDue":"Sin repasos pendientes","hfBtn":"Manos libres","hfBtnSub":"Toca para escuchar · 3 frases de vista previa","hfBtnPro":"Escucha sin fin","hfAria":"Radio manos libres: escucha esta pestaña con los ojos cerrados","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Congelación {n}","patSub":"Principiante {patB} · Viajes/Diario {patT} · Educado/Natural {patD}. Cambie las ranuras y hable: cada patrón viene con un ejemplo listo para usar.","vibeSegRizz":"💘 Amor y Rizz · {rz}"},"vi":{"questTitle":"🔥 Khóa 3 phút hôm nay","questAria":"Khóa học 3 phút hằng ngày","questProgress":"{n} / 3 xong","questListen":"Nghe 3 lần","questSave":"Lưu hoặc ôn 1 lần","questQuiz":"Xong 1 bài quiz","questDoneMsg":"🎉 Malpopi: khóa 3 phút hôm nay hoàn thành! Hẹn gặp lại ngày mai.","questStreak":"🔥 Chuỗi {n} ngày","questStreakZero":"🔥 Bắt đầu hôm nay","questFreezeTitle":"Đóng băng chuỗi hằng tuần — nạp lại mỗi thứ Hai, tự dùng khi bạn nghỉ một ngày","questWeekAria":"Lịch ngọn lửa tuần này","questDays":"T2,T3,T4,T5,T6,T7,CN","questSrsBtn":"🔁 Ôn tập","questSrsDue":"Ôn hôm nay: {n}","questNoDue":"Không có bài ôn","hfBtn":"Rảnh tay","hfBtnSub":"Chạm để nghe · xem trước 3 câu","hfBtnPro":"Nghe liên tục","hfAria":"Đài rảnh tay — nghe liên tục tab này mà không cần nhìn","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Đóng băng {n}","patSub":"Người mới bắt đầu {patB} · Du lịch/Hàng ngày {patT} · Lịch sự/Tự nhiên {patD}. Hoán đổi các vị trí và nói - mọi mẫu đều có một ví dụ sẵn sàng để sử dụng.","vibeSegRizz":"💘 Love & Rizz · {rz}"},"th":{"questTitle":"🔥 คอร์ส 3 นาทีวันนี้","questAria":"คอร์สวันละ 3 นาที","questProgress":"{n} / 3 เสร็จแล้ว","questListen":"ฟัง 3 ครั้ง","questSave":"บุ๊กมาร์กหรือทบทวน 1","questQuiz":"ทำควิซ 1 ชุด","questDoneMsg":"🎉 มาลป็อปปี้: คอร์ส 3 นาทีของวันนี้เสร็จแล้ว! เจอกันพรุ่งนี้","questStreak":"🔥 ต่อเนื่อง {n} วัน","questStreakZero":"🔥 เริ่มวันนี้","questFreezeTitle":"ตั๋วแช่แข็งสตรีคสัปดาห์ละ 1 ครั้ง — เติมทุกวันจันทร์ และใช้ให้เองเมื่อขาด 1 วัน","questWeekAria":"ปฏิทินเปลวไฟสัปดาห์นี้","questDays":"จ,อ,พ,พฤ,ศ,ส,อา","questSrsBtn":"🔁 ทบทวน","questSrsDue":"ทบทวนวันนี้: {n}","questNoDue":"ไม่มีทบทวนวันนี้","hfBtn":"มือว่าง","hfBtnSub":"แตะเพื่อฟัง · ตัวอย่าง 3 ประโยค","hfBtnPro":"ฟังต่อเนื่องไม่จบ","hfAria":"วิทยุมือว่าง — ฟังแท็บนี้ต่อเนื่องโดยไม่ต้องมองจอ","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 ตั๋วแช่แข็ง {n}","patSub":"ระดับเริ่มต้น {patB} · การเดินทาง/รายวัน {patT} · สุภาพ/เป็นธรรมชาติ {patD} สลับช่องและพูด — ทุกรูปแบบมาพร้อมกับตัวอย่างที่พร้อมใช้งาน","vibeSegRizz":"💘 Love & Rizz · {rz}"},"fr":{"questTitle":"🔥 Cours de 3 minutes du jour","questAria":"Cours quotidien de 3 minutes","questProgress":"{n} / 3 terminés","questListen":"Écouter 3×","questSave":"Favori ou révision 1","questQuiz":"Terminer 1 quiz","questDoneMsg":"🎉 Malpopi : cours de 3 minutes terminé ! À demain.","questStreak":"🔥 Série de {n} jours","questStreakZero":"🔥 Commence aujourd'hui","questFreezeTitle":"Gel hebdomadaire de série — rechargé chaque lundi, utilisé automatiquement si tu manques un jour","questWeekAria":"Calendrier des flammes de la semaine","questDays":"L,M,M,J,V,S,D","questSrsBtn":"🔁 Révision","questSrsDue":"Révision du jour : {n}","questNoDue":"Rien à réviser","hfBtn":"Mains libres","hfBtnSub":"Appuie pour écouter · aperçu de 3 phrases","hfBtnPro":"Écoute sans fin","hfAria":"Radio mains libres — écoute cet onglet les yeux fermés","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Gel {n}","patSub":"Débutant {patB} · Voyage/Quotidien {patT} · Poli/Naturel {patD}. Échangez les emplacements et parlez : chaque modèle est accompagné d'un exemple prêt à l'emploi.","vibeSegRizz":"💘 Amour & Rizz · {rz}"},"de":{"questTitle":"🔥 Heutiger 3-Minuten-Kurs","questAria":"Täglicher 3-Minuten-Kurs","questProgress":"{n} / 3 erledigt","questListen":"3× hören","questSave":"Lesezeichen oder Wiederholung 1","questQuiz":"1 Quiz abschließen","questDoneMsg":"🎉 Malpopi: Heutiger 3-Minuten-Kurs geschafft! Bis morgen.","questStreak":"🔥 {n} Tage in Folge","questStreakZero":"🔥 Heute starten","questFreezeTitle":"Wöchentlicher Serien-Frost — wird jeden Montag aufgefüllt und greift automatisch, wenn du einen Tag auslässt","questWeekAria":"Flammenkalender dieser Woche","questDays":"M,D,M,D,F,S,S","questSrsBtn":"🔁 Wiederholung","questSrsDue":"Heute zu wiederholen: {n}","questNoDue":"Nichts zu wiederholen","hfBtn":"Freisprechen","hfBtnSub":"Tippen zum Hören · 3 Sätze Vorschau","hfBtnPro":"Endlos zuhören","hfAria":"Freisprech-Radio — hör dir diesen Tab mit geschlossenen Augen an","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Frost {n}","patSub":"Anfänger {patB} · Reisen/Alltag {patT} · Höflich/natürlich {patD}. Tauschen Sie die Slots und sprechen Sie – zu jedem Muster gibt es ein gebrauchsfertiges Beispiel.","vibeSegRizz":"💘 Love & Rizz · {rz}"},"id":{"questTitle":"🔥 Kursus 3 Menit Hari Ini","questAria":"Kursus Harian 3 Menit","questProgress":"{n} / 3 selesai","questListen":"Dengar 3×","questSave":"Simpan atau ulas 1","questQuiz":"Selesaikan 1 kuis","questDoneMsg":"🎉 Malpopi: kursus 3 menit hari ini selesai! Sampai jumpa besok.","questStreak":"🔥 Runtun {n} hari","questStreakZero":"🔥 Mulai hari ini","questFreezeTitle":"Pembekuan runtun mingguan — diisi ulang tiap Senin, dipakai otomatis kalau kamu absen sehari","questWeekAria":"Kalender api minggu ini","questDays":"S,S,R,K,J,S,M","questSrsBtn":"🔁 Ulasan","questSrsDue":"Ulasan hari ini: {n}","questNoDue":"Tidak ada ulasan","hfBtn":"Bebas tangan","hfBtnSub":"Ketuk untuk dengar · pratinjau 3 kalimat","hfBtnPro":"Dengar tanpa henti","hfAria":"Radio bebas tangan — dengarkan tab ini dengan mata terpejam","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Beku {n}","patSub":"Pemula {patB} · Perjalanan/Harian {patT} · Sopan/Alami {patD}. Tukar slot dan bicaralah — setiap pola dilengkapi dengan contoh yang siap digunakan.","vibeSegRizz":"💘 Cinta & Rizz · {rz}"},"pt":{"questTitle":"🔥 Curso de 3 minutos de hoje","questAria":"Curso diário de 3 minutos","questProgress":"{n} / 3 feitos","questListen":"Ouvir 3×","questSave":"Salvar ou revisar 1","questQuiz":"Completar 1 quiz","questDoneMsg":"🎉 Malpopi: curso de 3 minutos de hoje concluído! Até amanhã.","questStreak":"🔥 Sequência de {n} dias","questStreakZero":"🔥 Comece hoje","questFreezeTitle":"Congelamento semanal da sequência — recarrega toda segunda-feira e é usado sozinho se você faltar um dia","questWeekAria":"Calendário de chamas desta semana","questDays":"S,T,Q,Q,S,S,D","questSrsBtn":"🔁 Revisão","questSrsDue":"Revisão de hoje: {n}","questNoDue":"Nada para revisar","hfBtn":"Mãos livres","hfBtnSub":"Toque para ouvir · prévia de 3 frases","hfBtnPro":"Escuta sem fim","hfAria":"Rádio mãos livres — ouça esta aba com os olhos fechados","questToneBtn":"🌡️ Vibe Lab","questFreezeShort":"🧊 Congelamento {n}","patSub":"Iniciante {patB} · Viagem/Diário {patT} · Educado/Natural {patD}. Troque os slots e fale – cada padrão vem com um exemplo pronto para usar.","vibeSegRizz":"💘 Amor e Rizz · {rz}"}};
+  Object.keys(I18N_V3).forEach(function (code) {
+    if (!I18N[code]) I18N[code] = {};
+    extend(I18N[code], I18N_V3[code]);
+  });
   function t(key) {
     var d = I18N[state.lang] || I18N.en;
     var v = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
@@ -2485,7 +2500,17 @@
     return survCache;
   }
   function survCat(id) { var r = null; survival().cats.forEach(function (c) { if (c.id === id) r = c; }); return r; }
-  function dialectData() { return window.MALPOP_ZH_DIALECTS || { regions: [], items: [] }; }
+  var dialCache = null;
+  function dialectData() {
+    if (dialCache) return dialCache;
+    var base = window.MALPOP_ZH_DIALECTS || { regions: [], items: [] };
+    var items = (base.items || []).slice();
+    /* v2.0 · Regional & Dialects 160 → 200: +40 pack (data-dialects-pack2.js, loaded eagerly before app.js) */
+    var pk = window.MALPOP_ZH_DIALECTS_PACK;
+    if (pk && pk.items) pk.items.forEach(function (it) { items.push(it); });
+    dialCache = { regions: base.regions || [], items: items };
+    return dialCache;
+  }
   function dialectRegion(id) { var r = null; dialectData().regions.forEach(function (x) { if (x.id === id) r = x; }); return r; }
   function textbookData() { return window.MALPOP_ZH_TEXTBOOK || { items: [] }; }
   function placesData() { return window.MALPOP_ZH_PLACES || { items: [] }; }
@@ -2530,14 +2555,26 @@
   function rizzData() {
     if (rzCache) return rzCache;
     var base = window.MALPOP_ZH_RIZZ || { groups: [], items: [] };
-    var groups = (base.groups || []).slice();
-    var items = (base.items || []).slice();
+    var groups = [];
+    var items = [];
+    /* v2.0 · Love & Rizz 30 → 200: the legacy 3 groups fold into the new 5-group layout
+       (cute → compliment · smooth → compliment · drama → crush); the 170 new lines come from data-rizz-200.js */
+    var RIZZ_REMAP = { cute: 'compliment', smooth: 'compliment', drama: 'crush' };
+    (base.items || []).forEach(function (it) {
+      var g = RIZZ_REMAP[it.group] || it.group;
+      items.push(g === it.group ? it : extend(extend({}, it), { group: g }));
+    });
     (window.MALPOP_ZH_RIZZ_PACKS || []).forEach(function (p) {
       (p.groups || []).forEach(function (g) {
-        var found = false; groups.forEach(function (x) { if (x.id === g.id) found = true; });
+        var found = false; groups.forEach(function (x, i) { if (x.id === g.id) { groups[i] = g; found = true; } });
         if (!found) groups.push(g);
       });
       (p.items || []).forEach(function (it) { items.push(it); });
+    });
+    (base.groups || []).forEach(function (g) {
+      var id = RIZZ_REMAP[g.id] || g.id;
+      var has = false; groups.forEach(function (x) { if (x.id === id) has = true; });
+      if (!has) groups.push(g);
     });
     rzCache = { groups: groups, items: items };
     return rzCache;
@@ -2557,6 +2594,9 @@
       });
       (p.items || []).forEach(function (it) { items.push(it); });
     });
+    /* v2.0 · Core Patterns 1,000 → 3,000: +2,000 lazy extension (data-patterns-ext2k.js · ensurePatExt) */
+    var ext = window.MALPOP_ZH_PATTERNS_EXT;
+    if (ext && ext.items) ext.items.forEach(function (it) { items.push(it); });
     patCache = { levels: levels, items: items };
     return patCache;
   }
@@ -2570,9 +2610,10 @@
     var pl = placesData().items, cf = cfoodData().items;
     var lv = { beginner: 0, travel: 0, daily: 0 };
     pt.forEach(function (x) { if (lv[x.level] != null) lv[x.level]++; });
+    var patAll = pt.length + ((window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items) ? 0 : PAT_EXT_TOTAL);
     return {
       tones: (py.tones || []).length, syl: (py.syllables || []).length,
-      pat: pt.length, patS: tierCount(pt), patP: pt.length - tierCount(pt),
+      pat: patAll, patS: tierCount(pt), patP: patAll - tierCount(pt),
       patB: lv.beginner, patT: lv.travel, patD: lv.daily,
       surv: sv.length, survS: tierCount(sv), survP: sv.length - tierCount(sv),
       dial: dl.length, dialS: tierCount(dl), dialP: dl.length - tierCount(dl),
@@ -2718,60 +2759,147 @@
     step();
   }
 
-  /* ═══════════════ 🔥 Daily 3-Min Quest (Duolingo-style checklist, persisted per day) ═══════════════ */
+  /* ═══════════════ 🔥 Today's 3-Min Course + Flame Calendar (unified with en.malpop.com · korean.malpop.com) ═══════════════
+     localStorage malpop_zh_quest_v1 {date, listen, save, quiz, calendar:{YYYY-MM-DD:1|2}, freezes, freezeWeek, streak, best}
+     · Missions: listen 3× · bookmark or review 1 · finish 1 quiz. One missed day is bridged automatically by the weekly
+       flame freeze (🧊 1 per week, refilled every Monday) — no punishment, no energy. */
   function questToday() { return dayStr(new Date()); }
-  function loadQuest() {
-    var q = { date: '', listen: 0, save: 0, quiz: 0, done: false };
+  function ymdShift(s, n) { var p = String(s).split('-'); var d = new Date(+p[0], (+p[1]) - 1, +p[2]); d.setDate(d.getDate() + n); return dayStr(d); }
+  function weekStartStr(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dayStr(x); }
+  function readQuest() {
+    var q = { date: '', listen: 0, save: 0, quiz: 0, calendar: {}, freezes: 1, freezeWeek: '', streak: 0, best: 0 };
     try { var s = JSON.parse(store.get(LS.quest) || 'null'); if (s && typeof s === 'object') q = extend(q, s); } catch (e) {}
-    if (q.date !== questToday()) {
-      q = { date: questToday(), listen: 0, save: 0, quiz: 0, done: false };
-      store.set(LS.quest, JSON.stringify(q));
-    }
-    state.quest = q;
+    q.calendar = (q.calendar && typeof q.calendar === 'object') ? q.calendar : {};
+    q.freezes = (q.freezes === 0) ? 0 : 1;
+    q.freezeWeek = typeof q.freezeWeek === 'string' ? q.freezeWeek : '';
+    q.streak = Math.max(0, Number(q.streak) || 0);
+    q.best = Math.max(0, Number(q.best) || 0);
     return q;
   }
-  function questSave() {
-    state.quest.date = questToday();
-    store.set(LS.quest, JSON.stringify(state.quest));
-  }
-  function questDoneCount() {
-    var q = state.quest;
+  function questDoneCount(q) {
+    q = q || state.quest;
     return (q.listen >= 3 ? 1 : 0) + (q.save >= 1 ? 1 : 0) + (q.quiz >= 1 ? 1 : 0);
   }
+  function questCalcStreak(cal, today) {
+    var count = 0, cur = today, guard = 0;
+    if (cal[today] !== 1) cur = ymdShift(today, -1);
+    while (guard++ < 400) {
+      var v = cal[cur];
+      if (v === 1) count += 1;
+      else if (v === 2) { /* frozen day — bridges the chain without adding a day */ }
+      else break;
+      cur = ymdShift(cur, -1);
+    }
+    return count;
+  }
+  function questSettle(q) {
+    var now = new Date(), today = dayStr(now), wk = weekStartStr(now);
+    if (q.freezeWeek !== wk) { q.freezes = 1; q.freezeWeek = wk; }
+    if (q.date !== today) { q.date = today; q.listen = 0; q.save = 0; q.quiz = 0; }
+    var yest = ymdShift(today, -1);
+    if (q.calendar[today] !== 1 && q.calendar[yest] !== 1 && q.calendar[yest] !== 2) {
+      var before = q.calendar[ymdShift(today, -2)];
+      if ((before === 1 || before === 2) && q.freezes > 0) { q.calendar[yest] = 2; q.freezes = 0; }
+    }
+    q.streak = questCalcStreak(q.calendar, today);
+    q.best = Math.max(q.best || 0, q.streak);
+    return q;
+  }
+  function loadQuest() { state.quest = questSettle(readQuest()); return state.quest; }
+  function questSave() { store.set(LS.quest, JSON.stringify(state.quest)); }
   function questStep(kind) {
+    if (kind !== 'listen' && kind !== 'save' && kind !== 'quiz') return;
     var q = loadQuest();
-    if (kind === 'listen') { if (q.listen < 3) q.listen++; else return; }
-    else if (kind === 'save') { if (q.save < 1) q.save = 1; else return; }
-    else if (kind === 'quiz') { if (q.quiz < 1) q.quiz = 1; else return; }
-    else return;
+    var changed = false;
+    if (kind === 'listen') { if (q.listen < 3) { q.listen += 1; changed = true; } }
+    else if (kind === 'save') { if (q.save < 1) { q.save = 1; changed = true; } }
+    else if (kind === 'quiz') { if (q.quiz < 1) { q.quiz = 1; changed = true; } }
+    if (!changed) return;
+    var today = dayStr(new Date());
     var justDone = false;
-    if (!q.done && q.listen >= 3 && q.save >= 1 && q.quiz >= 1) { q.done = true; justDone = true; }
+    if (questDoneCount(q) >= 3 && q.calendar[today] !== 1) {
+      q.calendar[today] = 1;
+      q.streak = questCalcStreak(q.calendar, today);
+      q.best = Math.max(q.best || 0, q.streak);
+      justDone = true;
+    } else if (q.calendar[today] !== 1) {
+      q.streak = questCalcStreak(q.calendar, today);
+    }
+    state.quest = q;
     questSave();
     renderQuest();
-    if (justDone) showToast(t('questDone'));
+    if (justDone) showToast(t('questDoneMsg'));
+  }
+  function questStepHTML(ico, label, num, ok, goTab) {
+    var kept = String(label).replace(/ (\S+)$/, '\u00a0$1');
+    return '<button class="quest-step' + (ok ? ' is-done' : '') + '" type="button" data-quest-go="' + esc(goTab) + '" aria-pressed="' + (ok ? 'true' : 'false') + '">' +
+      '<span class="qs-ico" aria-hidden="true">' + (ok ? '✅' : ico) + '</span>' +
+      '<span class="qs-txt">' + esc(kept) + '</span>' +
+      '<span class="qs-num">' + esc(num) + '</span>' +
+    '</button>';
+  }
+  function hfDefaultSource() {
+    var t0 = state.tab;
+    if (t0 === 'vocab' || t0 === 'patterns' || t0 === 'survival' || t0 === 'business' || t0 === 'humor' || t0 === 'literal') return t0;
+    if (t0 === 'vibe' && state.vibeMode === 'rizz') return 'rizz';
+    return 'patterns';
   }
   function renderQuest() {
     var box = $('#questBar');
     if (!box) return;
     var q = loadQuest();
-    var done = questDoneCount();
-    var steps = [
-      { ico: '🔊', ok: q.listen >= 3, label: t('questListen'), num: Math.min(q.listen, 3) + '/3' },
-      { ico: '⭐', ok: q.save >= 1, label: t('questSave'), num: (q.save >= 1 ? '1/1' : '0/1') },
-      { ico: '🎮', ok: q.quiz >= 1, label: t('questQuiz'), num: (q.quiz >= 1 ? '1/1' : '0/1') }
-    ];
+    questSave();
+    box.setAttribute('aria-label', t('questAria'));
+    var done = questDoneCount(q);
+    var complete = done >= 3;
     var pct = Math.round((done / 3) * 100);
-    box.classList.toggle('is-complete', !!q.done);
+    var today = questToday();
+    var streakTxt = q.streak > 0 ? fmt(t('questStreak'), { n: q.streak }) : t('questStreakZero');
+    var dueN = srsDue().length;
+    var dueTxt = dueN > 0 ? fmt(t('questSrsDue'), { n: dueN }) : t('questNoDue');
+    var week = t('questDays').split(',');
+    var mon = weekStartStr(new Date());
+    var daysHTML = '';
+    for (var i = 0; i < 7; i++) {
+      var ds = ymdShift(mon, i);
+      var v = q.calendar[ds];
+      var isToday = ds === today;
+      var future = ds > today;
+      var cls = 'quest-day' + (isToday ? ' is-today' : '') + (v === 1 ? ' is-done' : '') + (v === 2 ? ' is-frozen' : '') + (future ? ' is-future' : '');
+      var ico = v === 1 ? '🔥' : v === 2 ? '🧊' : isToday ? '✨' : '·';
+      daysHTML += '<div class="' + cls + '" data-date="' + ds + '">' +
+        '<span class="qd-w">' + esc(week[i] || '') + '</span>' +
+        '<span class="qd-n">' + esc(String(Number(ds.slice(8)))) + '</span>' +
+        '<span class="qd-ico" aria-hidden="true">' + ico + '</span>' +
+      '</div>';
+    }
+    box.classList.toggle('is-complete', complete);
     box.innerHTML =
       '<div class="quest-top">' +
         '<span class="quest-title">' + esc(t('questTitle')) + '</span>' +
-        '<span class="quest-prog' + (q.done ? ' is-done' : '') + '">' + esc(fmt('questProgress', { n: done })) + '</span>' +
+        '<span class="quest-badges">' +
+          '<span class="quest-streak" id="questStreak">' + esc(streakTxt) + '</span>' +
+          '<span class="quest-freeze" id="questFreeze" title="' + esc(t('questFreezeTitle')) + '" aria-label="' + esc(t('questFreezeTitle')) + '">' + esc(fmt(t('questFreezeShort'), { n: q.freezes })) + '</span>' +
+          '<span class="quest-prog' + (complete ? ' is-done' : '') + '" id="questProgress">' + esc(fmt(t('questProgress'), { n: done })) + '</span>' +
+        '</span>' +
       '</div>' +
       '<div class="quest-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="' + done + '" aria-label="' + esc(t('questTitle')) + '"><span style="width:' + pct + '%"></span></div>' +
-      '<ul class="quest-steps">' + steps.map(function (s) {
-        return '<li class="quest-step' + (s.ok ? ' is-done' : '') + '"><span class="qs-ico" aria-hidden="true">' + (s.ok ? '✅' : s.ico) + '</span><span class="qs-txt">' + esc(s.label) + '</span><span class="qs-num">' + esc(s.num) + '</span></li>';
-      }).join('') + '</ul>' +
-      (q.done ? '<p class="quest-done">' + esc(t('questDone')) + '</p>' : '');
+      '<div class="quest-steps">' +
+        questStepHTML('🔊', t('questListen'), Math.min(q.listen, 3) + '/3', q.listen >= 3, 'patterns') +
+        questStepHTML('🔖', t('questSave'), q.save >= 1 ? '1/1' : '0/1', q.save >= 1, 'vocab') +
+        questStepHTML('🎮', t('questQuiz'), q.quiz >= 1 ? '1/1' : '0/1', q.quiz >= 1, 'quiz') +
+      '</div>' +
+      '<div class="quest-actions">' +
+        '<button class="quest-act quest-act-tone" type="button" data-open-vibelab="1">' + esc(t('questToneBtn')) + '</button>' +
+        '<button class="quest-act quest-act-srs" type="button" data-open-srs="1">' + esc(t('questSrsBtn')) +
+          '<span class="quest-srs-badge' + (dueN ? ' is-on' : '') + '" id="questSrsBadge">' + esc(dueTxt) + '</span></button>' +
+        '<button class="quest-act quest-act-hf' + (isPro() ? ' is-pro' : '') + '" type="button" data-hf-open="1" aria-label="' + esc(t('hfAria')) + '">' +
+          '<span class="qah-main">🎧 ' + esc(t('hfBtn')) + '</span>' +
+          '<span class="qah-sub">' + esc(isPro() ? t('hfBtnPro') : t('hfBtnSub')) + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="quest-week" id="questWeek" role="group" aria-label="' + esc(t('questWeekAria')) + '">' + daysHTML + '</div>' +
+      (complete ? '<p class="quest-done" id="questDoneMsg">' + esc(t('questDoneMsg')) + '</p>' : '');
   }
 
   /* ═══════════════ Streak ═══════════════ */
@@ -2817,6 +2945,11 @@
     renderVibe();
     renderPlaces();
     renderCfood();
+    if (bizReady) renderBusiness();
+    if (humReady) renderHumor();
+    if (litReady) renderLiteral();
+    micUi();
+    hfRender();
     if (!$('#proModal').hidden) updateProView();
   }
 
@@ -2850,7 +2983,7 @@
   }
 
   /* ═══════════════ Tabs ═══════════════ */
-  var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'review', 'quiz'];
+  var TAB_IDS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal', 'review', 'quiz'];
   function renderTab(tab) {
     if (tab === 'pinyin') renderPy();
     else if (tab === 'vocab') renderVocab();
@@ -2861,6 +2994,9 @@
     else if (tab === 'textbook') renderTextbook();
     else if (tab === 'places') renderPlaces();
     else if (tab === 'cfood') renderCfood();
+    else if (tab === 'business') { if (bizReady) renderBusiness(); else ensureBusiness(renderBusiness); }
+    else if (tab === 'humor') { if (humReady) renderHumor(); else ensureHumor(renderHumor); }
+    else if (tab === 'literal') { if (litReady) renderLiteral(); else ensureLiteral(renderLiteral); }
     else if (tab === 'review') renderReview();
     else if (tab === 'quiz') renderQuiz();
   }
@@ -3314,6 +3450,7 @@
   }
   function renderPatterns() {
     if (!$('#patList')) return;
+    if (!(window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items)) ensurePatExt(function () { renderPatterns(); });
     renderPatPills();
     renderPatBanner();
     var list = patFiltered();
@@ -3327,7 +3464,10 @@
     if (inp && inp.value !== state.patQuery) inp.value = state.patQuery;
     var clr = $('#patSearchClear');
     if (clr) clr.hidden = !state.patQuery;
-    $('#patList').innerHTML = list.map(patCard).join('');
+    var show = list.slice(0, state.patPage * PAT_PAGE);
+    $('#patList').innerHTML = show.map(patCard).join('');
+    var more = $('#patMore');
+    if (more) { var left = list.length - show.length; if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); } else more.hidden = true; }
     var empty = $('#patEmpty');
     if (empty) { empty.hidden = list.length > 0; empty.textContent = t('patEmptySearch'); }
   }
@@ -4019,10 +4159,527 @@
     } catch (e) {}
   }
 
+  /* ═══════════════ v2.0 · 💼 Business 140 · 😂 Humor 300 · 🔄 Literal 200 · 🎧 Hands-free · 🎙️ Voice search · 🎟️ Klook affiliate ═══════════════
+     Lazy datasets (loaded the first time a tab or 🔍 Search needs them, never on initial load):
+       data-patterns-ext2k.js (window.MALPOP_ZH_PATTERNS_EXT · +2,000 patterns → 3,000)
+       data-business-140.js (window.MALPOP_ZH_BUSINESS · 140 lines · 20 SAMPLE)
+       data-humor-300.js (window.MALPOP_ZH_HUMOR · 300 lines · 30 SAMPLE)
+       data-literal-200.js (window.MALPOP_ZH_LITERAL · 200 pairs · 20 SAMPLE)
+     data-rizz-200.js (window.MALPOP_ZH_RIZZ_PACKS · +170 lines → Love & Rizz 200) is loaded eagerly. */
+  var PAT_EXT_TOTAL = 2000;
+  var KLOOK_URL = 'https://saleinfo.co.kr/rO5HgH';
+  var BZ = null, HM = null, LT = null;
+  var bizReady = false, bizLoading = false, bizWaiters = [];
+  var humReady = false, humLoading = false, humWaiters = [];
+  var litReady = false, litLoading = false, litWaiters = [];
+  var patExtLoading = false, patExtWaiters = [];
+  var BIZ_CATS = ['email', 'meeting', 'schedule', 'negotiation', 'titles'];
+  var BIZ_ICONS = { email: '✉️', meeting: '📊', schedule: '📅', negotiation: '🤝', titles: '👔' };
+  var HUM_CATS = ['softno', 'irony', 'banter', 'kuuki', 'idiom', 'social'];
+  var HUM_ICONS = { softno: '🙅', irony: '🙃', banter: '😂', kuuki: '👀', idiom: '💬', social: '🍻' };
+  var LIT_CATS = ['grammar', 'honorific', 'wordorder', 'vocab', 'idiom'];
+  var LIT_ICONS = { grammar: '🧩', honorific: '🎩', wordorder: '🔀', vocab: '📝', idiom: '💬' };
+  var bizFilter = 'all', humFilter = 'all', litFilter = 'all';
+  var PARITY_PAGE = 12;
+  var PAT_PAGE = 12;
+  var bizShown = PARITY_PAGE, humShown = PARITY_PAGE, litShown = PARITY_PAGE;
+
+  function gsInvalidate() {
+    gsCache = null;
+    var m = $('#gSearchModal');
+    if (m && !m.hidden && state.gsQuery) gsRender();
+  }
+  function loadLazyScript(src, onload, onerror) {
+    var sc = document.createElement('script');
+    sc.src = src; sc.async = true; sc.onload = onload; sc.onerror = onerror;
+    document.head.appendChild(sc);
+  }
+  function ensurePatExt(cb) {
+    if (window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items) { if (cb) cb(); return; }
+    if (cb) patExtWaiters.push(cb);
+    if (patExtLoading) return;
+    patExtLoading = true;
+    loadLazyScript('data-patterns-ext2k.js', function () {
+      patExtLoading = false; patCache = null;
+      var ws = patExtWaiters; patExtWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[pat-ext]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:pat-ext-ready'));
+    }, function () { patExtLoading = false; console.error('MalPop Chinese: data-patterns-ext2k.js failed to load'); });
+  }
+  function ensureBusiness(cb) {
+    if (bizReady) { if (cb) cb(); return; }
+    if (cb) bizWaiters.push(cb);
+    if (bizLoading) return;
+    bizLoading = true;
+    loadLazyScript('data-business-140.js', function () {
+      bizLoading = false; BZ = window.MALPOP_ZH_BUSINESS; bizReady = true;
+      var ws = bizWaiters; bizWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[business]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:business-ready'));
+    }, function () { bizLoading = false; console.error('MalPop Chinese: data-business-140.js failed to load'); });
+  }
+  function ensureHumor(cb) {
+    if (humReady) { if (cb) cb(); return; }
+    if (cb) humWaiters.push(cb);
+    if (humLoading) return;
+    humLoading = true;
+    loadLazyScript('data-humor-300.js', function () {
+      humLoading = false; HM = window.MALPOP_ZH_HUMOR; humReady = true;
+      var ws = humWaiters; humWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[humor]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:humor-ready'));
+    }, function () { humLoading = false; console.error('MalPop Chinese: data-humor-300.js failed to load'); });
+  }
+  function ensureLiteral(cb) {
+    if (litReady) { if (cb) cb(); return; }
+    if (cb) litWaiters.push(cb);
+    if (litLoading) return;
+    litLoading = true;
+    loadLazyScript('data-literal-200.js', function () {
+      litLoading = false; LT = window.MALPOP_ZH_LITERAL; litReady = true;
+      var ws = litWaiters; litWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[literal]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:literal-ready'));
+    }, function () { litLoading = false; console.error('MalPop Chinese: data-literal-200.js failed to load'); });
+  }
+
+  /* ── 🔖 Bookmarks (this browser only · localStorage malpop_zh_bookmarks_v1) ── */
+  var bmSet = null;
+  function readBookmarks() {
+    if (bmSet) return bmSet;
+    var arr = [];
+    try { arr = JSON.parse(store.get(LS.bm) || '[]') || []; } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    bmSet = {};
+    arr.forEach(function (k) { if (typeof k === 'string' && k) bmSet[k] = true; });
+    return bmSet;
+  }
+  function saveBookmarks() { store.set(LS.bm, JSON.stringify(Object.keys(readBookmarks()))); }
+  function bmHas(key) { return !!readBookmarks()[key]; }
+  function refreshBmButtons() {
+    $$('[data-bm]').forEach(function (b) {
+      var on = bmHas(b.getAttribute('data-bm'));
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? t('pBmOn') : t('pBmAdd');
+    });
+  }
+  function toggleBookmark(key) {
+    var s = readBookmarks();
+    if (s[key]) { delete s[key]; saveBookmarks(); refreshBmButtons(); showToast(t('pBmToastOff')); return false; }
+    s[key] = true; saveBookmarks(); refreshBmButtons(); showToast(t('pBmToast')); questStep('save'); return true;
+  }
+
+  function bizList() { return (BZ && BZ.items) ? BZ.items : []; }
+  function humList() { return (HM && HM.items) ? HM.items : []; }
+  function litList() { return (LT && LT.items) ? LT.items : []; }
+  function bizCatLabel(cid) { return (BIZ_ICONS[cid] || '💼') + ' ' + t('bizCat_' + cid); }
+  function humCatLabel(cid) { return (HUM_ICONS[cid] || '😂') + ' ' + t('humCat_' + cid); }
+  function litCatLabel(cid) { return (LIT_ICONS[cid] || '🔄') + ' ' + t('litCat_' + cid); }
+  function parityCount(tplKey, n) { return String(t(tplKey) || '{n}').replace('{n}', n); }
+  function parityNum(it) { return '#' + String(it.id || '').split('-')[1]; }
+  function parityProNoteHTML(reason, tKey, sKey) {
+    return '<button class="tone-pro-btn parity-pro-btn" type="button" data-pro-open="' + esc(reason) + '">' +
+      '<span class="tpb-ico" aria-hidden="true">👑</span>' +
+      '<span class="tpb-txt"><b>' + esc(t(tKey)) + '</b><small>' + esc(t(sKey)) + '</small></span>' +
+      '<span class="lock-arrow" aria-hidden="true">›</span>' +
+    '</button>';
+  }
+  function parityActsHTML(zh, key) {
+    var on = bmHas(key);
+    var p = String(key).split(':');
+    return '<div class="actions parity-acts">' +
+      '<button class="act act-primary parity-listen" type="button" data-speak="' + esc(zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">' + esc(t('pListen')) + '</button>' +
+      '<button class="act act-soft parity-slow" type="button" data-speak="' + esc(zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">' + esc(t('pSlow')) + '</button>' +
+      '<button class="act act-soft parity-loop" type="button" data-loop3="' + esc(zh) + '" aria-label="' + esc(t('pLoopAria')) + '">' + esc(t('pLoop')) + '</button>' +
+      '<button class="act parity-bm' + (on ? ' is-on' : '') + '" type="button" data-bm="' + esc(key) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t('pBmAria')) + '">' + esc(on ? t('pBmOn') : t('pBmAdd')) + '</button>' +
+      srsBtnHtml(p[0], p[1]) +
+    '</div>';
+  }
+
+  /* ── 💼 Business Chinese 140 ── */
+  function bizFiltered() { return bizList().filter(function (it) { return bizFilter === 'all' || it.cat === bizFilter; }); }
+  function bizPillsHTML() {
+    var list = bizList();
+    var html = '<button class="pill' + (bizFilter === 'all' ? ' is-active' : '') + '" type="button" data-biz-cat="all">' + esc(fmt('survAll', { n: list.length })) + '</button>';
+    BIZ_CATS.forEach(function (cid) {
+      var n = 0; for (var i = 0; i < list.length; i++) if (list[i].cat === cid) n++;
+      html += '<button class="pill' + (bizFilter === cid ? ' is-active' : '') + '" type="button" data-biz-cat="' + cid + '">' + esc(bizCatLabel(cid)) + ' · ' + n + '</button>';
+    });
+    return html;
+  }
+  function bizCardHTML(it) {
+    var unlocked = it.tier === 'sample' || isPro();
+    var top = '<div class="card-top">' +
+      '<span class="chip pat-num">' + esc(parityNum(it)) + '</span>' +
+      '<span class="chip sit-chip">' + esc(bizCatLabel(it.cat)) + '</span>' +
+      (unlocked ? (it.tier === 'sample' && !isPro() ? '<span class="pc-sample parity-sample">' + esc(t('pSample')) + '</span>' : '') : '<span class="pro-badge">👑 PRO</span>') +
+    '</div>';
+    if (!unlocked) {
+      return '<article class="card parity-card biz-card is-locked" data-biz-id="' + esc(it.id) + '" data-pro-open="business" role="button" tabindex="0" aria-label="' + esc(it.zh + ' — ' + t('bizLockAria')) + '">' +
+        top +
+        '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
+        '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+        '<p class="parity-en" lang="en" translate="no">' + esc(it.en) + '</p>' +
+        '<button class="lock-row" type="button" data-pro-open="business"><span>' + esc(t('bizLockAria')) + '</span><span class="lock-arrow" aria-hidden="true">›</span></button>' +
+      '</article>';
+    }
+    return '<article class="card parity-card biz-card" data-biz-id="' + esc(it.id) + '">' +
+      top +
+      '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
+      '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+      '<p class="parity-en" lang="en" translate="no">' + esc(it.en) + '</p>' +
+      '<div class="tip-box parity-tip"><span class="tip-tag">' + esc(t('bizTipTag')) + '</span><p lang="en" translate="no">' + esc(it.tip) + '</p></div>' +
+      parityActsHTML(it.zh, 'business:' + it.id) +
+    '</article>';
+  }
+  function renderBusiness() {
+    if (!bizReady) return;
+    var items = bizFiltered();
+    var list = $('#bizList'); if (!list) return;
+    var host = $('#bizPills'); if (host) host.innerHTML = bizPillsHTML();
+    var cnt = $('#bizCount'); if (cnt) cnt.textContent = parityCount('bizCountTpl', items.length);
+    var hint = $('#bizMetaHint'); if (hint) hint.textContent = isPro() ? t('bizMetaPro') : t('bizMetaHint');
+    var dn = $('#bizDataNote'); if (dn) dn.hidden = (state.lang === 'en');
+    var pn = $('#bizProNote');
+    if (pn) { if (isPro()) { pn.hidden = true; pn.innerHTML = ''; } else { pn.hidden = false; pn.innerHTML = parityProNoteHTML('business', 'bizProNoteT', 'bizProNoteS'); } }
+    var show = items.slice(0, bizShown);
+    list.innerHTML = show.map(bizCardHTML).join('');
+    var more = $('#bizMore');
+    if (more) { var left = items.length - show.length; if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); } else more.hidden = true; }
+    var em = $('#bizEmpty'); if (em) em.hidden = items.length > 0;
+  }
+
+  /* ── 😂 Humor & Hidden Meaning 300 ── */
+  function humFiltered() { return humList().filter(function (it) { return humFilter === 'all' || it.cat === humFilter; }); }
+  function humPillsHTML() {
+    var list = humList();
+    var html = '<button class="pill' + (humFilter === 'all' ? ' is-active' : '') + '" type="button" data-hum-cat="all">' + esc(fmt('survAll', { n: list.length })) + '</button>';
+    HUM_CATS.forEach(function (cid) {
+      var n = 0; for (var i = 0; i < list.length; i++) if (list[i].cat === cid) n++;
+      html += '<button class="pill' + (humFilter === cid ? ' is-active' : '') + '" type="button" data-hum-cat="' + cid + '">' + esc(humCatLabel(cid)) + ' · ' + n + '</button>';
+    });
+    return html;
+  }
+  function humCardHTML(it) {
+    var unlocked = it.tier === 'sample' || isPro();
+    var top = '<div class="card-top">' +
+      '<span class="chip pat-num">' + esc(parityNum(it)) + '</span>' +
+      '<span class="chip sit-chip">' + esc(humCatLabel(it.cat)) + '</span>' +
+      (unlocked ? (it.tier === 'sample' && !isPro() ? '<span class="pc-sample parity-sample">' + esc(t('pSample')) + '</span>' : '') : '<span class="pro-badge">👑 PRO</span>') +
+    '</div>';
+    var head = '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
+      '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>';
+    var surface = '<div class="hm-box hm-surface"><span class="hm-tag">' + esc(t('humSurfaceTag')) + '</span><p lang="en" translate="no">' + esc(it.literal) + '</p></div>';
+    if (!unlocked) {
+      return '<article class="card parity-card hum-card is-locked" data-hum-id="' + esc(it.id) + '" data-pro-open="humor" role="button" tabindex="0" aria-label="' + esc(it.zh + ' — ' + t('humLockAria')) + '">' +
+        top + head + surface +
+        '<div class="hm-box hm-real is-blurred" aria-hidden="true"><span class="hm-tag">' + esc(t('humRealTag')) + '</span><p lang="en" translate="no">' + esc(it.en) + '</p></div>' +
+        '<button class="lock-row" type="button" data-pro-open="humor"><span>' + esc(t('humLockAria')) + '</span><span class="lock-arrow" aria-hidden="true">›</span></button>' +
+      '</article>';
+    }
+    return '<article class="card parity-card hum-card" data-hum-id="' + esc(it.id) + '">' +
+      top + head + surface +
+      '<div class="hm-box hm-real"><span class="hm-tag">' + esc(t('humRealTag')) + '</span><p lang="en" translate="no">' + esc(it.en) + '</p></div>' +
+      '<div class="hm-box hm-nunchi"><span class="hm-tag">' + esc(t('humNunchiTag')) + '</span><p lang="en" translate="no">' + esc(it.nunchi) + '</p></div>' +
+      parityActsHTML(it.zh, 'humor:' + it.id) +
+    '</article>';
+  }
+  function renderHumor() {
+    if (!humReady) return;
+    var items = humFiltered();
+    var list = $('#humList'); if (!list) return;
+    var host = $('#humPills'); if (host) host.innerHTML = humPillsHTML();
+    var cnt = $('#humCount'); if (cnt) cnt.textContent = parityCount('humCountTpl', items.length);
+    var hint = $('#humMetaHint'); if (hint) hint.textContent = isPro() ? t('humMetaPro') : t('humMetaHint');
+    var dn = $('#humDataNote'); if (dn) dn.hidden = (state.lang === 'en');
+    var pn = $('#humProNote');
+    if (pn) { if (isPro()) { pn.hidden = true; pn.innerHTML = ''; } else { pn.hidden = false; pn.innerHTML = parityProNoteHTML('humor', 'humProNoteT', 'humProNoteS'); } }
+    var show = items.slice(0, humShown);
+    list.innerHTML = show.map(humCardHTML).join('');
+    var more = $('#humMore');
+    if (more) { var left = items.length - show.length; if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); } else more.hidden = true; }
+    var em = $('#humEmpty'); if (em) em.hidden = items.length > 0;
+  }
+
+  /* ── 🔄 Literal vs Natural 200 ── */
+  function litFiltered() { return litList().filter(function (it) { return litFilter === 'all' || it.cat === litFilter; }); }
+  function litPillsHTML() {
+    var list = litList();
+    var html = '<button class="pill' + (litFilter === 'all' ? ' is-active' : '') + '" type="button" data-lit-cat="all">' + esc(fmt('survAll', { n: list.length })) + '</button>';
+    LIT_CATS.forEach(function (cid) {
+      var n = 0; for (var i = 0; i < list.length; i++) if (list[i].cat === cid) n++;
+      html += '<button class="pill' + (litFilter === cid ? ' is-active' : '') + '" type="button" data-lit-cat="' + cid + '">' + esc(litCatLabel(cid)) + ' · ' + n + '</button>';
+    });
+    return html;
+  }
+  function litCardHTML(it) {
+    var unlocked = it.tier === 'sample' || isPro();
+    var top = '<div class="card-top">' +
+      '<span class="chip pat-num">' + esc(parityNum(it)) + '</span>' +
+      '<span class="chip sit-chip">' + esc(litCatLabel(it.cat)) + '</span>' +
+      (unlocked ? (it.tier === 'sample' && !isPro() ? '<span class="pc-sample parity-sample">' + esc(t('pSample')) + '</span>' : '') : '<span class="pro-badge">👑 PRO</span>') +
+    '</div>';
+    var wrong = '<div class="lit-row lit-wrong"><span class="lit-tag">' + esc(t('litWrongTag')) + '</span>' +
+      '<p class="lit-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.wrong) + '</p>' +
+      '<p class="lit-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.wrongPinyin) + '</p></div>';
+    if (!unlocked) {
+      return '<article class="card parity-card lit-card is-locked" data-lit-id="' + esc(it.id) + '" data-pro-open="literal" role="button" tabindex="0" aria-label="' + esc(it.wrong + ' — ' + t('litLockAria')) + '">' +
+        top + wrong +
+        '<div class="lit-row lit-right is-blurred" aria-hidden="true"><span class="lit-tag">' + esc(t('litRightTag')) + '</span>' +
+          '<p class="lit-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</p>' +
+          '<p class="lit-en" lang="en" translate="no">' + esc(it.en) + '</p></div>' +
+        '<button class="lock-row" type="button" data-pro-open="literal"><span>' + esc(t('litLockAria')) + '</span><span class="lock-arrow" aria-hidden="true">›</span></button>' +
+      '</article>';
+    }
+    return '<article class="card parity-card lit-card" data-lit-id="' + esc(it.id) + '">' +
+      top + wrong +
+      '<div class="lit-arrow" aria-hidden="true">↓</div>' +
+      '<div class="lit-row lit-right"><span class="lit-tag">' + esc(t('litRightTag')) + '</span>' +
+        '<p class="lit-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</p>' +
+        '<p class="lit-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+        '<p class="lit-en" lang="en" translate="no">' + esc(it.en) + '</p></div>' +
+      '<div class="tip-box parity-tip"><span class="tip-tag">' + esc(t('litWhyTag')) + '</span><p lang="en" translate="no">' + esc(it.why) + '</p></div>' +
+      parityActsHTML(it.zh, 'literal:' + it.id) +
+    '</article>';
+  }
+  function renderLiteral() {
+    if (!litReady) return;
+    var items = litFiltered();
+    var list = $('#litList'); if (!list) return;
+    var host = $('#litPills'); if (host) host.innerHTML = litPillsHTML();
+    var cnt = $('#litCount'); if (cnt) cnt.textContent = parityCount('litCountTpl', items.length);
+    var hint = $('#litMetaHint'); if (hint) hint.textContent = isPro() ? t('litMetaPro') : t('litMetaHint');
+    var dn = $('#litDataNote'); if (dn) dn.hidden = (state.lang === 'en');
+    var pn = $('#litProNote');
+    if (pn) { if (isPro()) { pn.hidden = true; pn.innerHTML = ''; } else { pn.hidden = false; pn.innerHTML = parityProNoteHTML('literal', 'litProNoteT', 'litProNoteS'); } }
+    var show = items.slice(0, litShown);
+    list.innerHTML = show.map(litCardHTML).join('');
+    var more = $('#litMore');
+    if (more) { var left = items.length - show.length; if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); } else more.hidden = true; }
+    var em = $('#litEmpty'); if (em) em.hidden = items.length > 0;
+  }
+
+  /* ── 🎧 Hands-free continuous listening (zero-cost TTS · Pro unlimited · non-Pro 3-sentence preview) ──
+     Each sentence: Chinese 1.0x → 0.8 s rest → meaning → 0.8 s rest → Chinese 0.8x → next.
+     Mini player (fixed, bottom): ⏮ prev · ▶/⏸ play-pause · ⏭ next · speed · ✕ close. */
+  var HF_REST = 800;
+  var HF_TRIAL = 3;
+  var HF_MEAN_LANG = { en: 'en-US', ko: 'ko-KR', ja: 'ja-JP', es: 'es-ES' };
+  var hf = { active: false, playing: false, queue: [], idx: 0, step: 0, token: 0, baseRate: 1, source: '', done: 0, timer: null, ttsOk: null };
+
+  function hfSupported() { return ('speechSynthesis' in window) && typeof window.SpeechSynthesisUtterance === 'function'; }
+  function hfRate() { return hf.baseRate; }
+  function hfQueueFor(src) {
+    var out = [];
+    function unlocked(it) { return it.tier === 'sample' || isPro(); }
+    if (src === 'patterns') {
+      patFiltered().forEach(function (it) {
+        if (!unlocked(it)) return;
+        var e0 = (it.ex && it.ex[0]) || { h: it.formula, p: it.pinyin, t: it.nuance };
+        out.push({ zh: e0.h, py: e0.p, mean: pick(e0.t) || it.formula });
+      });
+    } else if (src === 'vocab') {
+      vocFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: pick(it.t) }); });
+    } else if (src === 'survival') {
+      survFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.hanzi, py: it.pinyin, mean: pick(it.t) }); });
+    } else if (src === 'business') {
+      bizFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: it.en }); });
+    } else if (src === 'humor') {
+      humFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: it.en }); });
+    } else if (src === 'literal') {
+      litFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: it.en }); });
+    } else if (src === 'rizz') {
+      rizzFiltered().forEach(function (it) { if (unlocked(it)) out.push({ zh: it.zh, py: it.pinyin, mean: pick(it.t) }); });
+    }
+    return out;
+  }
+  function hfMeanLang() {
+    if (state.lang === 'ko') return 'ko-KR';
+    if (state.lang === 'ja') return 'ja-JP';
+    if (state.lang === 'es') return 'es-ES';
+    return 'en-US';
+  }
+  function hfSpeak(text, rate, lang, onEnd) {
+    var done = false;
+    function fin() { if (done) return; done = true; onEnd(); }
+    try {
+      var u = new window.SpeechSynthesisUtterance(String(text));
+      u.lang = lang; u.rate = rate; u.pitch = 1;
+      if (lang === 'zh-CN') { var v = voiceFor('zh-CN'); if (v) u.voice = v; }
+      u.onend = fin; u.onerror = fin;
+      window.speechSynthesis.speak(u);
+    } catch (e) { window.setTimeout(fin, 80); }
+    var est = Math.min(16000, 900 + String(text).length * 240 / Math.max(0.5, rate));
+    var fb = window.setTimeout(fin, est);
+    return fb;
+  }
+  function hfClearTimer() { if (hf.timer) { window.clearTimeout(hf.timer); hf.timer = null; } }
+  function hfRender() {
+    var bar = $('#hfBar'); if (!bar) return;
+    bar.hidden = !hf.active;
+    document.body.classList.toggle('hf-open', hf.active);
+    if (!hf.active) return;
+    var it = hf.queue[hf.idx];
+    var zhEl = $('#hfZh'), pyEl = $('#hfPy'), meanEl = $('#hfMean'), countEl = $('#hfCount'), stepEl = $('#hfStep');
+    if (zhEl) { zhEl.textContent = it ? it.zh : ''; }
+    if (pyEl) { pyEl.textContent = it ? it.py : ''; }
+    if (meanEl) { meanEl.textContent = it ? (it.mean || '') : ''; }
+    if (countEl) countEl.textContent = fmt('hfCount', { i: Math.min(hf.idx + 1, hf.queue.length), n: hf.queue.length });
+    if (stepEl) stepEl.textContent = t(hf.step === 0 ? 'hfStepZh' : hf.step === 1 ? 'hfStepMeaning' : 'hfStepSlow');
+    var pb = $('#hfPlay');
+    if (pb) { pb.textContent = hf.playing ? '⏸' : '▶'; pb.setAttribute('aria-label', hf.playing ? t('hfPause') : t('hfPlay')); pb.setAttribute('aria-pressed', hf.playing ? 'true' : 'false'); }
+    var sp = $('#hfSpeed'); if (sp) sp.textContent = hf.baseRate.toFixed(1) + 'x';
+    var trial = $('#hfTrial'); if (trial) { trial.hidden = isPro(); trial.textContent = hf.trialNote || t('hfProNote'); }
+    bar.classList.toggle('is-playing', hf.playing);
+  }
+  function hfStopPlayback(silent) {
+    hf.token++;
+    hf.playing = false;
+    hfClearTimer();
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    if (!silent) hfRender();
+  }
+  function hfClose() {
+    hfStopPlayback(true);
+    hf.active = false; hf.queue = []; hf.idx = 0; hf.step = 0;
+    hfRender();
+  }
+  function hfRunStep() {
+    var my = hf.token;
+    if (!hf.playing || my !== hf.token) return;
+    var it = hf.queue[hf.idx];
+    if (!it) { hfClose(); return; }
+    hf.step = hf.step % 3;
+    hfRender();
+    var rest = function (ms) { hf.timer = window.setTimeout(function () { hf.timer = null; if (my === hf.token && hf.playing) hfNextStep(my); }, ms); };
+    if (hf.step === 0) {
+      hfSpeak(it.zh, hf.baseRate, 'zh-CN', function () { if (my === hf.token) rest(HF_REST); });
+      questStep('listen');
+    } else if (hf.step === 1) {
+      hfSpeak(it.mean || '', 1, hfMeanLang(), function () { if (my === hf.token) rest(HF_REST); });
+    } else {
+      hfSpeak(it.zh, Math.max(0.5, hf.baseRate * 0.8), 'zh-CN', function () { if (my === hf.token) rest(400); });
+    }
+  }
+  function hfNextStep(my) {
+    hf.step++;
+    if (hf.step > 2) {
+      hf.step = 0;
+      hf.done++;
+      if (!isPro() && hf.done >= HF_TRIAL) {
+        hfStopPlayback(true);
+        hf.idx = 0; hf.done = HF_TRIAL;
+        hf.trialNote = t('hfTrialEnd');
+        showToast(t('hfTrialEnd'));
+        hfRender();
+        openPro('handsfree');
+        return;
+      }
+      hf.idx++;
+      if (hf.idx >= hf.queue.length) {
+        if (!isPro()) { hfStopPlayback(true); hf.idx = 0; hfRender(); return; }
+        hf.idx = 0;
+      }
+    }
+    hfRunStep();
+  }
+  function hfPlay() {
+    if (!hf.active) return;
+    if (!hfSupported()) { showToast(t('hfUnsupported')); return; }
+    if (hf.playing) { hfStopPlayback(); return; }
+    if (!hf.queue.length) { showToast(t('hfEmpty')); return; }
+    if (!isPro() && hf.done >= HF_TRIAL) { hf.done = 0; hf.idx = 0; hf.step = 0; hf.trialNote = ''; }
+    hf.token++;
+    hf.playing = true;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    hfRunStep();
+  }
+  function hfStart(src) {
+    var q = hfQueueFor(src);
+    if (!q.length) {
+      /* the list may still be on its lazy file (Business · Humor · Natural · Patterns +2,000) — load then start */
+      var waiting = (src === 'business' && !bizReady) || (src === 'humor' && !humReady) || (src === 'literal' && !litReady) ||
+                    (src === 'patterns' && !(window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items));
+      if (waiting) {
+        var again = function () { hfStart(src); };
+        if (src === 'business') ensureBusiness(again);
+        else if (src === 'humor') ensureHumor(again);
+        else if (src === 'literal') ensureLiteral(again);
+        else ensurePatExt(again);
+        return;
+      }
+      showToast(t('hfEmpty')); return;
+    }
+    hfStopPlayback(true);
+    hf.active = true; hf.queue = q; hf.idx = 0; hf.step = 0; hf.done = 0; hf.source = src; hf.trialNote = '';
+    hf.trialNote = isPro() ? '' : t('hfProNote');
+    hfPlay();
+    hfRender();
+  }
+  function hfPrev() { if (!hf.active) return; hf.idx = (hf.idx - 1 + hf.queue.length) % hf.queue.length; hf.step = 0; if (hf.playing) { hf.token++; try { window.speechSynthesis.cancel(); } catch (e) {} hfRunStep(); } hfRender(); }
+  function hfNext() { if (!hf.active) return; hf.idx = (hf.idx + 1) % hf.queue.length; hf.step = 0; if (hf.playing) { hf.token++; try { window.speechSynthesis.cancel(); } catch (e) {} hfRunStep(); } hfRender(); }
+  function hfCycleSpeed() { hf.baseRate = hf.baseRate === 1 ? 0.8 : hf.baseRate === 0.8 ? 1.2 : 1; hfRender(); }
+
+  /* ── 🎙️ Voice search (Web Speech API · Pro only · 10 UI-language locales) ── */
+  var MIC_LOCALE = { en: 'en-US', ko: 'ko-KR', ja: 'ja-JP', es: 'es-ES', vi: 'vi-VN', th: 'th-TH', fr: 'fr-FR', de: 'de-DE', id: 'id-ID', pt: 'pt-BR' };
+  var micRec = null, micOn = false;
+  function micCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function micSupported() { return !!micCtor(); }
+  function micUi() {
+    var b = $('#gMicBtn');
+    if (b) { var pro = isPro(); b.classList.toggle('is-pro', pro); b.classList.toggle('is-live', micOn && pro); b.setAttribute('aria-pressed', (micOn && pro) ? 'true' : 'false'); }
+    var s = $('#gsMicStatus'); if (s) s.hidden = !micOn;
+    var inp = $('#gSearchInput'); if (inp) inp.classList.toggle('is-listening', micOn);
+  }
+  function micStop() {
+    micOn = false;
+    var r = micRec; micRec = null;
+    if (r) { try { r.stop(); } catch (e) {} }
+    micUi();
+  }
+  function micStart() {
+    if (!isPro()) { if (micOn) micStop(); openPro('mic'); micUi(); return; }
+    if (micOn) { micStop(); return; }
+    var SR = micCtor();
+    if (!SR) { showToast(t('micUnsupported')); return; }
+    try {
+      var r = new SR();
+      r.lang = MIC_LOCALE[state.lang] || 'en-US';
+      r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      r.onresult = function (ev) {
+        var txt = '', final = false;
+        for (var i = ev.resultIndex || 0; i < ev.results.length; i++) {
+          txt += ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) final = true;
+        }
+        txt = txt.trim();
+        var inp = $('#gSearchInput');
+        if (inp && txt) { inp.value = txt; state.gsQuery = txt; gsRender(); }
+        if (final) { micOn = false; micUi(); if (txt) showToast(t('micDone')); }
+      };
+      r.onerror = function (ev) {
+        var code = ev && ev.error ? ev.error : '';
+        micOn = false; micRec = null; micUi();
+        showToast(t(code === 'not-allowed' || code === 'service-not-allowed' ? 'micDenied' : 'micError'));
+      };
+      r.onend = function () { if (micOn) { micOn = false; micRec = null; micUi(); } };
+      micRec = r; micOn = true; micUi();
+      r.start();
+    } catch (e) {
+      micOn = false; micRec = null; micUi();
+      showToast(t('micUnsupported'));
+    }
+  }
+
   /* ═══════════════ 🔍 GLOBAL INSTANT SEARCH (all tabs at once) ═══════════════ */
-  var GS_ORDER = ['vocab', 'vibe', 'rizz', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood'];
-  var GS_BADGE = { vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', places: 'gsPlaces', cfood: 'gsCfood' };
-  var GS_TAB = { vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', places: 'places', cfood: 'cfood' };
+  var GS_ORDER = ['vocab', 'vibe', 'rizz', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal'];
+  var GS_BADGE = { vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', places: 'gsPlaces', cfood: 'gsCfood', business: 'seTabBusiness', humor: 'seTabHumor', literal: 'seTabLiteral' };
+  var GS_TAB = { vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', places: 'places', cfood: 'cfood', business: 'business', humor: 'humor', literal: 'literal' };
   var gsCache = null;
   function gs4(o) { return o ? LANGS.map(function (k) { return o[k] || ''; }).join(' ') : ''; }
   function gsIndex() {
@@ -4072,6 +4729,15 @@
       add('cfood', it.id, it.zh, it.pinyin, pick(it.name), it.zh, 'zh-CN',
           gs4(it.name) + ' ' + gs4(it.what) + ' ' + gs4(it.tip) + ' ' + it.order.zh + ' ' + it.order.pinyin + ' ' + gs4(it.order.t) + ' ' + it.check.zh + ' ' + it.check.pinyin + ' ' + gs4(it.check.t));
     });
+    bizList().forEach(function (it) {
+      add('business', it.id, it.zh, it.pinyin, it.en, it.zh, 'zh-CN', it.en + ' ' + it.tip + ' ' + t('bizCat_' + it.cat));
+    });
+    humList().forEach(function (it) {
+      add('humor', it.id, it.zh, it.pinyin, it.en, it.zh, 'zh-CN', it.literal + ' ' + it.en + ' ' + it.nunchi + ' ' + t('humCat_' + it.cat));
+    });
+    litList().forEach(function (it) {
+      add('literal', it.id, it.zh, it.pinyin, it.en, it.zh, 'zh-CN', it.wrong + ' ' + it.wrongPinyin + ' ' + it.en + ' ' + it.why + ' ' + t('litCat_' + it.cat));
+    });
     gsCache = idx;
     return idx;
   }
@@ -4117,6 +4783,10 @@
     if (!m) return;
     m.hidden = false;
     document.body.classList.add('modal-open');
+    ensurePatExt(gsInvalidate);
+    ensureBusiness(gsInvalidate);
+    ensureHumor(gsInvalidate);
+    ensureLiteral(gsInvalidate);
     gsRender();
     var inp = $('#gSearchInput');
     if (inp) { try { inp.focus(); } catch (e) {} }
@@ -4138,16 +4808,24 @@
     else if (key === 'vibe' || key === 'rizz') { state.vibeCat = 'all'; state.vibePage = 1; state.rizzGroup = 'all'; state.rizzPage = 1; }
     else if (key === 'places') { }
     else if (key === 'cfood') { }
+    else if (key === 'business') { bizFilter = 'all'; bizShown = PARITY_PAGE; if (bizReady) renderBusiness(); }
+    else if (key === 'humor') { humFilter = 'all'; humShown = PARITY_PAGE; if (humReady) renderHumor(); }
+    else if (key === 'literal') { litFilter = 'all'; litShown = PARITY_PAGE; if (litReady) renderLiteral(); }
     selectTab(GS_TAB[key] || key);
     window.scrollTo(0, 0);
   }
 
   /* ═══════════════ Pro modal & toast ═══════════════ */
   var proReason = null;
-  var REASON_KEY = { survival: 'proNoteSurvival', dialects: 'proNoteDialects', textbook: 'proNoteTextbook', patterns: 'proNotePatterns', vocab: 'proNoteVocab', vibe: 'proNoteVibe', rizz: 'proNoteRizz', generic: 'proNoteGeneric' };
+  var REASON_KEY = { survival: 'proNoteSurvival', dialects: 'proNoteDialects', textbook: 'proNoteTextbook', patterns: 'proNotePatterns', vocab: 'proNoteVocab', vibe: 'proNoteVibe', rizz: 'proNoteRizz', generic: 'proNoteGeneric', business: 'proNoteBusiness', humor: 'proNoteHumor', literal: 'proNoteLiteral', mic: 'proNoteMic', handsfree: 'proNoteHandsfree' };
   function updateProView() {
     var note = $('#proNote');
-    if (note) note.textContent = t(REASON_KEY[proReason] || 'proNoteGeneric');
+    if (note) {
+      if (proReason === 'business' && BZ) note.textContent = fmt('proNoteBusiness', { biz: BZ.count, bizP: BZ.count - BZ.sampleCount, bizS: BZ.sampleCount });
+      else if (proReason === 'humor' && HM) note.textContent = fmt('proNoteHumor', { hum: HM.count, humP: HM.count - HM.sampleCount, humS: HM.sampleCount });
+      else if (proReason === 'literal' && LT) note.textContent = fmt('proNoteLiteral', { lit: LT.count, litP: LT.count - LT.sampleCount, litS: LT.sampleCount });
+      else note.textContent = t(REASON_KEY[proReason] || 'proNoteGeneric');
+    }
     updateProPill();
   }
   function openPro(reason) {
@@ -4241,6 +4919,13 @@
     if (type === 'vibe') {
       var vb = vbById(id); if (!vb) return null; var L = vb.levels[1] || vb.levels[0];
       return { id: srsKey('vibe', id), type: 'vibe', zh: L.zh, py: L.pinyin, mean: pick(L.t), speak: L.zh, src: '🌡️ Vibe Lab' };
+    }
+    if (type === 'business' || type === 'humor' || type === 'literal') {
+      var arr = type === 'business' ? bizList() : type === 'humor' ? humList() : litList();
+      var f = null; arr.forEach(function (x) { if (x.id === id) f = x; }); if (!f) return null;
+      var ico = type === 'business' ? '💼 ' : type === 'humor' ? '😂 ' : '🔄 ';
+      return { id: srsKey(type, id), type: type, zh: f.zh, py: f.pinyin, mean: f.en, speak: f.zh,
+               src: ico + t(type === 'business' ? 'srcBusiness' : type === 'humor' ? 'srcHumor' : 'srcLiteral') };
     }
     return null;
   }
@@ -4412,6 +5097,7 @@
             '<button class="act act-loop" type="button" data-loop3="' + esc(it.phrase.zh) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
           '</div>' +
         '</div>' +
+        '<div class="pc-links"><a class="pc-link pc-link-klook klook-link" href="' + KLOOK_URL + '" target="_blank" rel="noopener noreferrer sponsored" data-affiliate="klook">🎟️ ' + esc(t('kitKlookBook')) + ' ↗</a></div>' +
       '</article>';
     }).join('');
   }
@@ -4456,6 +5142,7 @@
             '<button class="act act-soft" type="button" data-speak="' + esc(it.check.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
           '</div>' +
         '</div>' +
+        '<div class="pc-links"><a class="pc-link pc-link-klook klook-link" href="' + KLOOK_URL + '" target="_blank" rel="noopener noreferrer sponsored" data-affiliate="klook">🎟️ ' + esc(t('kitKlookBook')) + ' ↗</a></div>' +
       '</article>';
     }).join('');
   }
@@ -4489,6 +5176,39 @@
     // global search button + sheet
     if (tgt.closest('#gSearchBtn')) { openGSearch(); return; }
     if (tgt.closest('#gSearchClose') || tgt.closest('#gSearchBackdrop')) { closeGSearch(); return; }
+    if (tgt.closest('#gMicBtn')) { micStart(); return; }
+
+    // 🔥 Today's 3-Min Course: step jump + action buttons (Vibe Lab · Review · Hands-free)
+    var qgo = tgt.closest('[data-quest-go]');
+    if (qgo) { selectTab(qgo.getAttribute('data-quest-go')); return; }
+    if (tgt.closest('[data-open-srs]')) { selectTab('review'); return; }
+    if (tgt.closest('[data-open-vibelab]')) { state.vibeMode = 'lab'; selectTab('vibe'); return; }
+    if (tgt.closest('[data-hf-open]')) { hfStart(hfDefaultSource()); return; }
+
+    // 🎧 hands-free mini player
+    if (tgt.closest('#hfClose')) { hfClose(); return; }
+    if (tgt.closest('#hfPlay')) { hfPlay(); return; }
+    if (tgt.closest('#hfPrev')) { hfPrev(); return; }
+    if (tgt.closest('#hfNext')) { hfNext(); return; }
+    if (tgt.closest('#hfSpeed')) { hfCycleSpeed(); return; }
+    var hfs = tgt.closest('[data-hf-start]');
+    if (hfs) { hfStart(hfs.getAttribute('data-hf-start')); return; }
+
+    // v2.0 · 💼 Business · 😂 Humor · 🔄 Literal
+    var poc = tgt.closest('[data-pro-open]');
+    if (poc) { openPro(poc.getAttribute('data-pro-open')); return; }
+    var bcp = tgt.closest('[data-biz-cat]');
+    if (bcp) { bizFilter = bcp.getAttribute('data-biz-cat'); bizShown = PARITY_PAGE; renderBusiness(); return; }
+    var hcp = tgt.closest('[data-hum-cat]');
+    if (hcp) { humFilter = hcp.getAttribute('data-hum-cat'); humShown = PARITY_PAGE; renderHumor(); return; }
+    var lcp = tgt.closest('[data-lit-cat]');
+    if (lcp) { litFilter = lcp.getAttribute('data-lit-cat'); litShown = PARITY_PAGE; renderLiteral(); return; }
+    if (tgt.closest('#bizMore')) { bizShown += PARITY_PAGE; renderBusiness(); return; }
+    if (tgt.closest('#humMore')) { humShown += PARITY_PAGE; renderHumor(); return; }
+    if (tgt.closest('#litMore')) { litShown += PARITY_PAGE; renderLiteral(); return; }
+    var bmb = tgt.closest('[data-bm]');
+    if (bmb) { toggleBookmark(bmb.getAttribute('data-bm')); return; }
+    if (tgt.closest('#patMore')) { state.patPage++; renderPatterns(); return; }
     var ggo = tgt.closest('[data-gsearch-go]');
     if (ggo) { gsJump(ggo.getAttribute('data-gsearch-go')); return; }
 
@@ -4592,10 +5312,10 @@
 
     // Patterns level pills
     var pl = tgt.closest('[data-pat-level]');
-    if (pl) { state.patLevel = pl.getAttribute('data-pat-level'); renderPatterns(); return; }
+    if (pl) { state.patLevel = pl.getAttribute('data-pat-level'); state.patPage = 1; renderPatterns(); return; }
     // Patterns search clear
     if (tgt.closest('#patSearchClear')) {
-      state.patQuery = '';
+      state.patQuery = ''; state.patPage = 1;
       var pinp = $('#patSearch'); if (pinp) { pinp.value = ''; pinp.focus(); }
       renderPatterns();
       return;
@@ -4654,6 +5374,9 @@
       else if (state.tab === 'places') renderPlaces();
       else if (state.tab === 'cfood') renderCfood();
       else if (state.tab === 'vibe') renderVibe();
+      else if (state.tab === 'business') renderBusiness();
+      else if (state.tab === 'humor') renderHumor();
+      else if (state.tab === 'literal') renderLiteral();
       return;
     }
     if (tgt.closest('[data-rev-start]')) {
@@ -4740,6 +5463,7 @@
       renderSurv();
     } else if (tgt && tgt.id === 'patSearch') {
       state.patQuery = tgt.value || '';
+      state.patPage = 1;
       renderPatterns();
     }
     if (tgt && tgt.id === 'vocSearch') {
@@ -5078,6 +5802,16 @@
     srsRemove: srsRemove,
     renderReview: renderReview,
     labBuild: labBuild,
-    renderLab: renderLab
+    renderLab: renderLab,
+    /* v2.0 */
+    ensurePatExt: ensurePatExt, ensureBusiness: ensureBusiness, ensureHumor: ensureHumor, ensureLiteral: ensureLiteral,
+    patternsData: patternsData, bizList: bizList, humList: humList, litList: litList,
+    renderBusiness: renderBusiness, renderHumor: renderHumor, renderLiteral: renderLiteral,
+    bmHas: bmHas, toggleBookmark: toggleBookmark, readBookmarks: readBookmarks,
+    hfState: hf, hfStart: hfStart, hfPlay: hfPlay, hfClose: hfClose, hfPrev: hfPrev, hfNext: hfNext, hfCycleSpeed: hfCycleSpeed,
+    micStart: micStart, micStop: micStop, micSupported: micSupported, MIC_LOCALE: MIC_LOCALE,
+    KLOOK_URL: KLOOK_URL,
+    /* v2.0 · 3-Min Course */
+    loadQuest: loadQuest, hfDefaultSource: hfDefaultSource, dialectData: dialectData
   };
 })();

@@ -1,3 +1,26 @@
+# MalPop Chinese v2.0 — web app (cn.malpop.com) · 10 learner UI languages · kr / korean / jp v2.0 parity
+
+## What's new in v2.0 (2026-12-28)
+
+| Area | v2.0 |
+| --- | --- |
+| 🧩 **Core Patterns 3,000** | 1,000 base + **+2,000 extension** (`data-patterns-ext2k.js`, lazy-loaded — 10 categories × 200: greet · cafe · shop · directions · plans · help · request · polite · feelings · love) · all PRO · 1 example each · 4-language slot/nuance/example · 0 duplicates |
+| 💼 **Business Chinese 140** | `data-business-140.js` (lazy) — 5 categories × 28 (email & WeChat · meetings & reports · schedules & refusals · negotiation & requests · titles & etiquette) · 20 SAMPLE / 120 PRO |
+| 😂 **Humor & Hidden Meaning 300** | `data-humor-300.js` (lazy) — 6 categories × 50 (soft refusal · irony · banter · reading the room · idioms · dinners) · surface meaning vs real meaning + reading-the-room point · 30 SAMPLE / 270 PRO |
+| 🔄 **Literal vs Natural 200** | `data-literal-200.js` (lazy) — 5 categories × 40 · ❌ literal → ✅ natural + one-line why · 20 SAMPLE / 180 PRO |
+| 💘 **Love & Rizz 200** | `data-rizz-200.js` (eager) — 5 groups × 40: Cute compliments · Crush & flutter · Flirting · Confession & sincerity · Date & couple · the old 30 lines remapped (cute/smooth → compliment · drama → crush) · 12 SAMPLE · PG only |
+| 🌡️ **Vibe Slider 100** | `data-vibe-pack2.js` (+50 sets → 10 categories × 10) · 10 SAMPLE / 90 PRO · 300 unique levels |
+| 🌏 **Regional & Dialects 200** | `data-dialects-pack2.js` (+40: tw +15 · cantonese +6 · shanghai +5 · beijing +5 · sichuan +5 · dongbei +4) · 35 SAMPLE / 165 PRO |
+| 🎙️ **Voice search (Pro)** | 🔍 Search modal → 🎙️ button · non-Pro sees the 👑 badge and the Pro sheet · Pro: Web Speech API, locale follows the 10 UI languages (`en-US · ko-KR · ja-JP · es-ES · vi-VN · th-TH · fr-FR · de-DE · id-ID · pt-BR`), transcript lands in the search box |
+| 🎧 **Hands-free** | Zero-cost TTS loop: Chinese 1.0x → 0.8 s → meaning → 0.8 s → Chinese 0.8x · bottom mini player (⏮ ▶/⏸ ⏭ speed ✕) · non-Pro 3-sentence preview → Pro sheet · Pro unlimited (loops) |
+| 🎟️ **Klook affiliate** | `https://saleinfo.co.kr/rO5HgH` — Places 30 cards · C-Food 30 cards · Survival banner · `target=_blank rel="noopener noreferrer sponsored" data-affiliate="klook"` · 10-language disclosure (`kitAffiliate`) |
+| 🔥 **Today's 3-Min Course** | Unified with en.malpop.com · korean.malpop.com: title · badges (streak · 🧊 freeze 1 · n / 3 done) · progress bar · 3 steps · buttons **🌡️ Vibe Lab (navy) · 🔁 Review / no reviews due (cream) · 🎧 Hands-free** · 7-day 🔥 flame calendar (weekly freeze bridges one missed day) |
+| 🌐 **Layout** | Language switcher = 5×2 grid on mobile (10 cols on desktop) · 14 tabs in symmetric rows (4-col mobile with Review + Quiz spanning 2 · 7-col desktop) · hero subtitle de-duplicated in all 10 languages (`30 places · 30 C-Food`) |
+| 🔍 **Global search** | 4,800 → **7,700** items (vocab 3,000 · vibe 100 · rizz 200 · patterns 3,000 · survival 400 · dialects 200 · textbook 100 · places 30 · cfood 30 · business 140 · humor 300 · literal 200) |
+| ✅ **QA** | `python3 qa/verify_v2.py` — 89 checks (data · lazy loading · cards · Pro gating · mic · hands-free · Klook · 3-Min Course · grid · 10 languages · banned words · overflow) |
+
+---
+
 # MalPop Chinese v1.4 — web app (cn.malpop.com) · 10 learner UI languages · 🚨 emergency tel: bar · 🖼️ 9:16 travel wallpaper
 
 Standalone, mobile-first Mandarin Chinese-learning web app built by Onvia Trading Inc. (MalPop).
@@ -5,7 +28,7 @@ Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — 
 served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v1.4 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
+> Status: **v2.0 LIVE** — https://cn.malpop.com/ · GitHub Pages (`main` branch, `/` root) · HTTPS enforced (Let's Encrypt) · repo https://github.com/yguyakorea-netizen/malpop-chinese-web
 > v1.4 mascot: 3D **바오팝 (Baopop)** holding a mini Chinese flag — `downloads/malpop-3d-handflag-china-2026-12-28.png` → logo / hero card / favicon / apple-touch-icon / PWA icons / OG card.
 
 ## What's inside (v1.4)
