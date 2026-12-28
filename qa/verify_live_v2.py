@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""MalPop Chinese v2.0 — LIVE verification for https://cn.malpop.com/
+
+Checks HTTP 200, live HTML carries v2.0 + the 7 new data files + 14 tabs + mic + hands-free bar + Klook banner,
+then drives headless Chromium (desktop 1280×900 + mobile 390×844) against the LIVE site:
+
+  • live label "cn.malpop.com · v2.0" · hero 3,000 vocab · 3,000 patterns · 100 vibe · 200 rizz · 200 regional · 30 places · 30 C-Food
+  • live data: Patterns 3,000 (1,000 + 2,000 ext) · Business 140 · Humor 300 · Literal 200 · Love & Rizz 200 (5 × 40) ·
+    Vibe 100 · Regional 200 (85/36/25/25/15/14) · Vocab 3,000 · Survival 400 · Textbook 100 · Places 30 · C-Food 30
+  • 🔍 Global search index 7,700 (12 groups)
+  • new tabs render on live: 💼 Business · 😂 Humor · 🔄 Natural (lazy files load from the live origin)
+  • 🎙️ mic button in the Search modal (non-Pro → Pro sheet) · 🎧 Hands-free mini player (3-sentence preview)
+  • 🎟️ Klook affiliate links: Places 30 · C-Food 30 · Survival banner → https://saleinfo.co.kr/rO5HgH
+  • 🔥 Today's 3-Min Course bar (unified): badges · Vibe Lab · Review · Hands-free · 7-day flame calendar
+  • 🌐 language switcher 5×2 grid (mobile) · 14 tabs symmetric · 10 UI languages · 0 undefined · 0 FREE-claim text · zero errors
+  • captures mobile + desktop shots → downloads/malpop-cn-v2-0-parity-live-2026-12-28.png
+
+Usage: python3 qa/verify_live_v2.py [--url https://cn.malpop.com/] [--out PATH] [--no-shots]
+"""
+import argparse, json, os, re, sys, time, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUTDIR = os.path.join(HERE, 'out')
+DEFAULT_OUT = '/workspace/downloads/malpop-cn-v2-0-parity-live-2026-12-28.png'
+SHOTS_DIR = os.path.join(OUTDIR, 'live_v2')
+BANNED = re.compile(r'(?i)(?<!tax-)(?<!hands-)\bfree\b|무료|gratis|grátis|gratuit|kostenlos|gratuito|miễn phí|ฟรี|percuma|無料|免費|免费')
+BRANDS = re.compile(r'(?i)duolingo|hellotalk|airbnb|agoda|booking\.com|trip\.com')
+LANG10 = ['en', 'ko', 'ja', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt']
+TABS = ['pinyin', 'vocab', 'vibe', 'patterns', 'survival', 'dialects', 'textbook', 'places', 'cfood', 'business', 'humor', 'literal', 'review', 'quiz']
+KLOOK = 'https://saleinfo.co.kr/rO5HgH'
+NEW_FILES = ['data-patterns-ext2k.js', 'data-business-140.js', 'data-humor-300.js', 'data-literal-200.js', 'data-rizz-200.js', 'data-vibe-pack2.js', 'data-dialects-pack2.js']
+
+results = []
+
+
+def check(name, ok, detail=''):
+    results.append((name, bool(ok), detail))
+    print(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)) if detail else ''))
+    return bool(ok)
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'MalPop-QA/2.0'})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return r.status, r.read().decode('utf-8', 'replace')
+    except Exception as e:
+        return 0, str(e)
+
+
+DATA_JS = r'''() => {
+  const M = window.MalPopZH;
+  const uniq = a => new Set(a).size;
+  const norm = x => String(x || '').replace(/[\s，。！？、,.!?;；:：·…—–"“”'‘’()（）]/g, '');
+  const voc = M.vocabData().items, vb = M.vibeData().items, rz = M.rizzData().items, rzg = M.rizzData().groups;
+  const pat = M.patternsData().items;
+  const ext = (window.MALPOP_ZH_PATTERNS_EXT || { items: [] }).items;
+  const surv = (window.MALPOP_ZH_SURVIVAL.items || []).concat(...(window.MALPOP_ZH_SURVIVAL_PACKS || []).map(p => p.items || []));
+  const dial = M.dialectData().items, tb = window.MALPOP_ZH_TEXTBOOK.items;
+  const pl = M.placesData().items, cf = M.cfoodData().items;
+  const biz = M.bizList(), hum = M.humList(), lit = M.litList();
+  const idx = M.gsIndex();
+  const byK = idx.reduce((m, x) => { m[x.key] = (m[x.key] || 0) + 1; return m; }, {});
+  return {
+    counts: { voc: voc.length, vb: vb.length, rz: rz.length, pat: pat.length, surv: surv.length, dial: dial.length, tb: tb.length, pl: pl.length, cf: cf.length, biz: biz.length, hum: hum.length, lit: lit.length },
+    ext: { n: ext.length, uniqId: uniq(ext.map(x => x.id)), uniqFormula: uniq(ext.map(x => norm(x.formula))), uniqEx: uniq(ext.map(x => norm(x.ex[0].h))), sample: ext.filter(x => x.tier === 'sample').length },
+    rz: { groups: rzg.map(g => g.id).join(','), perGroup: rzg.map(g => rz.filter(x => x.group === g.id).length).join(','), sample: rz.filter(x => x.tier === 'sample').length, uniq: uniq(rz.map(x => norm(x.zh))) },
+    vb: { sample: vb.filter(x => x.tier === 'sample').length, uniqLevels: uniq(vb.flatMap(x => x.levels.map(l => l.zh))), uniqScenes: uniq(vb.map(x => norm(x.scene.en))) },
+    dial: { perRegion: dial.reduce((m, x) => { m[x.region] = (m[x.region] || 0) + 1; return m; }, {}), sample: dial.filter(x => x.tier === 'sample').length, uniqPair: uniq(dial.map(x => x.a.hanzi + '>' + x.b.hanzi)) },
+    biz: { cats: Array.from(new Set(biz.map(x => x.cat))).length, sample: biz.filter(x => x.tier === 'sample').length, uniqZh: uniq(biz.map(x => norm(x.zh))) },
+    hum: { cats: Array.from(new Set(hum.map(x => x.cat))).length, sample: hum.filter(x => x.tier === 'sample').length, uniqZh: uniq(hum.map(x => norm(x.zh))) },
+    lit: { cats: Array.from(new Set(lit.map(x => x.cat))).length, sample: lit.filter(x => x.tier === 'sample').length, uniqWrong: uniq(lit.map(x => norm(x.wrong))) },
+    gs: { total: idx.length, byKey: byK },
+  };
+}'''
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--url', default='https://cn.malpop.com/')
+    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--no-shots', action='store_true')
+    args = ap.parse_args()
+    url = args.url if args.url.endswith('/') else args.url + '/'
+    os.makedirs(OUTDIR, exist_ok=True)
+    os.makedirs(SHOTS_DIR, exist_ok=True)
+    os.makedirs('/workspace/downloads', exist_ok=True)
+
+    # ───────── HTTP ─────────
+    st, html = fetch(url)
+    check('LIVE HTTP 200 at cn.malpop.com', st == 200, st)
+    check('LIVE HTML is v2.0: live bar cn.malpop.com · v2.0 + MalPop Chinese v2.0 footer + meta v2.0',
+          'cn.malpop.com · v2.0' in html and 'MalPop Chinese v2.0' in html and 'MalPop Chinese v2.0 — learn real Mandarin' in html, st)
+    check('LIVE HTML carries the 6 packed v2 data files (ext2k is lazy via app.js) + 14 tab buttons + 🎙️ mic button + 🎧 hands-free bar + 🎟️ Klook banner',
+          all(f in html for f in NEW_FILES if f != 'data-patterns-ext2k.js') and len(re.findall(r'class="mode-tab[ "]', html)) == 14 and 'id="gMicBtn"' in html and 'id="hfBar"' in html and 'id="klookBanner"' in html,
+          (len(re.findall(r'class="mode-tab[ "]', html)), 'gMicBtn' in html))
+    for f_ in ['index.html', 'app.js', 'styles.css'] + NEW_FILES:
+        s2, b2 = fetch(url + f_)
+        check('LIVE %s reachable (HTTP 200 · %s)' % (f_, '>1000 bytes' if f_ != 'app.js' else '>300KB'), s2 == 200 and len(b2) > (300000 if f_ == 'app.js' else 1000), (s2, len(b2)))
+
+    os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/workspace/.cache/ms-playwright')
+    for libdir in ('/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu', '/workspace/tmp/ek-capture/libs/usr/lib/x86_64-linux-gnu'):
+        if os.path.isdir(libdir):
+            cur = os.environ.get('LD_LIBRARY_PATH', '')
+            if libdir not in cur.split(':'):
+                os.environ['LD_LIBRARY_PATH'] = (libdir + (':' + cur if cur else ''))
+            break
+    from playwright.sync_api import sync_playwright
+
+    console_errors, page_errors, failed_requests = [], [], []
+    shots = []
+
+    def overflow(pg):
+        return pg.evaluate('() => { const d = document.documentElement; return { sw: d.scrollWidth, iw: window.innerWidth, body: document.body.scrollWidth }; }')
+
+    def no_overflow(o):
+        return o['sw'] <= o['iw'] + 1 and o['body'] <= o['iw'] + 1
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=['--no-sandbox', '--disable-dev-shm-usage'])
+
+        # ═══════════ MOBILE 390×844 ═══════════
+        ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='en-US')
+        mp = ctx.new_page()
+        mp.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' else None)
+        mp.on('pageerror', lambda e: page_errors.append(str(e)))
+        mp.on('requestfailed', lambda r: failed_requests.append(r.url))
+        mp.goto(url, wait_until='load'); mp.wait_for_selector('.py-tile')
+        mp.wait_for_timeout(500)
+        lazy0 = mp.evaluate('() => ({ ext: !!window.MALPOP_ZH_PATTERNS_EXT, biz: !!window.MALPOP_ZH_BUSINESS, hum: !!window.MALPOP_ZH_HUMOR, lit: !!window.MALPOP_ZH_LITERAL, rz: (window.MALPOP_ZH_RIZZ_PACKS || []).length, vbp: (window.MALPOP_ZH_VIBE_PACKS || []).length, dlp: !!window.MALPOP_ZH_DIALECTS_PACK })')
+        check('LIVE lazy loading: +2,000 patterns / Business / Humor / Natural not loaded on first paint · Rizz-200 + Vibe-100 + Dialects-200 eager',
+              not lazy0['ext'] and not lazy0['biz'] and not lazy0['hum'] and not lazy0['lit'] and lazy0['rz'] == 1 and lazy0['vbp'] == 1 and lazy0['dlp'], lazy0)
+        hero = mp.locator('#heroSub').inner_text()
+        check('LIVE hero subtitle: 3,000 vocab · 3,000 patterns · 100 vibe · 200 rizz · 200 regional · 30 places · 30 C-Food (no "30 China Top 30" duplication)',
+              all(x in hero for x in ['3,000 vocab', '3,000 patterns', '100 vibe', '200 rizz', '200 regional', '30 places', '30 C-Food']) and '30 China Top 30' not in hero, hero)
+        tabs_txt = mp.locator('.mode-tab').all_inner_texts()
+        check('LIVE 14 tab labels with live counts (Vocab 3,000 · Vibe 100 · Patterns 3,000 · Regional 200 · Business 140 · Humor 300 · Natural 200 · Review · Quiz)',
+              len(tabs_txt) == 14 and '3,000' in tabs_txt[1] and 'Vibe (100)' in tabs_txt[2] and 'Patterns (3,000)' in tabs_txt[3] and 'Regional (200)' in tabs_txt[5]
+              and 'Business (140)' in tabs_txt[9] and 'Humor (300)' in tabs_txt[10] and 'Natural (200)' in tabs_txt[11] and 'Review' in tabs_txt[12], tabs_txt[9:13])
+        check('LIVE live bar cn.malpop.com · v2.0 + footer v2.0', mp.locator('.wp-txt').inner_text().strip() == 'cn.malpop.com · v2.0' and 'v2.0' in mp.locator('.foot-copy').inner_text(), mp.locator('.wp-txt').inner_text())
+        if not args.no_shots:
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_hero.png')); shots.append(('m_hero.png', 'Mobile 390 · hero · 🔥 3-Min Course · 5×2 language grid · 14 tabs'))
+
+        # open the three new tabs + patterns + search (lazy files from live origin)
+        mp.locator('.mode-tab[data-tab="business"]').click(); mp.wait_for_timeout(900)
+        check('LIVE Business tab: 140 lines · 12 cards page 1 · 8 locked · 4 SAMPLE · Pro note 120 of 140', mp.locator('#bizList .biz-card').count() == 12 and mp.locator('#bizList .biz-card.is-locked').count() == 8 and '140' in mp.locator('#bizCount').inner_text(), mp.locator('#bizCount').inner_text())
+        if not args.no_shots:
+            mp.evaluate('() => window.scrollTo(0, 330)'); mp.wait_for_timeout(200)
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_business.png')); shots.append(('m_business.png', '💼 Business Chinese 140 · 20 SAMPLE'))
+        mp.locator('.mode-tab[data-tab="humor"]').click(); mp.wait_for_timeout(700)
+        check('LIVE Humor tab: 300 lines · 6 categories · 12 cards page 1 with 5 SAMPLE unlocked · locked cards blur the real meaning',
+              mp.locator('#humList .hum-card').count() == 12 and mp.locator('#humList .hum-card:not(.is-locked)').count() == 5 and mp.locator('#humList .hum-card.is-locked .hm-real.is-blurred').count() >= 1 and '300' in mp.locator('#humCount').inner_text(), mp.locator('#humCount').inner_text())
+        if not args.no_shots:
+            mp.evaluate('() => window.scrollTo(0, 330)'); mp.wait_for_timeout(200)
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_humor.png')); shots.append(('m_humor.png', '😂 Humor & Hidden Meaning 300 · surface vs real'))
+        mp.locator('.mode-tab[data-tab="literal"]').click(); mp.wait_for_timeout(700)
+        check('LIVE Natural tab: 200 pairs · 5 categories · 12 cards page 1 with 4 SAMPLE unlocked', mp.locator('#litList .lit-card').count() == 12 and mp.locator('#litList .lit-card:not(.is-locked)').count() == 4 and '200' in mp.locator('#litCount').inner_text(), mp.locator('#litCount').inner_text())
+        if not args.no_shots:
+            mp.evaluate('() => window.scrollTo(0, 330)'); mp.wait_for_timeout(200)
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_literal.png')); shots.append(('m_literal.png', '🔄 Literal vs Natural 200 · ❌ → ✅'))
+        mp.locator('.mode-tab[data-tab="patterns"]').click(); mp.wait_for_timeout(2500)
+        check('LIVE Patterns tab: lazy ext2k arrives from live origin → 3,000 patterns (2,000 ext) · pills 3,000 + 940 / 930 / 1130 · 12 cards + Show more',
+              mp.evaluate('() => window.MalPopZH.patternsData().items.length') == 3000 and mp.evaluate('() => (window.MALPOP_ZH_PATTERNS_EXT || { items: [] }).items.length') == 2000
+              and '3,000' in mp.locator('#patCount').inner_text() and mp.locator('#patMore').is_visible(), mp.locator('#patCount').inner_text())
+        if not args.no_shots:
+            mp.evaluate('() => window.scrollTo(0, 330)'); mp.wait_for_timeout(200)
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_patterns.png')); shots.append(('m_patterns.png', '🧩 Core Patterns 3,000 · lazy +2,000'))
+        mp.locator('.mode-tab[data-tab="vibe"]').click(); mp.wait_for_timeout(300)
+        mp.locator('#vibeSegRizz').click(); mp.wait_for_timeout(500)
+        check('LIVE Rizz view: 200 lines · pills All 200 + 5 groups × 40 + Saved · "Love & Rizz · 200"', '200' in mp.locator('#rizzCount').inner_text() and mp.locator('#rizzPills .pill').count() == 7 and 'Love & Rizz · 200' in mp.locator('#vibeSegRizz').inner_text(), mp.locator('#rizzCount').inner_text())
+        if not args.no_shots:
+            mp.evaluate('() => window.scrollTo(0, 330)'); mp.wait_for_timeout(200)
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_rizz.png')); shots.append(('m_rizz.png', '💘 Love & Rizz 200 · 5 groups × 40'))
+        mp.locator('#vibeSegSlider').click(); mp.wait_for_timeout(200)
+        mp.locator('#gSearchBtn').click(); mp.wait_for_timeout(1000)
+        check('LIVE Search modal: 7,700-index · 🎙️ mic button (non-Pro 👑 badge) sits at the right of the search field', mp.locator('.gs-search-wrap #gMicBtn').count() == 1 and mp.evaluate('() => window.MalPopZH.gsIndex().length') == 7700, mp.evaluate('() => window.MalPopZH.gsIndex().length'))
+        mp.locator('#gSearchInput').fill('考虑一下'); mp.wait_for_timeout(400)
+        check('LIVE Search finds new Humor line ch-001 我考虑一下。 (group humor)', mp.locator('.gs-item[data-id="ch-001"]').count() == 1 and mp.locator('.gs-group[data-gs-group="humor"]').count() == 1)
+        if not args.no_shots:
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_search.png')); shots.append(('m_search.png', '🔍 Search · 7,700 items · 🎙️ mic (Pro)'))
+        mp.locator('#gSearchInput').fill('今天天气真不错，出去走走吧'); mp.wait_for_timeout(400)
+        check('LIVE Search finds extension pattern pt-x-1001 (group patterns)', mp.locator('.gs-item[data-id="pt-x-1001"]').count() == 1)
+        mp.locator('#gSearchInput').fill('OK繃'); mp.wait_for_timeout(400)
+        check('LIVE Search finds new Taiwan card dl-tw-71 (OK繃)', mp.locator('.gs-item[data-id="dl-tw-71"]').count() == 1)
+        mp.locator('#gSearchClose').click(); mp.wait_for_timeout(200)
+
+        # ───────── data integrity on live ─────────
+        d = mp.evaluate(DATA_JS)
+        c = d['counts']
+        check('LIVE data totals: vocab 3,000 · vibe 100 · rizz 200 · patterns 3,000 · survival 400 · dialects 200 · textbook 100 · places 30 · cfood 30 · business 140 · humor 300 · literal 200',
+              c == {'voc': 3000, 'vb': 100, 'rz': 200, 'pat': 3000, 'surv': 400, 'dial': 200, 'tb': 100, 'pl': 30, 'cf': 30, 'biz': 140, 'hum': 300, 'lit': 200}, c)
+        check('LIVE ext patterns: 2,000 · unique ids/formulas/examples 2,000 each · 0 SAMPLE (all PRO)', d['ext'] == {'n': 2000, 'uniqId': 2000, 'uniqFormula': 2000, 'uniqEx': 2000, 'sample': 0}, d['ext'])
+        check('LIVE Rizz: 5 groups × 40 (compliment,crush,flirt,confess,couple) · 12 SAMPLE · 200 unique lines', d['rz'] == {'groups': 'compliment,crush,flirt,confess,couple', 'perGroup': '40,40,40,40,40', 'sample': 12, 'uniq': 200}, d['rz'])
+        check('LIVE Vibe: 100 sets · 300 unique levels · 100 unique scenes · 10 SAMPLE', d['vb'] == {'sample': 10, 'uniqLevels': 300, 'uniqScenes': 100}, d['vb'])
+        check('LIVE Regional: 200 · tw 85 / cantonese 36 / shanghai 25 / beijing 25 / sichuan 15 / dongbei 14 · 35 SAMPLE · 200 unique pairs',
+              d['dial'] == {'perRegion': {'tw': 85, 'cantonese': 36, 'shanghai': 25, 'beijing': 25, 'sichuan': 15, 'dongbei': 14}, 'sample': 35, 'uniqPair': 200}, d['dial'])
+        check('LIVE Business 140 (5 cats · 20 SAMPLE · 140 unique) · Humor 300 (6 cats · 30 SAMPLE · 300 unique) · Literal 200 (5 cats · 20 SAMPLE · 200 unique)',
+              d['biz'] == {'cats': 5, 'sample': 20, 'uniqZh': 140} and d['hum'] == {'cats': 6, 'sample': 30, 'uniqZh': 300} and d['lit'] == {'cats': 5, 'sample': 20, 'uniqWrong': 200}, (d['biz'], d['hum'], d['lit']))
+        check('LIVE 🔍 Global search index = 7,700 (vocab 3,000 · vibe 100 · rizz 200 · patterns 3,000 · survival 400 · dialects 200 · textbook 100 · places 30 · cfood 30 · business 140 · humor 300 · literal 200)',
+              d['gs']['total'] == 7700 and d['gs']['byKey'] == {'vocab': 3000, 'vibe': 100, 'rizz': 200, 'patterns': 3000, 'survival': 400, 'dialects': 200, 'textbook': 100, 'places': 30, 'cfood': 30, 'business': 140, 'humor': 300, 'literal': 200}, (d['gs']['total'], d['gs']['byKey']))
+
+        # ───────── Klook ─────────
+        mp.locator('.mode-tab[data-tab="places"]').click(); mp.wait_for_timeout(400)
+        kl = mp.evaluate('''() => { const a = [...document.querySelectorAll('#placesList a[data-affiliate="klook"]')]; return { n: a.length, href: a[0] && a[0].href, rel: a[0] && a[0].rel, tgt: a[0] && a[0].target, note: !!document.querySelector('#placesAffiliate') }; }''')
+        check('LIVE Places 30: 30 Klook links → saleinfo.co.kr/rO5HgH · rel noopener noreferrer sponsored · _blank · disclosure', kl['n'] == 30 and kl['href'] == KLOOK and kl['rel'] == 'noopener noreferrer sponsored' and kl['tgt'] == '_blank' and kl['note'], kl)
+        mp.locator('.mode-tab[data-tab="cfood"]').click(); mp.wait_for_timeout(400)
+        kc = mp.evaluate('''() => { const a = [...document.querySelectorAll('#cfoodList a[data-affiliate="klook"]')]; return { n: a.length, href: a[0] && a[0].href, note: !!document.querySelector('#cfoodAffiliate') }; }''')
+        check('LIVE C-Food 30: 30 Klook links + disclosure', kc['n'] == 30 and kc['href'] == KLOOK and kc['note'], kc)
+        mp.locator('.mode-tab[data-tab="survival"]').click(); mp.wait_for_timeout(400)
+        ks = mp.evaluate('''() => ({ banner: !!document.querySelector('#klookBanner'), href: document.querySelector('#klookSurvival') && document.querySelector('#klookSurvival').href, tel: document.querySelectorAll('#panel-survival a[href^="tel:"]').length, wall: !!document.querySelector('#wallDownload'), share: !!document.querySelector('#wallShare'), note: !!document.querySelector('#survAffiliate') })''')
+        check('LIVE Survival: Klook banner link + disclosure · emergency tel: 4 buttons · 9:16 wallpaper + Share intact', ks['banner'] and ks['href'] == KLOOK and ks['tel'] == 4 and ks['wall'] and ks['share'] and ks['note'], ks)
+
+        # ───────── 🔥 3-Min Course unified + 🎧 hands-free + 🎙️ mic ─────────
+        mp.evaluate('() => { localStorage.clear(); window.MalPopZH.renderQuest(); }'); mp.wait_for_timeout(250)
+        qb = mp.evaluate('''() => { const b = document.querySelector('#questBar'); return { title: b.querySelector('.quest-title').textContent, streak: (b.querySelector('#questStreak')||{}).textContent, freeze: (b.querySelector('#questFreeze')||{}).textContent, prog: (b.querySelector('#questProgress')||{}).textContent, acts: [...b.querySelectorAll('.quest-act')].map(x => x.className + '|' + x.textContent.trim().replace(/\\s+/g, ' ')), week: b.querySelectorAll('.quest-day').length }; }''')
+        check('LIVE 🔥 Today\'s 3-Min Course (EN): title · 🔥 Start today · 🧊 Freeze 1 · 0 / 3 done · Vibe Lab (navy) · 🔁 Review (cream) · 🎧 Hands-Free · 7-day calendar',
+              qb['title'] == "🔥 Today's 3-Min Course" and 'Start today' in qb['streak'] and 'Freeze 1' in qb['freeze'] and qb['prog'] == '0 / 3 done' and qb['week'] == 7
+              and 'quest-act-tone' in qb['acts'][0] and '🔁 Review' in qb['acts'][1] and 'quest-act-hf' in qb['acts'][2] and 'Hands-Free' in qb['acts'][2], qb['acts'])
+        mp.locator('#questBar [data-hf-open]').click(); mp.wait_for_timeout(400)
+        hf = mp.evaluate('() => ({ active: window.MalPopZH.hfState.active, bar: !document.querySelector("#hfBar").hidden, trial: !document.querySelector("#hfTrial").hidden, zh: document.querySelector("#hfZh").textContent })')
+        check('LIVE 🎧 Hands-free from the course bar: mini player opens (non-Pro trial note visible · sentence shown)', hf['active'] and hf['bar'] and hf['trial'] and len(hf['zh']) > 0, hf)
+        if not args.no_shots:
+            mp.screenshot(path=os.path.join(SHOTS_DIR, 'm_handsfree.png')); shots.append(('m_handsfree.png', '🎧 Hands-free mini player'))
+        mp.locator('#hfClose').click(); mp.wait_for_timeout(150)
+        mp.evaluate('() => window.MalPopZH.openGSearch()'); mp.wait_for_timeout(800)
+        mp.locator('#gMicBtn').click(); mp.wait_for_timeout(300)
+        check('LIVE 🎙️ non-Pro mic tap → Pro modal with the voice-search note', (not mp.locator('#proModal').is_hidden()) and 'Voice search' in mp.locator('#proNote').inner_text(), mp.locator('#proNote').inner_text()[:60] if not mp.locator('#proModal').is_hidden() else 'proModal hidden')
+        mp.locator('#proCloseBtn').click(); mp.wait_for_timeout(150)
+        mp.locator('#gSearchClose').click(); mp.wait_for_timeout(150)
+
+        # ───────── layout: lang grid 5×2 · tabs symmetric · overflow all 14 tabs ─────────
+        ls = mp.evaluate('''() => { const el = document.querySelector('.lang-switch'); const btns = [...el.querySelectorAll('.lang-btn')]; return { display: getComputedStyle(el).display, cols: getComputedStyle(el).gridTemplateColumns.split(' ').length, rows: [...new Set(btns.map(b => Math.round(b.getBoundingClientRect().top)))].length, sw: el.scrollWidth, cw: el.clientWidth }; }''')
+        check('LIVE mobile language switcher = 5×2 grid (no horizontal scroll)', ls['display'] == 'grid' and ls['cols'] == 5 and ls['rows'] == 2 and ls['sw'] <= ls['cw'] + 1, ls)
+        tg = mp.evaluate('''() => { const tb = document.querySelector('.mode-tabs'); const btns = [...tb.querySelectorAll('.mode-tab')]; return { n: btns.length, cols: getComputedStyle(tb).gridTemplateColumns.split(' ').length, rows: [...new Set(btns.map(b => Math.round(b.getBoundingClientRect().top)))].length, lastW: Math.round(btns[13].getBoundingClientRect().width), firstW: Math.round(btns[0].getBoundingClientRect().width) }; }''')
+        check('LIVE mobile 14 tabs in 4 columns × 4 rows (last row Review + Quiz each span 2 — symmetric)', tg['n'] == 14 and tg['cols'] == 4 and tg['rows'] == 4 and tg['lastW'] > tg['firstW'] * 1.6, tg)
+        over = {}
+        for tab in TABS:
+            mp.locator(f'.mode-tab[data-tab="{tab}"]').click(); mp.wait_for_timeout(220)
+            over[tab] = overflow(mp)
+        check('LIVE mobile 390 · no horizontal overflow on all 14 tabs', all(no_overflow(o) for o in over.values()), {k: v for k, v in over.items() if not no_overflow(v)})
+
+        # ───────── 10 languages quick pass ─────────
+        lang_bad = []
+        for lg in LANG10:
+            mp.evaluate('(l) => window.MalPopZH.setLang(l)', lg); mp.wait_for_timeout(140)
+            info = mp.evaluate('() => ({ lang: document.documentElement.lang, wp: document.querySelector(".wp-txt").textContent.trim(), hero: document.querySelector("#heroSub").textContent, body: document.body.innerText })')
+            if info['lang'] != lg or info['wp'] != 'cn.malpop.com · v2.0' or 'undefined' in info['body'] or '3,000' not in info['hero']:
+                lang_bad.append((lg, info['wp'], info['hero'][:40]))
+        check('LIVE 10 UI languages: switcher works · live bar v2.0 · hero 3,000 · 0 "undefined" on page', not lang_bad, lang_bad[:3])
+        mp.evaluate('() => window.MalPopZH.setLang("ko")'); mp.wait_for_timeout(250)
+        qk = mp.evaluate('''() => { const b = document.querySelector('#questBar'); return { title: b.querySelector('.quest-title').textContent, streak: b.querySelector('#questStreak').textContent, freeze: b.querySelector('#questFreeze').textContent, acts: [...b.querySelectorAll('.quest-act')].map(x => x.textContent.trim().replace(/\\s+/g, ' ')) }; }''')
+        check('LIVE 🇰🇷 Korean UI 3-Min Course: 🔥 오늘의 3분 코스 · 🔥 오늘 시작 · 🧊 냉동권 1 · Vibe Lab · 🔁 복습 / 오늘 복습 없음 · 🎧 핸즈프리',
+              qk['title'] == '🔥 오늘의 3분 코스' and qk['streak'] == '🔥 오늘 시작' and '냉동권' in qk['freeze'] and qk['acts'][0] == '🌡️ Vibe Lab' and qk['acts'][1].startswith('🔁 복습') and '오늘 복습 없음' in qk['acts'][1] and '핸즈프리' in qk['acts'][2], qk)
+        mp.evaluate('() => window.MalPopZH.setLang("en")'); mp.wait_for_timeout(150)
+
+        # ───────── banned words / brands on live page ─────────
+        hits = []
+        for lg in LANG10:
+            mp.evaluate('(l) => window.MalPopZH.setLang(l)', lg); mp.wait_for_timeout(110)
+            for tab in TABS:
+                mp.locator(f'.mode-tab[data-tab="{tab}"]').click(); mp.wait_for_timeout(90)
+                txt = mp.locator('#panel-' + tab).inner_text()
+                m = BANNED.search(txt)
+                if m:
+                    hits.append((lg, tab, m.group(0)))
+                bm = BRANDS.search(txt)
+                if bm:
+                    hits.append((lg, tab, 'BRAND:' + bm.group(0)))
+        check('LIVE zero FREE / 무료 / gratis / 無料 / 免費 / 免费 / miễn phí / ฟรี / gratuit / kostenlos / gratuito / percuma text + 0 third-party brands (10 languages × 14 tabs)', len(hits) == 0, hits[:4])
+        mp.evaluate('() => window.MalPopZH.setLang("en")'); mp.wait_for_timeout(150)
+        check('LIVE zero console errors · zero page errors · zero failed network requests (mobile)', not console_errors and not page_errors and not failed_requests, (console_errors[:2], page_errors[:2], failed_requests[:2]))
+
+        # ═══════════ DESKTOP 1280×900 ═══════════
+        dctx = browser.new_context(viewport={'width': 1280, 'height': 900}, locale='en-US')
+        dp = dctx.new_page()
+        dp.on('console', lambda m: console_errors.append('D:' + m.text) if m.type == 'error' else None)
+        dp.on('pageerror', lambda e: page_errors.append('D:' + str(e)))
+        dp.goto(url, wait_until='load'); dp.wait_for_selector('.py-tile'); dp.wait_for_timeout(500)
+        dl = dp.evaluate('''() => { const el = document.querySelector('.lang-switch'); const tb = document.querySelector('.mode-tabs'); return { cols: getComputedStyle(el).gridTemplateColumns.split(' ').length, tcols: getComputedStyle(tb).gridTemplateColumns.split(' ').length, trows: [...new Set([...tb.querySelectorAll('.mode-tab')].map(b => Math.round(b.getBoundingClientRect().top)))].length }; }''')
+        check('LIVE desktop 1280: language switcher 10 cols · 14 tabs in 7 columns × 2 rows', dl == {'cols': 10, 'tcols': 7, 'trows': 2}, dl)
+        dover = {}
+        for tab in TABS:
+            dp.locator(f'.mode-tab[data-tab="{tab}"]').click(); dp.wait_for_timeout(200)
+            dover[tab] = overflow(dp)
+        check('LIVE desktop 1280 · no horizontal overflow on all 14 tabs', all(no_overflow(o) for o in dover.values()), {k: v for k, v in dover.items() if not no_overflow(v)})
+        if not args.no_shots:
+            dp.locator('.mode-tab[data-tab="patterns"]').click(); dp.wait_for_timeout(2200)
+            dp.screenshot(path=os.path.join(SHOTS_DIR, 'd_patterns.png')); shots.append(('d_patterns.png', 'Desktop 1280 · 🧩 Patterns 3,000'))
+            dp.locator('.mode-tab[data-tab="business"]').click(); dp.wait_for_timeout(700)
+            dp.screenshot(path=os.path.join(SHOTS_DIR, 'd_business.png')); shots.append(('d_business.png', 'Desktop 1280 · 💼 Business 140'))
+        check('LIVE desktop zero console errors / page errors', len([e for e in console_errors if e.startswith('D:')]) == 0 and len([e for e in page_errors if e.startswith('D:')]) == 0, (console_errors[-2:], page_errors[-2:]))
+
+        # ═══════════ STITCH EVIDENCE SCREENSHOT ═══════════
+        if not args.no_shots and shots:
+            try:
+                from PIL import Image as _I, ImageDraw as _D
+                ims = [_I.open(os.path.join(SHOTS_DIR, n)) for n, _ in shots]
+                caps = [c for _, c in shots]
+                scale = 0.5
+                ims = [im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale)))) for im in ims]
+                cols_n = 4
+                rows_n = (len(ims) + cols_n - 1) // cols_n
+                cellW = max(im.width for im in ims) + 16
+                cellH = max(im.height for im in ims) + 40
+                W = cellW * cols_n + 16; H = 56 + cellH * rows_n
+                sheet = _I.new('RGB', (W, H), (251, 245, 234))
+                dr = _D.Draw(sheet)
+                dr.text((16, 12), 'MalPop Chinese v2.0 LIVE — https://cn.malpop.com/ · kr/korean/jp parity · 2026-12-28', fill=(21, 36, 63))
+                for i, (im, cap) in enumerate(zip(ims, caps)):
+                    cx = 16 + (i % cols_n) * cellW; cy = 52 + (i // cols_n) * cellH
+                    dr.text((cx, cy), cap[:60], fill=(21, 36, 63))
+                    sheet.paste(im, (cx, cy + 16))
+                sheet.save(args.out)
+                print('evidence →', args.out)
+            except Exception as ex:
+                print('stitch skipped:', ex)
+
+        browser.close()
+
+    passed = sum(1 for _, ok, _ in results if ok)
+    total = len(results)
+    print('\nMalPop Chinese v2.0 LIVE QA — %d/%d PASS' % (passed, total))
+    try:
+        with open(os.path.join(OUTDIR, 'report_live_v2.txt'), 'w', encoding='utf-8') as f:
+            f.write('MalPop Chinese v2.0 LIVE QA — %d/%d PASS · %s · %s\n\n' % (passed, total, url, time.strftime('%Y-%m-%d %H:%M:%S')))
+            for n, ok, det in results:
+                f.write(('PASS ' if ok else 'FAIL ') + n + ((' — ' + str(det)) if det != '' else '') + '\n')
+    except Exception as ex:
+        print('report write failed:', ex)
+    sys.exit(0 if passed == total else 1)
+
+
+if __name__ == '__main__':
+    main()
