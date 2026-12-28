@@ -11,10 +11,11 @@ Covers
       – Travel Survival 400 · Regional 160 · Textbook vs Real 100
       – China Top 30 places (data-places-cn.js) · C-Food 30 (data-cfood.js)
       – Global search index = 4,800 items (3,000 + 50 + 30 + 1,000 + 400 + 160 + 100 + 30 + 30)
-  • v1.4 UX: Review Notebook (SRS 1·3·7·14), Vibe Lab Quiz, China Top 30, C-Food 30, notranslate tiles,
-    cream light-only theme (dark emulation), hub back link, 11 tabs, 4 UI languages, Pro gating + QA unlock, quiz + auto SRS
+  • v1.4+ UX: Review Notebook (SRS 1·3·7·14), Vibe Lab Quiz, China Top 30, C-Food 30, notranslate tiles,
+    cream light-only theme (dark emulation), hub back link, 11 tabs, 10 UI languages, Pro gating + QA unlock, quiz + auto SRS
+  • v1.5: China official emergency tel: bar (110 · 120 · 119 · 122) + 9:16 travel emergency wallpaper generator (canvas 1080×1920, checkboxes, address, download/share)
   • Zero console errors · zero page errors · zero failed requests · zero broken images · zero horizontal overflow
-  • Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text in every tab × 4 languages
+  • Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 / miễn phí / ฟรี / gratuit / kostenlos / gratuito claim text in every tab × 10 languages
   • Stitched preview → downloads/malpop-chinese-v1-4-preview-2026-12-28.png
 
 Usage: python3 qa/verify_site.py [--no-preview] [--report qa/out/report.txt]
@@ -26,7 +27,7 @@ ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
 PREVIEW = '/workspace/downloads/malpop-chinese-v1-4-preview-2026-12-28.png'
 KO_SHOT = '/workspace/downloads/malpop-cn-v1-4-ko-pinyin-2026-12-28.png'
-BANNED = re.compile(r'(?i)(?<!tax-)\bfree\b|무료|gratis|無料|免費|免费')
+BANNED = re.compile(r'(?i)(?<!tax-)\bfree\b|무료|gratis|grátis|gratuit|kostenlos|gratuito|miễn phí|ฟรี|percuma|無料|免費|免费')
 BRANDS = re.compile(r'(?i)duolingo|hellotalk')
 
 results = []
@@ -247,6 +248,36 @@ def main():
         check('Global search index rebuilt from merged data = 4,800 items (3,000+50+30+1,000+400+160+100+30+30)',
               d['gs'] == 4800 and d['gsByKey'] == {'vocab': 3000, 'vibe': 50, 'rizz': 30, 'patterns': 1000, 'survival': 400, 'dialects': 160, 'textbook': 100, 'places': 30, 'cfood': 30},
               (d['gs'], d['gsByKey']))
+
+        # ───────── 1b. 10-language i18n coverage (keys · placeholders · banned words) ─────────
+        cov = page.evaluate("""() => {
+            const M = window.MalPopZH; const en = M.I18N.en; const enk = Object.keys(en);
+            const ph = x => (String(x).match(/[{][a-zA-Z]+[}]/g) || []).sort().join(',');
+            const out = {};
+            M.LANGS.forEach(l => { const d = M.I18N[l] || {};
+                out[l] = { keys: Object.keys(d).length, missing: enk.filter(k => typeof d[k] !== 'string' || !d[k].trim()),
+                           extra: Object.keys(d).filter(k => !(k in en)), phBad: enk.filter(k => d[k] != null && ph(d[k]) !== ph(en[k])),
+                           vals: enk.map(k => [k, d[k]]) }; });
+            return { langs: M.LANGS, enKeys: enk.length, out };
+        }""")
+        EXP_LANGS = ['en', 'ko', 'ja', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt']
+        check('10 UI languages registered in exact order (en · ko · ja · es · vi · th · fr · de · id · pt) + 10 lang buttons',
+              cov['langs'] == EXP_LANGS and page.locator('#langSwitch .lang-btn').count() == 10
+              and page.evaluate("() => [...document.querySelectorAll('#langSwitch .lang-btn')].map(b => b.getAttribute('data-lang'))") == EXP_LANGS,
+              (cov['langs'], page.locator('#langSwitch .lang-btn').count()))
+        key_ok = all(cov['out'][l]['keys'] == cov['enKeys'] and not cov['out'][l]['missing'] and not cov['out'][l]['extra']
+                     and not cov['out'][l]['phBad'] for l in EXP_LANGS)
+        check('i18n key coverage: every one of the 10 languages has all %d keys (same key set, placeholders identical, 0 missing)' % cov['enKeys'],
+              cov['enKeys'] >= 290 and key_ok, {l: (cov['out'][l]['keys'], cov['out'][l]['missing'][:3], cov['out'][l]['extra'][:3], cov['out'][l]['phBad'][:3]) for l in EXP_LANGS})
+        i18n_banned = []; i18n_undef = []
+        for l in EXP_LANGS:
+            for k, v in cov['out'][l]['vals']:
+                if v is None or 'undefined' in str(v) or str(v).strip() == '':
+                    i18n_undef.append((l, k))
+                elif BANNED.search(str(v)):
+                    i18n_banned.append((l, k, BANNED.search(str(v)).group(0)))
+        check('i18n values: 0 undefined/empty · 0 FREE-claim words in all 10 languages', not i18n_undef and not i18n_banned,
+              (i18n_undef[:6], i18n_banned[:6]))
 
         # ───────── 2. Static SEO / v1.4 label / notranslate / hub ─────────
         seo = page.evaluate('''() => ({
@@ -524,11 +555,13 @@ def main():
         check('Quiz wrong answer auto-saves the item to the Review Notebook (quiz|… key)', len(after) == before + 1, after)
         page.locator('[data-quiz-back]').click(); page.wait_for_timeout(150)
 
-        # ───────── 13. Language switch (4 langs) ─────────
-        lang_ok = True; lang_details = {}
-        for lg in ['ko', 'es', 'ja', 'en']:
-            page.locator(f'.lang-btn[data-lang="{lg}"]').click(); page.wait_for_timeout(200)
-            info = page.evaluate('''() => ({
+        # ───────── 13. Language switch (10 langs) — real click on every button ─────────
+        LANG10 = ['en', 'ko', 'ja', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt']
+        lang_ok = True; lang_details = {}; lang_bad = []
+        page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(200)
+        for lg in LANG10:
+            page.locator(f'.lang-btn[data-lang="{lg}"]').click(); page.wait_for_timeout(160)
+            info = page.evaluate("""() => ({
                 lang: document.documentElement.lang,
                 wp: document.querySelector('.wp-txt').textContent,
                 hero: document.getElementById('heroSub').textContent,
@@ -536,17 +569,119 @@ def main():
                 tabPl: document.querySelector('#tab-places').textContent,
                 tabRev: document.querySelector('#tab-review').textContent,
                 ph: document.getElementById('vocSearch').placeholder,
-            })''')
+                emerg: [...document.querySelectorAll('.emerg-btn .emerg-lbl')].map(e => e.textContent),
+                emergTitle: document.querySelector('.emerg-txt b').textContent,
+                emergHint: document.querySelector('.emerg-txt small').textContent,
+                wallTitle: document.querySelector('.wall-txt b').textContent,
+                wallDl: document.getElementById('wallDownload').textContent,
+                wallShare: document.getElementById('wallShare').textContent,
+                wallOpts: [...document.querySelectorAll('#wallOpts .wall-chk span')].map(e => e.textContent),
+                bodyUndef: /\\bundefined\\b|\\[object Object\\]|\\bNaN\\b/.test(document.body.innerText),
+                bodyTxt: document.body.innerText
+            })""")
             lang_details[lg] = info
-            if info['lang'] != lg or info['wp'] != 'cn.malpop.com · v1.4' or '3,000' not in info['hero'] or '1,000' not in info['hero']:
-                lang_ok = False
-        check('4 UI languages (en/ko/es/ja) switch: html lang · v1.4 label · hero 3,000 vocab / 1,000 patterns translated', lang_ok,
-              {k: v['hero'][:46] for k, v in lang_details.items()})
-        check('Language switch updates tab labels (Patterns / Places / Review) + placeholders',
-              lang_details['ko']['tab'] != lang_details['en']['tab'] and lang_details['ko']['tabPl'] != lang_details['en']['tabPl']
+            if info['lang'] != lg or info['wp'] != 'cn.malpop.com · v1.4' or '3,000' not in info['hero'] or '1,000' not in info['hero'] or info['bodyUndef']:
+                lang_ok = False; lang_bad.append((lg, info['lang'], info['bodyUndef']))
+            if any((not x or 'undefined' in x) for x in info['emerg'] + info['wallOpts'] + [info['emergTitle'], info['emergHint'], info['wallTitle'], info['wallDl'], info['wallShare']]):
+                lang_ok = False; lang_bad.append((lg, 'empty-label'))
+        check('10 UI languages (en/ko/ja/es/vi/th/fr/de/id/pt) — every button clicked & switched: html lang · v1.4 label · hero 3,000/1,000 · 0 undefined on page',
+              lang_ok, {'bad': lang_bad, 'hero': {k: v['hero'][:30] for k, v in lang_details.items()}})
+        distinct_tabs = len({lang_details[l]['tab'] for l in LANG10})
+        check('Language switch updates tab labels (Patterns / Places / Review), placeholders, emergency labels & wallpaper UI in every language (all 10 distinct)',
+              distinct_tabs == 10 and len({lang_details[l]['emergTitle'] for l in LANG10}) == 10
+              and len({lang_details[l]['wallTitle'] for l in LANG10}) == 10
+              and len({lang_details[l]['wallOpts'][0] for l in LANG10}) == 10
+              and lang_details['ko']['tab'] != lang_details['en']['tab'] and lang_details['ko']['tabPl'] != lang_details['en']['tabPl']
               and lang_details['ja']['ph'] != lang_details['en']['ph'] and '중국 명소' in lang_details['ko']['tabPl']
-              and '中国名所' in lang_details['ja']['tabPl'], (lang_details['ko']['tabPl'], lang_details['ja']['tabPl']))
+              and '中国名所' in lang_details['ja']['tabPl'] and lang_details['ko']['emerg'] == ['경찰', '구급차', '소방', '교통사고']
+              and lang_details['vi']['emerg'] == ['Cảnh sát', 'Xe cấp cứu', 'Cứu hỏa', 'Tai nạn giao thông'],
+              (distinct_tabs, lang_details['ko']['emerg'], lang_details['th']['emerg'], lang_details['de']['wallTitle']))
         page.locator('.lang-btn[data-lang="en"]').click(); page.wait_for_timeout(150)
+
+        # ───────── 13b. 🚨 China official emergency numbers — one-tap tel: bar at the top of Survival ─────────
+        page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(250)
+        em = page.evaluate("""() => {
+            const panel = document.getElementById('panel-survival');
+            const bar = document.getElementById('emergBar'); const card = document.getElementById('wallCard');
+            const kids = [...panel.children].map(c => c.id || c.className);
+            const links = [...bar.querySelectorAll('a.emerg-btn')].map(a => ({
+                href: a.getAttribute('href'), num: a.querySelector('.emerg-num').textContent.trim(),
+                lbl: a.querySelector('.emerg-lbl').textContent.trim(), h: Math.round(a.getBoundingClientRect().height),
+                w: Math.round(a.getBoundingClientRect().width), vis: a.offsetParent !== null }));
+            const rBar = bar.getBoundingClientRect(), rCard = card.getBoundingClientRect();
+            const rSearch = document.getElementById('survSearch').getBoundingClientRect();
+            return { kids, links, barVisible: bar.offsetParent !== null, title: bar.querySelector('.emerg-txt b').textContent,
+                     aboveCard: rBar.bottom <= rCard.top + 1, aboveSearch: rBar.bottom <= rSearch.top + 1,
+                     cardAboveSearch: rCard.bottom <= rSearch.top + 1, barBg: getComputedStyle(bar).borderColor };
+        }""")
+        check('🚨 Emergency bar sits at the TOP of the Survival tab (right under panel-head, above wallpaper card & search)',
+              em['kids'][:4] == ['panel-head', 'emergBar', 'wallCard', 'search-wrap'] and em['barVisible'] and em['aboveCard'] and em['aboveSearch'] and em['cardAboveSearch'], em['kids'])
+        check('🚨 4 official China numbers as tel: buttons: 110 Police · 120 Ambulance · 119 Fire · 122 Traffic Accident (≥44px targets, translated labels)',
+              [x['href'] for x in em['links']] == ['tel:110', 'tel:120', 'tel:119', 'tel:122']
+              and [x['num'] for x in em['links']] == ['110', '120', '119', '122']
+              and [x['lbl'] for x in em['links']] == ['Police', 'Ambulance', 'Fire', 'Traffic Accident']
+              and all(x['vis'] and x['h'] >= 44 and x['w'] >= 44 for x in em['links']), em['links'])
+
+        # ───────── 13c. 🖼️ 9:16 travel emergency wallpaper generator (client-side canvas 1080×1920) ─────────
+        wp0 = page.evaluate("""() => {
+            const c = document.getElementById('wallCanvas'); const M = window.MalPopZH;
+            const ctx = c.getContext('2d'); const d = ctx.getImageData(0, 0, c.width, c.height).data;
+            let content = 0, top28 = 0, bottom = 0;
+            for (let y = 0; y < c.height; y += 6) for (let x = 0; x < c.width; x += 6) {
+                const i = (y * c.width + x) * 4; const r = d[i], g = d[i+1], b = d[i+2];
+                if (!(r > 238 && g > 230 && b > 205)) { if (y < c.height * 0.28) top28++; if (y >= c.height * 0.28 && y < 1750) content++; if (y >= 1750) bottom++; }
+            }
+            return { w: c.width, h: c.height, content, top28, bottom, urlLen: c.toDataURL('image/png').length,
+                     opts: [...document.querySelectorAll('#wallOpts input[data-wall-opt]')].map(i => [i.getAttribute('data-wall-opt'), i.checked]),
+                     phrases: M.WALL_PHRASES.map(p => [p.id, p.zh, p.en]), emerg: M.WALL_EMERG.map(e => [e.num, e.zh, e.en]),
+                     dl: document.getElementById('wallDownload').textContent, share: document.getElementById('wallShare').textContent,
+                     status: document.getElementById('wallStatus').textContent,
+                     dlNextToShare: Math.abs(document.getElementById('wallDownload').getBoundingClientRect().top - document.getElementById('wallShare').getBoundingClientRect().top) < 4 };
+        }""")
+        check('🖼️ Wallpaper canvas 1080×1920 (9:16) · cream/orange rendered · top 28% left empty for the lock-screen clock · watermark area painted',
+              wp0['w'] == 1080 and wp0['h'] == 1920 and wp0['urlLen'] > 100000 and wp0['top28'] == 0 and wp0['content'] > 500 and wp0['bottom'] > 100, {k: wp0[k] for k in ('w','h','top28','content','bottom')})
+        check('🖼️ 5 allergy/diet checkboxes (Chinese big + English small) + emergency 4 numbers (110 · 120 · 119 · 122) + Download & Share buttons side by side',
+              [o[0] for o in wp0['opts']] == ['peanut', 'pork', 'seafood', 'cilantro', 'mild'] and all(o[1] is False for o in wp0['opts'])
+              and wp0['phrases'] == [['peanut', '我对花生过敏，请不要放', 'No peanuts — I’m allergic'], ['pork', '我不吃猪肉', 'I don’t eat pork'],
+                                    ['seafood', '我对海鲜过敏', 'No seafood — I’m allergic'], ['cilantro', '不要香菜', 'No cilantro, please'], ['mild', '不要辣', 'Not spicy, please']]
+              and [e[0] for e in wp0['emerg']] == ['110', '120', '119', '122'] and wp0['dlNextToShare']
+              and 'Download' in wp0['dl'] and 'Share' in wp0['share'], (wp0['dl'], wp0['share']))
+        # toggle all 5 + address -> canvas re-renders
+        for opt in ['peanut', 'pork', 'seafood', 'cilantro', 'mild']:
+            page.locator(f'#wallOpts input[data-wall-opt="{opt}"]').check(); page.wait_for_timeout(60)
+        page.locator('#wallAddress').fill('Shanghai Marriott Hotel, 501 W Nanjing Rd'); page.wait_for_timeout(350)
+        wp1 = page.evaluate("""() => {
+            const c = document.getElementById('wallCanvas'); const ctx = c.getContext('2d');
+            const d = ctx.getImageData(0, 0, c.width, c.height).data; let content = 0, top28 = 0;
+            for (let y = 0; y < c.height; y += 6) for (let x = 0; x < c.width; x += 6) {
+                const i = (y * c.width + x) * 4; const r = d[i], g = d[i+1], b = d[i+2];
+                if (!(r > 238 && g > 230 && b > 205)) { if (y < c.height * 0.28) top28++; else content++; }
+            }
+            return { st: window.MalPopZH.wallState(), content, top28, urlLen: c.toDataURL('image/png').length };
+        }""")
+        check('🖼️ Ticking all 5 phrases + typing a hotel address re-renders the canvas (content grows, top 28% still empty, state captured)',
+              all(wp1['st']['opts'].values()) and wp1['st']['addr'] == 'Shanghai Marriott Hotel, 501 W Nanjing Rd'
+              and wp1['content'] > wp0['content'] and wp1['top28'] == 0 and wp1['urlLen'] != wp0['urlLen'], (wp0['content'], wp1['content']))
+        # download -> PNG filename + 1080x1920 file
+        wdl = os.path.join(OUTDIR, 'wallpaper_download_check.png')
+        with page.expect_download(timeout=15000) as dl_info:
+            page.locator('#wallDownload').click()
+        wd = dl_info.value
+        wd.save_as(wdl)
+        from PIL import Image as _I2
+        wim = _I2.open(wdl)
+        check('🖼️ Download button saves "malpop-china-emergency-wallpaper.png" — real PNG 1080×1920 (9:16)',
+              wd.suggested_filename == 'malpop-china-emergency-wallpaper.png' and wim.size == (1080, 1920) and os.path.getsize(wdl) > 60000,
+              (wd.suggested_filename, wim.size, os.path.getsize(wdl)))
+        # share button -> navigator.share unsupported in headless -> PNG download fallback
+        with page.expect_download(timeout=15000) as dl_info2:
+            page.locator('#wallShare').click()
+        sd = dl_info2.value
+        check('📤 Share button uses navigator.share file-share when available and falls back to PNG download when not (fallback file = malpop-china-emergency-wallpaper.png)',
+              sd.suggested_filename == 'malpop-china-emergency-wallpaper.png'
+              and page.evaluate("() => typeof navigator.share") in ('undefined', 'function'), sd.suggested_filename)
+        page.evaluate("() => { document.querySelectorAll('#wallOpts input[data-wall-opt]').forEach(i => { i.checked = false; }); const a = document.getElementById('wallAddress'); a.value = ''; window.MalPopZH.renderWallpaper(); }")
+        page.wait_for_timeout(150)
 
         # ───────── 14. Pro QA toggle ─────────
         page.evaluate('() => window.MalPopZH._setPro(true)'); page.wait_for_timeout(250)
@@ -560,9 +695,9 @@ def main():
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(220)
         check('QA preview off restores gating (textbook 80 locked)', page.locator('.tb-card.is-locked').count() == 80)
 
-        # ───────── 15. Zero FREE claim text across tabs × 4 languages ─────────
+        # ───────── 15. Zero FREE claim text across tabs × 10 languages ─────────
         hits = []
-        for lg in ['en', 'ko', 'es', 'ja']:
+        for lg in ['en', 'ko', 'ja', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt']:
             page.locator(f'.lang-btn[data-lang="{lg}"]').click(); page.wait_for_timeout(150)
             for tab in TABS:
                 page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(110)
@@ -570,7 +705,7 @@ def main():
                 m = BANNED.search(txt)
                 if m:
                     hits.append((lg, tab, m.group(0)))
-        check('Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text (4 languages × 11 tabs)', len(hits) == 0, hits[:5])
+        check('Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 / miễn phí / ฟรี / gratuit / kostenlos / gratuito claim text (10 languages × 11 tabs)', len(hits) == 0, hits[:5])
         page.locator('.lang-btn[data-lang="en"]').click(); page.wait_for_timeout(150)
 
         # ───────── 16. Desktop 1280×900 ─────────
@@ -642,13 +777,30 @@ def main():
         pp.on('pageerror', lambda e: pperr.append(str(e)))
         pp.goto(f'http://127.0.0.1:{port}/privacy.html', wait_until='load')
         ptext = pp.evaluate('() => document.body.textContent')
-        pp.locator('[data-privacy-lang="ko"]').click(); pp.wait_for_timeout(150)
-        ko_visible = '개인정보' in pp.locator('body').inner_text()
         pp_bg = pp.evaluate('() => getComputedStyle(document.documentElement).backgroundColor')
         pp_body_bg = pp.evaluate('() => getComputedStyle(document.body).backgroundColor')
-        check('privacy.html loads · 4 languages · v1.4 · body cream #FBF5EA even in dark emulation · language buttons work',
-              pp.title() != '' and 'v1.4' in ptext and '개인정보' in ptext and 'privacidad' in ptext and 'プライバシー' in ptext and ko_visible
-              and not pperr and pp_body_bg == 'rgb(251, 245, 234)', (pp.title(), 'v1.4' in ptext, pp_body_bg, pperr[:2]))
+        priv = {}
+        priv_bad = []
+        for lg in LANG10:
+            pp.locator(f'[data-privacy-lang="{lg}"]').click(); pp.wait_for_timeout(90)
+            inf = pp.evaluate("""(lg) => {
+                const card = document.querySelector(`[data-privacy-card="${lg}"]`);
+                const txt = card ? card.innerText : '';
+                const btns = [...document.querySelectorAll('[data-privacy-lang]')].map(b => b.getAttribute('data-privacy-lang'));
+                return { lang: document.documentElement.lang, visible: !!card && !card.hidden, len: txt.length, txt: txt,
+                         title: card ? card.querySelector('h1').textContent : '', btns };
+            }""", lg)
+            priv[lg] = inf
+            if inf['lang'] != lg or not inf['visible'] or inf['len'] < 800 or 'undefined' in inf['txt'] or BANNED.search(inf['txt']):
+                priv_bad.append((lg, inf['lang'], inf['visible'], inf['len']))
+        check('privacy.html · 10 languages (en/ko/ja/es/vi/th/fr/de/id/pt): every button shows its own card · v1.4 · 0 undefined / 0 FREE-claim words',
+              not pperr and not priv_bad and priv['en']['btns'] == EXP_LANGS and all('v1.4' in priv[l]['txt'] for l in LANG10)
+              and len({priv[l]['title'] for l in LANG10}) == 10 and '개인정보' in priv['ko']['txt'] and 'privacidad' in priv['es']['txt'].lower()
+              and 'プライバシー' in priv['ja']['txt'] and 'Chính sách' in priv['vi']['txt'] and 'นโยบาย' in priv['th']['txt']
+              and 'Politique' in priv['fr']['txt'] and 'Datenschutz' in priv['de']['txt'] and 'Kebijakan' in priv['id']['txt'] and 'Política' in priv['pt']['txt']
+              and pp_body_bg == 'rgb(251, 245, 234)', (pp.title(), priv_bad[:4], priv['en']['btns']))
+        check('privacy.html keeps cream #FBF5EA in dark emulation + mentions the 9:16 wallpaper address stays on device (10 languages)',
+              pp_body_bg == 'rgb(251, 245, 234)' and all(('9:16' in priv[l]['txt']) for l in LANG10), pp_body_bg)
 
         # ───────── 20. errors ─────────
         check('Zero console errors', len(console_errors) == 0, console_errors[:4])

@@ -1,4 +1,4 @@
-/* MalPop Chinese v1.4 — 4 learner UI languages (EN · 한국어 · ES · 日本語)
+/* MalPop Chinese v1.4 — 10 learner UI languages (EN · 한국어 · 日本語 · ES · VI · TH · FR · DE · ID · PT)
    Design: warm cream (#FBF5EA / #FAF6F0) + MalPop orange (#FF5E1A) + deep navy slate. Light-only (color-scheme: light only).
    Mobile-first (390×844, down to 320), desktop ≥900px. Touch targets ≥44px. */
 
@@ -30,7 +30,7 @@ body {
   word-break: keep-all; overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
-html[lang="en"] body, html[lang="es"] body, html[lang="zh-Hant"] body { word-break: normal; }
+html[lang="en"] body, html[lang="es"] body, html[lang="fr"] body, html[lang="de"] body, html[lang="id"] body, html[lang="pt"] body, html[lang="vi"] body, html[lang="th"] body, html[lang="zh-Hant"] body { word-break: normal; }
 html[lang="ko"] body { word-break: keep-all; }
 html[lang="ja"] body { word-break: normal; }
 [hidden] { display: none !important; }
@@ -64,11 +64,11 @@ a { color: var(--accent-d); }
 .pro-pill span:first-child { font-size: 12px; }
 .pro-pill.is-on { background: linear-gradient(135deg, #FFD98A, #F6B440); color: #5A3600; box-shadow: 0 6px 14px -8px rgba(180,110,0,.8); }
 
-/* ───────── Language switch (4 lanes) ───────── */
+/* ───────── Language switch (10 lanes · swipeable strip with snap) ───────── */
 .lang-bar-wrap { padding: 0 16px 2px; }
-.lang-switch { display: flex; align-items: center; gap: 4px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.lang-switch { display: flex; align-items: center; gap: 3px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
 .lang-switch::-webkit-scrollbar { display: none; }
-.lang-btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; min-height: 44px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.1; white-space: nowrap; transition: background .15s, color .15s; }
+.lang-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 11px; min-height: 44px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.1; white-space: nowrap; scroll-snap-align: center; transition: background .15s, color .15s; }
 .lang-btn.is-active { background: var(--card); color: var(--ink); box-shadow: 0 3px 8px -4px rgba(21,36,63,.35); }
 
 /* ───────── Hero ───────── */
@@ -493,7 +493,7 @@ body.modal-open { overflow: hidden; }
   .brand-name { font-size: 22px; }
   .brand-sub { font-size: 12px; }
   .lang-bar-wrap { padding: 0 28px 2px; }
-  .lang-switch { max-width: 460px; }
+  .lang-switch { max-width: 620px; }
   .hero { margin: 10px 28px 0; padding: 20px 22px 16px; border-radius: 30px; }
   .quest { margin: 10px 28px 0; padding: 13px 16px 12px; }
   .quest-step .qs-txt { font-size: 12px; }
@@ -674,4 +674,44 @@ body.modal-open { overflow: hidden; }
 @media (min-width: 900px) {
   .place-name, .cfood-name { font-size: 26px; }
   .rev-big { font-size: 46px; }
+}
+
+/* ───────── v1.5 additions: 🚨 China emergency tel: bar · 🖼️ 9:16 travel wallpaper generator ───────── */
+.emerg-bar { background: linear-gradient(160deg, #FFF3E8 0%, var(--card) 62%); border: 1.5px solid var(--accent-line); border-radius: 22px; padding: 12px 12px 12px; margin: 0 0 12px; box-shadow: var(--shadow); }
+.emerg-head { display: flex; align-items: center; gap: 9px; padding: 0 2px 9px; }
+.emerg-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; font-size: 19px; flex: none; }
+.emerg-txt { min-width: 0; }
+.emerg-txt b { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--ink); }
+.emerg-txt small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-top: 1px; line-height: 1.35; }
+.emerg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.emerg-btn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 52px; padding: 7px 11px 7px 10px; border-radius: 15px; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; box-shadow: 0 6px 14px -12px rgba(21,36,63,.4); transition: transform .12s, border-color .15s, background .15s; }
+.emerg-btn:active { transform: scale(.97); background: var(--accent-soft); }
+.emerg-btn:hover { border-color: var(--accent-btn); }
+.emerg-def { font-size: 19px; line-height: 1; flex: none; }
+.emerg-lbl { font-size: 12px; font-weight: 800; color: var(--ink-2); line-height: 1.15; text-align: left; overflow-wrap: anywhere; }
+.emerg-num { font-size: 19px; font-weight: 900; color: var(--accent-btn); letter-spacing: .01em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.wall-card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 13px 13px 12px; margin: 0 0 12px; box-shadow: var(--shadow); }
+.wall-head { display: flex; align-items: center; gap: 9px; }
+.wall-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--sand); display: grid; place-items: center; font-size: 18px; flex: none; }
+.wall-txt { min-width: 0; }
+.wall-txt b { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--ink); }
+.wall-txt small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-top: 1px; line-height: 1.35; }
+.wall-opts-lbl { margin: 11px 2px 6px; font-size: 11.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .01em; }
+.wall-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.wall-chk { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--bg-2); border: 1.5px solid var(--line); font-size: 12px; font-weight: 800; color: var(--ink-2); cursor: pointer; line-height: 1.15; transition: background .15s, border-color .15s, color .15s; }
+.wall-chk input { width: 18px; height: 18px; accent-color: var(--accent-btn); flex: none; margin: 0; }
+.wall-chk:has(input:checked) { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-d); }
+.wall-addr { width: 100%; margin-top: 9px; min-height: 46px; padding: 9px 12px; border-radius: 13px; background: var(--bg); border: 1.5px solid var(--line); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 600; }
+.wall-addr::placeholder { color: var(--ink-3); font-weight: 500; }
+.wall-addr:focus { outline: none; border-color: var(--accent-btn); }
+.wall-actions { display: flex; gap: 7px; margin-top: 10px; }
+.wall-actions .wall-dl { flex: 1.35; min-height: 48px; border-radius: 14px; font-size: 13.5px; padding: 8px 12px; }
+.wall-share { flex: 1; min-height: 48px; border-radius: 14px; font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: var(--accent-soft); color: var(--accent-d); border: 1.5px solid var(--accent-line); padding: 8px 12px; transition: transform .12s; }
+.wall-share:active { transform: scale(.97); }
+.wall-canvas { display: block; width: 100%; max-width: 300px; height: auto; aspect-ratio: 9 / 16; margin: 12px auto 0; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow-lift); background: var(--bg); }
+.wall-status { margin-top: 8px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--ink-3); min-height: 1.2em; }
+@media (min-width: 900px) {
+  .emerg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wall-card { max-width: 600px; }
 }
