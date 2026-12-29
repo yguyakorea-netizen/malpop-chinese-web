@@ -502,10 +502,10 @@ def main():
                 W = cellW * cols_n + 16; H = 56 + cellH * rows_n
                 sheet = _I.new('RGB', (W, H), (251, 245, 234))
                 dr = _D.Draw(sheet)
-                dr.text((16, 12), 'MalPop Chinese v2.4 LIVE — https://cn.malpop.com/ · 13,000 items · Vocab 6,000 · Survival 2,000 · 🃏 3D swipe flashcard · 2026-12-29', fill=(21, 36, 63))
+                dr.text((16, 12), 'MalPop Chinese v2.4 LIVE - https://cn.malpop.com/ | 13,000 items | Vocab 6,000 | Survival 2,000 | 3D swipe flashcard | 2026-12-29', fill=(21, 36, 63))
                 for i, (im, cap) in enumerate(zip(ims, caps)):
                     cx = 16 + (i % cols_n) * cellW; cy = 52 + (i // cols_n) * cellH
-                    dr.text((cx, cy), cap[:60], fill=(21, 36, 63))
+                    dr.text((cx, cy), ''.join(ch for ch in cap if 32 <= ord(ch) < 127)[:60], fill=(21, 36, 63))
                     sheet.paste(im, (cx, cy + 16))
                 sheet.save(args.out)
                 print('evidence →', args.out)
