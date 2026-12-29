@@ -1,11 +1,11 @@
 {
   "name": "malpop-chinese-web",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
-  "description": "MalPop Chinese v2.4 — mobile-first Mandarin Chinese learning web app (13,000-item club: Vocab 6,000 — 10 core × 500 + 10 new themes × 100 + 3D swipe flashcard · Survival 2,000 — 18 situations · Regional 400 · Textbook vs Real 300 · Glue Words 300 · search 13,000 · 15 tabs · Capacitor/Android-ready, zero build step).",
+  "description": "MalPop Chinese v2.5 — mobile-first Mandarin Chinese learning web app (16,000-item club: Vocab 7,000 — 10 core × 500 + 20 new themes × 100 + 3D swipe flashcard · Survival 3,000 — 28 situations · Patterns 4,000 · Regional 400 · Textbook vs Real 300 · Glue Words 300 · search 16,000 · 15 tabs · 163 free-sample MP3 clips + smart TTS voice picker · Capacitor/Android-ready, zero build step).",
   "scripts": {
     "serve": "python3 -m http.server 8788",
-    "qa": "python3 qa/verify_v24.py",
+    "qa": "python3 qa/verify_v25.py",
     "cap:add:android": "npx cap add android",
     "cap:sync": "npx cap sync android",
     "cap:open:android": "npx cap open android"

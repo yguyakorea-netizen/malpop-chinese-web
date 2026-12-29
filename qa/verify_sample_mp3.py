@@ -8,7 +8,7 @@ Covers the v2.4 audio upgrade:
     plays <audio> = audio/sample/<id>.mp3 (mp3State.src · paused=false · rate 1.0)
   • playbackRate: 1.0x listen · 0.8x slow · 🔁 3x loop = 1.0 → 0.8 → 1.0
   • fallback: a missing / broken MP3 (request aborted) → speechSynthesis zh-CN
-  • 13,000 search index · Pro lock intact · console errors 0 · page errors 0 · failed requests 0 · overflow 0
+  • 16,000 search index · Pro lock intact · console errors 0 · page errors 0 · failed requests 0 · overflow 0
   • mobile 390×844 + desktop 1280×900 · evidence sheet → downloads/cn-sample-mp3-live-2026-12-30.png
 
 Usage: python3 qa/verify_sample_mp3.py [--url https://cn.malpop.com/] [--out PATH] [--report PATH] [--no-shots]
@@ -115,7 +115,7 @@ def main():
 
             # ── 1. HTML / script cache-bust + map ──
             html = page.content()
-            check('index.html loads cache-busted app.js?v=20261230s1 (sample MP3 build)', 'app.js?v=20261230s1' in html)
+            check('index.html loads cache-busted app.js?v=20261230s2 (v2.5 build)', 'app.js?v=20261230s2' in html)
             amap = page.evaluate('() => window.MalPopZH.sampleAudioMap')
             check('sampleAudioMap exposed to the page · 163 unique clip ids', isinstance(amap, dict) and len(amap) == 163 and len(set(amap.values())) == 163, len(amap or {}))
 
@@ -268,11 +268,11 @@ def main():
             check('Pro lock intact · locked Vocab card count > 0 · click opens the Pro sheet (no audio switch)', locked_n > 0 and pro_open and mp3s()['src'] == before, (locked_n, pro_open))
             page.locator('#proCloseBtn').click(); page.wait_for_timeout(200)
 
-            # ── 6. 13,000 search index ──
+            # ── 6. 16,000 search index ──
             page.locator('#gSearchBtn').click()
-            page.wait_for_function('() => window.MalPopZH.gsIndex().length === 13000', timeout=15000)
+            page.wait_for_function('() => window.MalPopZH.gsIndex().length === 16000', timeout=15000)
             gs = page.evaluate('() => window.MalPopZH.gsIndex().length')
-            check('Global search index still 13,000 items (search modal open)', gs == 13000, gs)
+            check('Global search index still 16,000 items (search modal open)', gs == 16000, gs)
             page.locator('#gSearchClose').click(); page.wait_for_timeout(200)
 
             # ── 7. Overflow + console ──
