@@ -1,5 +1,16 @@
 # MalPop Chinese v2.4 — web app (cn.malpop.com) · 10 learner UI languages · 🃏 Vocab 6,000 + 3D swipe flashcard · 🧳 Survival 2,000 · 🏆 13,000-item club
 
+## What's new — 🎙️ Free-sample native MP3 (2026-12-30) · `audio/sample/` 163 clips · MP3-first playback
+
+| Area | Detail |
+| --- | --- |
+| 🔊 **`audio/sample/` · 163 native MP3s** | 1.3 MB · **24 kHz mono · 48 kbps · loudnorm −16 LUFS** (TP −1.5 dB · limiter 0.85) · silence-trimmed (20 ms lead / 60 ms tail) · voice **Sulafat** (standard Mandarin, `speech` tool) · 163/163 integrity PASS (0 decode errors · 0 clipping · 0 silence) · faster-whisper ASR zh check: **155/163 pinyin-identical**, 158/163 ≥ 0.95 (exceptions: 一 heard as "E", 喝 heard as "啊", 侬好 heard as "能猴", Cantonese 唔該 heard as 謝謝 — ASR limits, all clips re-rolled for the best take) · F0 contour check of the 5 tone clips + 40 syllable tiles: flat/rising/dip/falling shapes match every tile tone (re-rolled 13 tone-mismatched takes) |
+| 📚 **Coverage (first-exposure SAMPLE cards only)** | **Sounds 44** (5 tone examples 妈麻马骂吗 + 40 pinyin syllable tiles · 马 shared by tone-3 & py-03 · 便 tile plays 便宜 piányi) · **Vocab 40** (20 categories × first SAMPLE word + example) · **Survival 18** (18 situations × first SAMPLE phrase) · **Patterns 12** (3 levels × first 2 × 2 examples) · **Vibe 12** (first 4 sets × 3 temperatures) · **Rizz 6** (6 SAMPLE groups × 1) · **Regional 12** (6 regions × standard + regional) · **Textbook 8** (first 4 cards × textbook + real) · **Glue 15** (all 15 SAMPLE example sentences) → **167 slots → 163 unique clips** (好 吃 人 钱 shared with the syllable tiles) |
+| 🎧 **MP3-first player in `app.js`** | `SAMPLE_AUDIO_MAP` (exact Chinese text → clip id · `sampleAudioFor(text)`) + one shared `<audio>` element (`playMp3 / stopMp3 / mp3El`) · **playbackRate 1.0x listen · 0.8x slow · 0.75x via `speak(text, 0.75)` · 🔁 3× loop 1.0 → 0.8 → 1.0** · wired into `speak()` (all 🔊 / 🐢 / tone / syllable buttons) · `speakLoop3()` → `speakRaw()` · 3D flashcard auto-play (`fcAutoSpeak`) · hands-free player (`hfSpeak`, zh-CN lines) · any unmapped text, missing / broken file, blocked autoplay or an Audio-less device **falls back to speechSynthesis zh-CN / zh-TW / zh-HK** · `stopLoop / stopMp3 / hfClose` stop the clip · QA hooks `MalPopZH.sampleAudioFor · sampleAudioMap · mp3State` |
+| 🗣️ **Voices** | 162 clips `Sulafat` (speech tool) · 1 Cantonese clip (`dl-cantonese-01-b` 唔該) `edge-tts zh-HK-HiuMaanNeural` — the speech tool reads Cantonese characters in Mandarin · py-40 便 tile reads 便宜 (piányi) so the pián reading is correct |
+| 🌐 **Cache-bust / docs** | `index.html` → `app.js?v=20261230s1` · 13,000 data · privacy.html · 10 UI languages · Pro lock untouched |
+| ✅ **QA** | `python3 qa/verify_sample_mp3.py` — **36 local checks** (all 163 MP3s HTTP 200 · every tab's first mapped 🔊 plays `<audio>` · 0.8x / 0.75x / 3× loop rates · broken-MP3 → speechSynthesis fallback · Pro lock · search 13,000 · 0 console errors · 0 overflow · mobile 390×844 + desktop 1280×900) · `qa/verify_v24.py` **162/162** (TTS stub disables `window.Audio` so the v2.4 checks keep exercising the speechSynthesis fallback path) · live QA evidence `downloads/cn-sample-mp3-live-2026-12-30.png` |
+
 ## What's new in v2.4 (2026-12-29) — the 13,000-item club (Vocab 6,000 · Survival 2,000)
 
 | Area | v2.4 |
@@ -103,6 +114,7 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 
 | File | Purpose |
 | --- | --- |
+| **`audio/sample/*.mp3`** | **163 free-sample native MP3s** (Sounds 44 · Vocab 40 · Survival 18 · Patterns 12 · Vibe 12 · Rizz 6 · Regional 12 · Textbook 8 · Glue 15 · 1.3 MB · 24 kHz mono 48 kbps −16 LUFS · Sulafat) — mapped by `SAMPLE_AUDIO_MAP` in `app.js` |
 | `index.html` | App shell — `translate="no"`, notranslate + light color-scheme meta, live bar `cn.malpop.com · v1.4`, hub back link, header (🔍 Search + 👑 Pro), language switch, hero, Daily Quest, pinyin toggle, **11 tabs** (Pinyin · Vocab · Vibe · Patterns · Survival · Regional · Textbook · **Places** · **C-Food** · **Review** · Quiz), 11 panels, footer, Pro sheet, Global Search sheet, toast; loads every data pack in order before `app.js` |
 | `styles.css` | Design tokens (light only), components, region colour tokens, notranslate/tile hardening, Places / C-Food / Review / Vibe Lab styles, responsive mobile-first 390 → desktop ≥ 900 |
 | `app.js` | i18n (10 languages · 295 keys each), live count engine (adds `{pl}` `{cf}`), data merge, TTS, 11 tabs, global search index + renderer, SRS Review Notebook (`srsAdd / srsDue / srsGrade`, 1·3·7·14), Vibe Lab Quiz, Places & C-Food renderers, Auto-notranslate MutationObserver, quiz engine, gating, `window.MalPopZH` QA hook |
@@ -123,6 +135,7 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 | `assets/` | Baopop (Chinese-flag 3D) logo `malpop-logo.webp`, `malpop-mascot.webp`, `baopop-mascot.png`, `apple-touch-icon.png`, `icon-192/512/maskable-512.png`, `og-card.png` (1200×630, v1.4) |
 | `manifest.json` · `capacitor.config.json` · `package.json` | PWA manifest (v1.4 description) · Capacitor 6 Android-ready · version `1.4.0` |
 | `CNAME` · `robots.txt` · `sitemap.xml` · `.nojekyll` | GitHub Pages custom domain `cn.malpop.com` |
+| **`qa/verify_sample_mp3.py`** | Free-sample native MP3 QA (**36 local checks** · all 163 MP3s HTTP 200 · `<audio>` MP3-first on every tab · playbackRate 1.0 / 0.8 / 0.75 · 🔁 3× loop · TTS fallback on a broken MP3 · Pro lock · 13,000 search · 0 console errors · 0 overflow · mobile + desktop · evidence sheet `downloads/cn-sample-mp3-live-2026-12-30.png` on `--url`) |
 | **`qa/verify_v22.py`** | v2.2 local QA (**126 checks**, `qa/out/report_v22.txt` · preview `downloads/malpop-chinese-v2-2-preview-2026-12-28.png`) |
 | **`qa/verify_live_v22.py`** | v2.2 live QA on https://cn.malpop.com/ (**69 checks** · evidence `downloads/malpop-cn-10k-live-2026-12-28.png`) |
 | `qa/verify_site.py` | Self-contained Playwright QA (**112 checks**, mobile 390×844 + desktop 1280×900 + dark emulation + ko UI · 10 languages · emergency tel: bar · wallpaper generator) + stitched preview `downloads/malpop-chinese-v1-4-preview-2026-12-28.png` + `downloads/malpop-cn-v1-4-ko-pinyin-2026-12-28.png` |
@@ -141,6 +154,8 @@ Capacitor for Android (`capacitor.config.json`, `package.json`).
 
 ```bash
 cd repos/malpop-chinese-web
+python3 qa/verify_sample_mp3.py        # 36 local checks — free-sample native MP3 (MP3-first · rates · fallback) + evidence sheet
+python3 qa/verify_sample_mp3.py --url https://cn.malpop.com/   # live QA → downloads/cn-sample-mp3-live-2026-12-30.png
 python3 qa/verify_v21.py               # 114 local checks (v2.1) + preview → downloads/malpop-chinese-v2-1-preview-2026-12-28.png
 python3 qa/verify_live_v21.py          # live checks on https://cn.malpop.com/ + live evidence screenshot
 python3 qa/verify_site.py              # 112 local checks + preview → downloads/malpop-chinese-v1-4-preview-2026-12-28.png

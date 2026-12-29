@@ -96,6 +96,9 @@ class __FakeSR {
 }
 window.SpeechRecognition = __FakeSR;
 window.webkitSpeechRecognition = __FakeSR;
+/* Audio disabled: sample texts now play native MP3s (audio/sample/) through <audio> first, so this stub makes
+   window.Audio unavailable to keep exercising the speechSynthesis fallback path. MP3-first is verified by qa/verify_sample_mp3.py. */
+try { window.Audio = function () { throw new Error('audio disabled for fallback QA'); }; } catch (e) {}
 '''
 
 DATA_JS = r'''() => {

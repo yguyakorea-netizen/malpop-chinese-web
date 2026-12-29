@@ -2694,6 +2694,212 @@
     });
   }
 
+  /* ═══════════════ 🔊 Free-sample native MP3 map (audio/sample/*.mp3 · 163 clips · Sulafat 24 kHz mono 48 kbps −16 LUFS)
+     First-exposure SAMPLE cards — Sounds 5 tones + 40 pinyin syllable tiles · Vocab 20 categories × (word + example) ·
+     Survival 18 situations × 1 · Patterns 3 levels × first 2 × 2 examples · Vibe first 4 sets × 3 temperatures ·
+     Rizz 6 groups × 1 · Regional 6 regions × (standard + regional) · Textbook first 4 × (textbook + real) ·
+     Glue Words 15 SAMPLE example sentences.
+     Exact Chinese text → audio/sample/<id>.mp3. Mapped text ALWAYS plays <audio> first (1.0x / 0.8x / 0.75x through
+     playbackRate · 🔁 3x loop); unmapped text, a missing or broken file falls back to speechSynthesis. ═══════════════ */
+  var SAMPLE_AUDIO_DIR = 'audio/sample/';
+  var SAMPLE_AUDIO_MAP = {
+    "妈": "py-tone-1",
+    "麻": "py-tone-2",
+    "骂": "py-tone-4",
+    "吗": "py-tone-0",
+    "八": "py-01",
+    "爬": "py-02",
+    "马": "py-03",
+    "发": "py-04",
+    "大": "py-05",
+    "他": "py-06",
+    "你": "py-07",
+    "老": "py-08",
+    "哥": "py-09",
+    "看": "py-10",
+    "好": "py-11",
+    "家": "py-12",
+    "去": "py-13",
+    "谢": "py-14",
+    "中": "py-15",
+    "吃": "py-16",
+    "是": "py-17",
+    "人": "py-18",
+    "字": "py-19",
+    "菜": "py-20",
+    "三": "py-21",
+    "一": "py-22",
+    "我": "py-23",
+    "没": "py-24",
+    "喝": "py-25",
+    "茶": "py-26",
+    "水": "py-27",
+    "酒": "py-28",
+    "牛": "py-29",
+    "奶": "py-30",
+    "甜": "py-31",
+    "酸": "py-32",
+    "辣": "py-33",
+    "热": "py-34",
+    "冷": "py-35",
+    "多": "py-36",
+    "少": "py-37",
+    "钱": "py-38",
+    "贵": "py-39",
+    "便": "py-40",
+    "饭": "vc-food-01",
+    "吃饭了吗？": "vc-food-01-ex",
+    "付钱": "vc-shop-01-ex",
+    "火车站": "vc-place-01",
+    "去火车站": "vc-place-01-ex",
+    "吃饭": "vc-verb-01-ex",
+    "很好": "vc-adj-01-ex",
+    "今天": "vc-time-01",
+    "今天很忙": "vc-time-01-ex",
+    "酒店": "vc-home-01",
+    "订酒店": "vc-home-01-ex",
+    "医生": "vc-health-01",
+    "看医生": "vc-health-01-ex",
+    "很多人": "vc-people-01-ex",
+    "公司": "vc-work-01",
+    "在公司": "vc-work-01-ex",
+    "歌曲": "vc2-music-1",
+    "这首歌最近很火。": "vc2-music-1-ex",
+    "宠物": "vc2-pets-1",
+    "我家养了两只宠物。": "vc2-pets-1-ex",
+    "足球": "vc2-sports-1",
+    "周末我们去看足球比赛。": "vc2-sports-1-ex",
+    "轿车": "vc2-drive-1",
+    "门口停着一辆黑色轿车。": "vc2-drive-1-ex",
+    "树林": "vc2-nature-1",
+    "我们沿着小路走进了树林。": "vc2-nature-1-ex",
+    "晴": "vc2-weather-1",
+    "雨停了，天也转晴了。": "vc2-weather-1-ex",
+    "教室": "vc2-school-1",
+    "我们班的教室在三楼。": "vc2-school-1-ex",
+    "团圆饭": "vc2-festival-1",
+    "除夕夜全家人一起吃团圆饭。": "vc2-festival-1-ex",
+    "象棋": "vc2-game-1",
+    "爷爷每天下午都在楼下下象棋。": "vc2-game-1-ex",
+    "画笔": "vc2-art-1",
+    "他换了一支新的画笔。": "vc2-art-1-ex",
+    "请给我菜单。": "sv-food-01",
+    "师傅，去这个地址。": "sv-taxi-01",
+    "这个多少钱？": "sv-shop-01",
+    "我有预订。": "sv-hotel-01",
+    "一杯奶茶，谢谢。": "sv-cafe-01",
+    "你好！": "sv-emg-01",
+    "请问值机柜台在哪儿？": "sv3-airport-01",
+    "请问挂号处在哪儿？": "sv3-hospital-01",
+    "请问附近有银行吗？": "sv5-bank-01",
+    "我的钱包被偷了。": "sv5-police-01",
+    "请问售票处在哪里？": "sv5-ticket-01",
+    "我想办一张电话卡。": "sv5-mobile-01",
+    "请问邮局在哪里？": "sv5-post-01",
+    "我想剪头发。": "sv5-salon-01",
+    "请问洗衣店在哪里？": "sv5-laundry-01",
+    "请问火车站怎么走？": "sv5-train-01",
+    "请问附近有酒吧吗？": "sv5-night-01",
+    "我想租一间房子。": "sv5-rent-01",
+    "我是学生。": "pt-b-01-ex1",
+    "他是我的老师。": "pt-b-01-ex2",
+    "我有两个哥哥。": "pt-b-02-ex1",
+    "这儿有洗手间吗？": "pt-b-02-ex2",
+    "请问，地铁站怎么走？": "pt-t-01-ex1",
+    "从这儿去机场怎么走？": "pt-t-01-ex2",
+    "火车站怎么去？": "pt-t-02-ex1",
+    "市中心怎么去比较快？": "pt-t-02-ex2",
+    "我吃不了辣的。": "pt-d-01-ex1",
+    "明天来得了吗？": "pt-d-01-ex2",
+    "你说得很好。": "pt-d-02-ex1",
+    "他跑得很快。": "pt-d-02-ex2",
+    "好久不见！最近怎么样？": "vb-001-lv0",
+    "好久不见，您最近好吗？": "vb-001-lv1",
+    "久疏问候，您近来一切可好？": "vb-001-lv2",
+    "来杯冰美式。": "vb-006-lv0",
+    "你好，我要一杯冰美式，谢谢。": "vb-006-lv1",
+    "您好，麻烦给我一杯冰美式，谢谢。": "vb-006-lv2",
+    "这个怎么卖？": "vb-011-lv0",
+    "请问这个怎么卖？": "vb-011-lv1",
+    "您好，请问这个怎么卖？": "vb-011-lv2",
+    "地铁站往哪走？": "vb-016-lv0",
+    "不好意思，请问地铁站怎么走？": "vb-016-lv1",
+    "不好意思打扰一下，请问去地铁站该怎么走？": "vb-016-lv2",
+    "跟你聊天好开心。": "rz-01",
+    "认识你很高兴。": "rz-11",
+    "遇见你，是我今天最开心的事。": "rz-21",
+    "你要不要加个微信？": "rz2-051",
+    "有件事想认真告诉你：我喜欢你。": "rz2-091",
+    "周末我们去看电影吧？": "rz2-131",
+    "出租车": "dl-tw-01-a",
+    "計程車": "dl-tw-01-b",
+    "谢谢": "dl-cantonese-01-a",
+    "唔該": "dl-cantonese-01-b",
+    "你好": "dl-shanghai-01-a",
+    "侬好": "dl-shanghai-01-b",
+    "这里": "dl-beijing-01-a",
+    "这儿": "dl-beijing-01-b",
+    "什么": "dl-sichuan-01-a",
+    "啥子": "dl-sichuan-01-b",
+    "怎么办": "dl-dongbei-01-a",
+    "咋整": "dl-dongbei-01-b",
+    "你好吗？我很好，谢谢。": "tb-01-tb",
+    "最近怎么样？—— 还行，你呢？": "tb-01-real",
+    "请问，你叫什么名字？": "tb-02-tb",
+    "怎么称呼你？": "tb-02-real",
+    "谢谢你的帮助。": "tb-03-tb",
+    "谢啦！多亏你。": "tb-03-real",
+    "对不起，我不知道。": "tb-04-tb",
+    "不好意思，我不太清楚。": "tb-04-real",
+    "我想去，但是今天太忙了。": "cg-001-ex",
+    "这家店有点贵，不过很好吃。": "cg-002-ex",
+    "下雨了，所以我带了伞。": "cg-003-ex",
+    "我特别喜欢中国菜。": "cg-021-ex",
+    "今天有点冷。": "cg-022-ex",
+    "这家面挺好吃的。": "cg-023-ex",
+    "这是我的书包。": "cg-041-ex",
+    "他说得很好。": "cg-042-ex",
+    "他轻轻地关上了门。": "cg-043-ex",
+    "那个，我能不能问你一个问题？": "cg-061-ex",
+    "就是，我觉得这个价格有点高。": "cg-062-ex",
+    "怎么说呢，他人不坏，就是有点慢。": "cg-063-ex",
+    "可是我不太确定。": "cg-081-ex",
+    "因为天气不好，所以没去。": "cg-082-ex",
+    "你说啥？": "cg-083-ex"
+  };
+  function sampleAudioFor(text) {
+    var k = String(text == null ? '' : text).trim();
+    return SAMPLE_AUDIO_MAP[k] ? SAMPLE_AUDIO_DIR + SAMPLE_AUDIO_MAP[k] + '.mp3' : null;
+  }
+  /* One shared <audio> element — every MP3-first play goes through playMp3(). */
+  var mp3 = { el: null, token: 0 };
+  function mp3El() {
+    if (!mp3.el) { try { mp3.el = new window.Audio(); mp3.el.preload = 'auto'; } catch (e) { mp3.el = null; } }
+    return mp3.el;
+  }
+  function stopMp3() {
+    mp3.token++;
+    if (mp3.el) { try { mp3.el.onended = null; mp3.el.onerror = null; mp3.el.pause(); } catch (e) {} }
+  }
+  function playMp3(url, rate, onEnd, onFail) {
+    var el = mp3El();
+    if (!el || !url) return false;
+    var my = ++mp3.token, done = false;
+    function fail() { if (done || my !== mp3.token) return; done = true; el.onended = null; el.onerror = null; try { el.pause(); } catch (e) {} if (onFail) onFail(); }
+    function end() { if (done || my !== mp3.token) return; done = true; el.onended = null; el.onerror = null; if (onEnd) onEnd(); }
+    el.onended = end;
+    el.onerror = fail;
+    try {
+      el.pause();
+      el.src = url;
+      el.playbackRate = rate || 1;
+      var p = el.play();
+      if (p && p.then) p.then(function () { if (my === mp3.token) { try { el.playbackRate = rate || 1; } catch (e) {} } }, fail);
+      else { try { el.playbackRate = rate || 1; } catch (e) {} }
+    } catch (e) { fail(); }
+    return true;
+  }
+
   /* ═══════════════ TTS (Web Speech API zh-CN / zh-TW / zh-HK, safe fallback) ═══════════════ */
   var voiceCache = {};
   function getVoices() {
@@ -2723,12 +2929,25 @@
   function speak(text, rate, lang) {
     rate = rate || 1;
     lang = lang || 'zh-CN';
+    if (loop.active) stopLoop(true);
+    var url = sampleAudioFor(text);
+    if (url) {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      var used = playMp3(url, rate, null, function () { speakTts(text, rate, lang); });
+      if (used) { questStep('listen'); return true; }
+    }
+    return speakTts(text, rate, lang);
+  }
+  function speakTts(text, rate, lang) {
+    rate = rate || 1;
+    lang = lang || 'zh-CN';
     if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
       showToast(t('ttsUnsupported'));
       return false;
     }
     try {
       if (loop.active) stopLoop(true);
+      stopMp3();
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(String(text));
       u.lang = lang;
@@ -2769,9 +2988,18 @@
     loop.active = false;
     clearLoopTimers();
     resetLoopBtn();
+    stopMp3();
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
   function speakRaw(text, rate, onEnd) {
+    var url = sampleAudioFor(text);
+    if (url) {
+      var used = playMp3(url, rate || 1, onEnd, function () { speakRawTts(text, rate, onEnd); });
+      if (used) return;
+    }
+    speakRawTts(text, rate, onEnd);
+  }
+  function speakRawTts(text, rate, onEnd) {
     var u = new window.SpeechSynthesisUtterance(String(text));
     u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1;
     var v = voiceFor('zh-CN');
@@ -2785,7 +3013,7 @@
   function speakLoop3(text, btn) {
     if (loop.active && loop.btn === btn) { stopLoop(); return; }
     stopLoop(true);
-    if (!loopSupported()) { showToast(t('ttsUnsupported')); return; }
+    if (!loopSupported() && !sampleAudioFor(text)) { showToast(t('ttsUnsupported')); return; }
     var my = ++loop.token;
     loop.active = true; loop.btn = btn;
     btn.classList.add('is-looping');
@@ -2814,7 +3042,7 @@
         loop.timers.push(wait);
       }
       speakRaw(text, rate, next);
-      var est = Math.min(12000, 900 + String(text).length * 230 / rate);
+      var est = sampleAudioFor(text) ? 9000 : Math.min(12000, 900 + String(text).length * 230 / rate);
       fb = window.setTimeout(next, est);
       loop.timers.push(fb);
     }
@@ -3718,6 +3946,15 @@
     paintVocFlashTools();
   }
   function fcAutoSpeak(text, rate, token, onEnd) {
+    var url = sampleAudioFor(text);
+    if (url) {
+      var used = playMp3(url, rate || 1, function () { if (vocFlashAuto && token === vocFlashAutoToken) onEnd(); },
+                         function () { fcAutoSpeakTts(text, rate, token, onEnd); });
+      if (used) { questStep('listen'); return; }
+    }
+    fcAutoSpeakTts(text, rate, token, onEnd);
+  }
+  function fcAutoSpeakTts(text, rate, token, onEnd) {
     if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
       window.setTimeout(function () { if (vocFlashAuto && token === vocFlashAutoToken) onEnd(); }, 300);
       return;
@@ -5104,6 +5341,16 @@
     return 'en-US';
   }
   function hfSpeak(text, rate, lang, onEnd) {
+    if (!lang || lang === 'zh-CN') {
+      var url = sampleAudioFor(text);
+      if (url) {
+        var used = playMp3(url, rate || 1, onEnd, function () { hfSpeakTts(text, rate, lang, onEnd); });
+        if (used) return 0;
+      }
+    }
+    return hfSpeakTts(text, rate, lang, onEnd);
+  }
+  function hfSpeakTts(text, rate, lang, onEnd) {
     var done = false;
     function fin() { if (done) return; done = true; onEnd(); }
     try {
@@ -5140,6 +5387,7 @@
     hf.token++;
     hf.playing = false;
     hfClearTimer();
+    stopMp3();
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     if (!silent) hfRender();
   }
@@ -5195,6 +5443,7 @@
     if (!isPro() && hf.done >= HF_TRIAL) { hf.done = 0; hf.idx = 0; hf.step = 0; hf.trialNote = ''; }
     hf.token++;
     hf.playing = true;
+    stopMp3();
     try { window.speechSynthesis.cancel(); } catch (e) {}
     hfRunStep();
   }
@@ -5224,8 +5473,8 @@
     hfPlay();
     hfRender();
   }
-  function hfPrev() { if (!hf.active) return; hf.idx = (hf.idx - 1 + hf.queue.length) % hf.queue.length; hf.step = 0; if (hf.playing) { hf.token++; try { window.speechSynthesis.cancel(); } catch (e) {} hfRunStep(); } hfRender(); }
-  function hfNext() { if (!hf.active) return; hf.idx = (hf.idx + 1) % hf.queue.length; hf.step = 0; if (hf.playing) { hf.token++; try { window.speechSynthesis.cancel(); } catch (e) {} hfRunStep(); } hfRender(); }
+  function hfPrev() { if (!hf.active) return; hf.idx = (hf.idx - 1 + hf.queue.length) % hf.queue.length; hf.step = 0; if (hf.playing) { hf.token++; stopMp3(); try { window.speechSynthesis.cancel(); } catch (e) {} hfRunStep(); } hfRender(); }
+  function hfNext() { if (!hf.active) return; hf.idx = (hf.idx + 1) % hf.queue.length; hf.step = 0; if (hf.playing) { hf.token++; stopMp3(); try { window.speechSynthesis.cancel(); } catch (e) {} hfRunStep(); } hfRender(); }
   function hfCycleSpeed() { hf.baseRate = hf.baseRate === 1 ? 0.8 : hf.baseRate === 0.8 ? 1.2 : 1; hfRender(); }
 
   /* ── 🎙️ Voice search (Web Speech API · Pro only · 10 UI-language locales) ── */
@@ -6424,6 +6673,9 @@
     speak: speak,
     speakLoop3: speakLoop3,
     stopLoop: stopLoop,
+    sampleAudioFor: sampleAudioFor,
+    sampleAudioMap: SAMPLE_AUDIO_MAP,
+    mp3State: function () { return { src: mp3.el ? mp3.el.src : '', rate: mp3.el ? mp3.el.playbackRate : 0, paused: mp3.el ? mp3.el.paused : true, t: mp3.el ? mp3.el.currentTime : 0, dur: mp3.el ? mp3.el.duration : 0, ready: mp3.el ? mp3.el.readyState : 0, err: mp3.el && mp3.el.error ? mp3.el.error.code : 0 }; },
     openPro: openPro,
     startQuiz: startQuiz,
     vocabData: vocabData,
