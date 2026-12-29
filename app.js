@@ -1,4 +1,4 @@
-/* MalPop Chinese v2.3 — app logic
+/* MalPop Chinese v2.4 — app logic
    Pure vanilla JS. No external requests, no CDN.
    Data files: data-pinyin.js · data-patterns.js + pack2..pack5 (1,000) · data-places-cn.js (30) · data-cfood.js (30) ·
    data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
@@ -7,7 +7,9 @@
    v2.2: 10,000-item club — 📚 Vocab 3,000 → 4,000 (+1,000 lazily loaded data-vocab-pack5.js · vc-<cat>-301..400 · 50 SAMPLE) · 🧳 Survival 400 → 1,000 (+600 lazily loaded data-survival-pack4.js · 8 categories × 125) ·
          🌏 Regional 200 → 400 (+200 data-dialects-pack3.js eager) · 📚 Textbook vs Real 100 → 300 (+200 data-textbook-pack2.js eager) · 🔗 Glue Words 100 → 300 (+200 data-connectors-pack2.js lazy after data-connectors-100.js) ·
          global search 7,800 → 10,000 · fallback totals for the two lazy core packs (VOC_PACK5_TOTAL · SURV_PACK4_TOTAL) so every count reads 4,000 / 1,000 before the chunks arrive
-   v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 lazily loaded data-vocab-ext1k.js · vc-<cat>-401..500 · 50 SAMPLE · 0 dup) · 🃏 3D swipe flashcard (3D flip · ← Still confused → Review Notebook · → Got it! · touch/mouse swipe + ←/→/Space · shuffle · auto-play · N / M progress · category filter) · global search 10,000 → 11,000 · 10-language i18n v2.3 (I18N_V23)
+   v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 lazily loaded data-vocab-ext1k.js · vc-<cat>-401..500 · 50 SAMPLE · 0 dup) · 🃏 3D swipe flashcard (3D flip · ← Still confused → Review Notebook · → Got it! · touch/mouse swipe + ←/→/Space · shuffle · auto-play · N / M progress · category filter) · global search 10,000 → +1,000 · 10-language i18n v2.3 (I18N_V23)
+   v2.4: 13,000-item club — 📚 Vocab 5,000 → 6,000 (+1,000 lazily loaded data-vocab-ext2k.js · 10 NEW categories × 100 · vc2-<cat>-1..100 · 50 SAMPLE) · 🧳 Survival 1,000 → 2,000 (+1,000 lazily loaded data-survival-pack5.js · 10 NEW categories × 100 · sv5-<cat>-01..100 · 50 SAMPLE) ·
+         global search → 13,000 · 10-language i18n v2.4 (I18N_V24) · fallback totals VOC_EXT2_TOTAL / SURV_PACK5_TOTAL
    TTS: Web Speech API (zh-CN / zh-TW / zh-HK) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -2497,6 +2499,12 @@
     if (!I18N_V23[l]) return;
     extend(I18N[l], I18N_V23[l]);
   });
+  /* ═══════════════ i18n · v2.4 — 📚 Vocab 5,000 → 6,000 (20 categories) + 🧳 Survival 1,000 → 2,000 (18 situations) · 13,000-item club (10 UI languages) ═══════════════ */
+  var I18N_V24 = {"en":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 categories — 10 core × 500 + 10 new themes × 100 · 6,000 high-frequency words. Search, bookmark ⭐, or switch to 🃏 3D Flashcard — flip, swipe ←/→ and auto-play. Tap 🔊 for the word and example at 1.0x or 0.8x.","survSub":"18 real-life situations — 8 core × 125 + 10 new × 100 · 2,000 phrases. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later."},"ko":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20개 카테고리 — 핵심 10개 × 500 + 새 테마 10개 × 100 · 고빈도 단어 6,000개. 검색·⭐ 저장하거나 🃏 3D 플래시카드로 뒤집기·좌우 스와이프·자동 재생. 🔊로 단어와 예문을 1.0x·0.8x로 들어 보세요.","survSub":"실생활 18가지 상황 — 핵심 8개 × 125 + 신규 10개 × 100 · 2,000문장. 🔊 듣기, 🐢 느리게, ⭐ 저장까지 한 화면에서."},"ja":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20カテゴリ — 基本10 × 500 + 新テーマ10 × 100・頻出単語 6,000語。検索・⭐保存、または🃏 3Dフラッシュカードでめくり・左右スワイプ・自動再生。🔊で単語と例文を1.0x・0.8xで。","survSub":"18の実場面 — 基本8 × 125 + 新10 × 100・2,000フレーズ。🔊で聞く、🐢でゆっくり、⭐で保存。"},"es":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 categorías — 10 básicas × 500 + 10 temas nuevos × 100 · 6.000 palabras frecuentes. Busca, guarda con ⭐ o cambia a 🃏 Flashcard 3D: gira, desliza ←/→ y reproduce. Toca 🔊 para oír la palabra y el ejemplo a 1.0x o 0.8x.","survSub":"18 situaciones reales — 8 básicas × 125 + 10 nuevas × 100 · 2.000 frases. Toca 🔊 para escuchar, 🐢 para lento y ⭐ para guardar."},"vi":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 chủ đề — 10 chủ đề chính × 500 + 10 chủ đề mới × 100 · 6.000 từ thông dụng. Tìm kiếm, lưu ⭐ hoặc chuyển sang 🃏 Thẻ lật 3D — lật, vuốt ←/→ và tự động phát. Chạm 🔊 để nghe từ và ví dụ ở tốc độ 1.0x hoặc 0.8x.","survSub":"18 tình huống đời thực — 8 tình huống chính × 125 + 10 tình huống mới × 100 · 2.000 câu. Chạm 🔊 để nghe, 🐢 để nghe chậm, ⭐ để lưu lại."},"th":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 หมวด — 10 หมวดหลัก × 500 + 10 หมวดใหม่ × 100 · 6,000 คำที่ใช้บ่อย ค้นหา บันทึก ⭐ หรือสลับเป็น 🃏 แฟลชการ์ด 3D — พลิก ปัด ←/→ และเล่นอัตโนมัติ แตะ 🔊 เพื่อฟังคำและตัวอย่างที่ 1.0x หรือ 0.8x","survSub":"18 สถานการณ์จริง — 8 หลัก × 125 + 10 ใหม่ × 100 · 2,000 ประโยค แตะ 🔊 เพื่อฟัง 🐢 เพื่อฟังช้า ⭐ เพื่อบันทึกไว้ดูทีหลัง"},"fr":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 catégories — 10 essentielles × 500 + 10 nouveaux thèmes × 100 · 6 000 mots fréquents. Cherchez, gardez ⭐ ou passez aux 🃏 cartes 3D : retournez, glissez ←/→ et lecture auto. Touchez 🔊 pour entendre le mot et l’exemple à 1.0x ou 0.8x.","survSub":"18 situations réelles — 8 principales × 125 + 10 nouvelles × 100 · 2 000 phrases. Touchez 🔊 pour écouter, 🐢 pour ralentir, ⭐ pour garder."},"de":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 Kategorien — 10 Kernkategorien × 500 + 10 neue Themen × 100 · 6.000 häufige Wörter. Suchen, mit ⭐ merken oder zu 🃏 3D-Lernkarten wechseln — umdrehen, wischen ←/→ und automatisch abspielen. Tippe auf 🔊 für das Wort und den Beispielsatz mit 1.0x oder 0.8x.","survSub":"18 Alltagssituationen — 8 Kern × 125 + 10 neue × 100 · 2.000 Sätze. Tippe auf 🔊 zum Hören, 🐢 für langsam, ⭐ zum Speichern."},"id":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 kategori — 10 inti × 500 + 10 tema baru × 100 · 6.000 kata yang sering dipakai. Cari, simpan ⭐, atau beralih ke 🃏 Kartu 3D — balik, geser ←/→ dan putar otomatis. Ketuk 🔊 untuk mendengar kata dan contohnya di 1.0x atau 0.8x.","survSub":"18 situasi nyata — 8 inti × 125 + 10 baru × 100 · 2.000 frasa. Ketuk 🔊 untuk mendengar, 🐢 untuk pelan, ⭐ untuk disimpan."},"pt":{"wpText":"cn.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop Chinese v2.4","vocSub":"20 categorias — 10 principais × 500 + 10 temas novos × 100 · 6.000 palavras frequentes. Pesquise, salve ⭐ ou mude para 🃏 Cartão 3D — vire, deslize ←/→ e reproduza automaticamente. Toque em 🔊 para ouvir a palavra e o exemplo a 1.0x ou 0.8x.","survSub":"18 situações reais — 8 principais × 125 + 10 novas × 100 · 2.000 frases. Toque em 🔊 para ouvir, 🐢 para lento, ⭐ para salvar."}};
+  LANGS.forEach(function (l) {
+    if (!I18N_V24[l]) return;
+    extend(I18N[l], I18N_V24[l]);
+  });
   function t(key) {
     var d = I18N[state.lang] || I18N.en;
     var v = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
@@ -2660,9 +2668,12 @@
     var v5 = vocabPack5Loaded() ? 0 : VOC_PACK5_TOTAL, v5s = vocabPack5Loaded() ? 0 : VOC_PACK5_SAMPLE;
     /* v2.3 · lazy vocab extension (+1,000 → 5,000): counts already show the full total before the chunk arrives */
     var v6 = vocabExt1Loaded() ? 0 : VOC_EXT1_TOTAL, v6s = vocabExt1Loaded() ? 0 : VOC_EXT1_SAMPLE;
+    /* v2.4 · lazy vocab ext2 (+1,000 → 6,000) + survival pack 5 (+1,000 → 2,000) */
+    var v7 = vocabExt2Loaded() ? 0 : VOC_EXT2_TOTAL, v7s = vocabExt2Loaded() ? 0 : VOC_EXT2_SAMPLE;
     var s4 = survPack4Loaded() ? 0 : SURV_PACK4_TOTAL, s4s = survPack4Loaded() ? 0 : SURV_PACK4_SAMPLE;
-    var vocAll = v.length + v5 + v6, vocSAll = tierCount(v) + v5s + v6s;
-    var survAll = sv.length + s4, survSAll = tierCount(sv) + s4s;
+    var s5 = survPack5Loaded() ? 0 : SURV_PACK5_TOTAL, s5s = survPack5Loaded() ? 0 : SURV_PACK5_SAMPLE;
+    var vocAll = v.length + v5 + v6 + v7, vocSAll = tierCount(v) + v5s + v6s + v7s;
+    var survAll = sv.length + s4 + s5, survSAll = tierCount(sv) + s4s + s5s;
     return {
       tones: (py.tones || []).length, syl: (py.syllables || []).length,
       pat: patAll, patS: tierCount(pt), patP: patAll - tierCount(pt),
@@ -4520,10 +4531,15 @@
   var VOC_PACK5_TOTAL = 1000, VOC_PACK5_SAMPLE = 50;
   /* v2.3 · Vocab Ext 1k (+1,000 → 5,000) lazy chunk fallback totals */
   var VOC_EXT1_TOTAL = 1000, VOC_EXT1_SAMPLE = 50;
+  /* v2.4 · Vocab Ext 2k (+1,000 → 6,000 · 10 new categories) + Survival Pack 5 (+1,000 → 2,000 · 10 new categories) lazy chunk fallback totals */
+  var VOC_EXT2_TOTAL = 1000, VOC_EXT2_SAMPLE = 50;
   var SURV_PACK4_TOTAL = 600, SURV_PACK4_SAMPLE = 0;
+  var SURV_PACK5_TOTAL = 1000, SURV_PACK5_SAMPLE = 50;
   var vocPackLoading = false, vocPackWaiters = [];
   var vocExtLoading = false, vocExtWaiters = [];
+  var vocExt2Loading = false, vocExt2Waiters = [];
   var survPackLoading = false, survPackWaiters = [];
+  var survPack5Loading = false, survPack5Waiters = [];
   function vocabPack5Loaded() {
     var ps = window.MALPOP_ZH_VOCAB_PACKS || [];
     for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'pack5-1000') return true;
@@ -4534,9 +4550,19 @@
     for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'ext1-1000') return true;
     return false;
   }
+  function vocabExt2Loaded() {
+    var ps = window.MALPOP_ZH_VOCAB_PACKS || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'ext2-1000') return true;
+    return false;
+  }
   function survPack4Loaded() {
     var ps = window.MALPOP_ZH_SURVIVAL_PACKS || [];
     for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'pack4-600') return true;
+    return false;
+  }
+  function survPack5Loaded() {
+    var ps = window.MALPOP_ZH_SURVIVAL_PACKS || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].packId === 'pack5-1000') return true;
     return false;
   }
   var KLOOK_URL = 'https://saleinfo.co.kr/rO5HgH';
@@ -4639,16 +4665,19 @@
   }
   /* ── v2.2 · lazy core packs: 📚 Vocab pack 5 (+1,000 → 4,000) · 🧳 Survival pack 4 (+600 → 1,000) ── */
   function ensureVocabExt1(cb) {
-    if (vocabExt1Loaded()) { if (cb) cb(); return; }
+    if (vocabExt1Loaded()) { ensureVocabExt2(cb); return; }
     if (cb) vocExtWaiters.push(cb);
     if (vocExtLoading) return;
     vocExtLoading = true;
     loadLazyScript('data-vocab-ext1k.js', function () {
       vocExtLoading = false; vocCache = null;
-      var ws = vocExtWaiters; vocExtWaiters = [];
-      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext1k]', e); } });
-      gsInvalidate();
-      document.dispatchEvent(new Event('malpop:vocab-ext1k-ready'));
+      /* v2.4 · chain the +1,000 new-theme extension (data-vocab-ext2k.js) right after ext1 → 6,000 total */
+      ensureVocabExt2(function () {
+        var ws = vocExtWaiters; vocExtWaiters = [];
+        ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext1k]', e); } });
+        gsInvalidate();
+        document.dispatchEvent(new Event('malpop:vocab-ext1k-ready'));
+      });
     }, function () {
       vocExtLoading = false; console.error('MalPop Chinese: data-vocab-ext1k.js failed to load');
       var ws = vocExtWaiters; vocExtWaiters = [];
@@ -4657,8 +4686,26 @@
       wp.forEach(function (fn) { try { fn(); } catch (e) {} });
     });
   }
+  /* v2.4 · lazy Vocab Ext 2k (+1,000 words · 10 NEW categories × 100 → 6,000 total) */
+  function ensureVocabExt2(cb) {
+    if (vocabExt2Loaded()) { if (cb) cb(); return; }
+    if (cb) vocExt2Waiters.push(cb);
+    if (vocExt2Loading) return;
+    vocExt2Loading = true;
+    loadLazyScript('data-vocab-ext2k.js', function () {
+      vocExt2Loading = false; vocCache = null;
+      var ws = vocExt2Waiters; vocExt2Waiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext2k]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:vocab-ext2k-ready'));
+    }, function () {
+      vocExt2Loading = false; console.error('MalPop Chinese: data-vocab-ext2k.js failed to load');
+      var ws = vocExt2Waiters; vocExt2Waiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) {} });
+    });
+  }
   function ensureVocabPack(cb) {
-    if (vocabExt1Loaded()) { if (cb) cb(); return; }
+    if (vocabExt2Loaded()) { if (cb) cb(); return; }
     if (cb) vocPackWaiters.push(cb);
     if (vocPackLoading) return;
     vocPackLoading = true;
@@ -4679,18 +4726,44 @@
       ws.forEach(function (fn) { try { fn(); } catch (e) {} });
     });
   }
+  /* v2.4 · lazy Survival Pack 5 (+1,000 phrases · 10 NEW categories × 100 → 2,000 total) */
+  function ensureSurvPack5(cb) {
+    if (survPack5Loaded()) { if (cb) cb(); return; }
+    if (cb) survPack5Waiters.push(cb);
+    if (survPack5Loading) return;
+    survPack5Loading = true;
+    loadLazyScript('data-survival-pack5.js', function () {
+      survPack5Loading = false; survCache = null;
+      var ws = survPack5Waiters; survPack5Waiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[survival-pack5]', e); } });
+      gsInvalidate();
+      document.dispatchEvent(new Event('malpop:survival-pack5-ready'));
+    }, function () {
+      survPack5Loading = false; console.error('MalPop Chinese: data-survival-pack5.js failed to load');
+      var ws = survPack5Waiters; survPack5Waiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) {} });
+    });
+  }
   function ensureSurvivalPack(cb) {
-    if (survPack4Loaded()) { if (cb) cb(); return; }
+    if (survPack5Loaded()) { if (cb) cb(); return; }
     if (cb) survPackWaiters.push(cb);
     if (survPackLoading) return;
     survPackLoading = true;
-    loadLazyScript('data-survival-pack4.js', function () {
-      survPackLoading = false; survCache = null;
+    function afterPack4() {
+      ensureSurvPack5(function () {
+        survPackLoading = false;
+        var ws = survPackWaiters; survPackWaiters = [];
+        ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[survival-pack4]', e); } });
+        gsInvalidate();
+        document.dispatchEvent(new Event('malpop:survival-pack4-ready'));
+      });
+    }
+    if (survPack4Loaded()) { afterPack4(); return; }
+    loadLazyScript('data-survival-pack4.js', function () { survCache = null; afterPack4(); }, function () {
+      survPackLoading = false; console.error('MalPop Chinese: data-survival-pack4.js failed to load');
       var ws = survPackWaiters; survPackWaiters = [];
-      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[survival-pack4]', e); } });
-      gsInvalidate();
-      document.dispatchEvent(new Event('malpop:survival-pack4-ready'));
-    }, function () { survPackLoading = false; console.error('MalPop Chinese: data-survival-pack4.js failed to load'); });
+      ws.forEach(function (fn) { try { fn(); } catch (e) {} });
+    });
   }
 
   /* ── 🔖 Bookmarks (this browser only · localStorage malpop_zh_bookmarks_v1) ── */
@@ -5130,7 +5203,7 @@
     if (!q.length) {
       /* the list may still be on its lazy file (Business · Humor · Natural · Patterns +2,000) — load then start */
       var waiting = (src === 'business' && !bizReady) || (src === 'humor' && !humReady) || (src === 'literal' && !litReady) || (src === 'connectors' && !glueReady) ||
-                    (src === 'vocab' && !vocabPack5Loaded()) || (src === 'survival' && !survPack4Loaded()) ||
+                    (src === 'vocab' && !vocabExt2Loaded()) || (src === 'survival' && !survPack5Loaded()) ||
                     (src === 'patterns' && !(window.MALPOP_ZH_PATTERNS_EXT && window.MALPOP_ZH_PATTERNS_EXT.items));
       if (waiting) {
         var again = function () { hfStart(src); };
@@ -6385,6 +6458,8 @@
     vocabPack5Loaded: vocabPack5Loaded, survPack4Loaded: survPack4Loaded,
     /* v2.3 */
     ensureVocabExt1: ensureVocabExt1, vocabExt1Loaded: vocabExt1Loaded,
+    /* v2.4 */
+    ensureVocabExt2: ensureVocabExt2, vocabExt2Loaded: vocabExt2Loaded, ensureSurvPack5: ensureSurvPack5, survPack5Loaded: survPack5Loaded,
     setVocMode: setVocMode, flipVocFlash: flipVocFlash, vocFlashSwipe: vocFlashSwipe, stepVocFlash: stepVocFlash,
     toggleVocFlashShuffle: toggleVocFlashShuffle, toggleVocFlashAuto: toggleVocFlashAuto, renderVocFlash: renderVocFlash,
     vocFlashItems: vocFlashItems, vocFlashState: function () { return { idx: vocFlashIdx, flip: vocFlipped, shuffle: vocFlashShuffle, auto: vocFlashAuto }; },
