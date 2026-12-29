@@ -192,7 +192,7 @@ def main():
                 check('%s · "%s" → <audio> %s @1.0x' % (label, m['text'], exp),
                       st['src'].endswith('/' + exp) and st['paused'] is False and abs(st['rate'] - 1.0) < 0.01, (st['src'][-46:], st['paused'], st['rate']))
 
-            page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_timeout(500)
+            page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_selector('#vocList .voc-card', timeout=15000); page.wait_for_timeout(300)
             m = first_mapped('#vocList')
             check('Vocab · first sample card word 饭 maps to audio/sample/vc-food-01.mp3', m and m['url'] == 'audio/sample/vc-food-01.mp3', m)
             page.locator('#vocList .speak-big').first.click(); page.wait_for_timeout(250)
@@ -202,7 +202,7 @@ def main():
             st = mp3s()
             check('Vocab · 🐢 example 吃饭了吗？ → vc-food-01-ex.mp3 @0.8x', st['src'].endswith('/audio/sample/vc-food-01-ex.mp3') and abs(st['rate'] - 0.8) < 0.01, (st['src'][-46:], st['rate']))
 
-            page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(500)
+            page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_selector('#survList .surv-card', timeout=15000); page.wait_for_timeout(300)
             click_and_expect('#survList', 'Survival')
 
             # 🔁 3x loop: 1.0 → 0.8 → 1.0 through playbackRate
@@ -220,16 +220,16 @@ def main():
                 page.wait_for_timeout(60)
             check('Survival · 🔁 3x loop plays the MP3 with playbackRate 1.0 → 0.8 → 1.0 then stops', rates[:3] == [1.0, 0.8, 1.0] and last_paused, rates)
 
-            page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_timeout(900)
+            page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_selector('#patList .pat-card', timeout=15000); page.wait_for_timeout(400)
             click_and_expect('#patList', 'Patterns')
 
-            page.locator('.mode-tab[data-tab="vibe"]').click(); page.wait_for_timeout(500)
+            page.locator('.mode-tab[data-tab="vibe"]').click(); page.wait_for_selector('#vibeList .vb-card', timeout=15000); page.wait_for_timeout(300)
             click_and_expect('#vibeList', 'Vibe')
 
-            page.locator('#vibeSegRizz').click(); page.wait_for_timeout(500)
+            page.locator('#vibeSegRizz').click(); page.wait_for_selector('#rizzList .rz-card', timeout=15000); page.wait_for_timeout(300)
             click_and_expect('#rizzList', 'Rizz')
 
-            page.locator('.mode-tab[data-tab="dialects"]').click(); page.wait_for_timeout(500)
+            page.locator('.mode-tab[data-tab="dialects"]').click(); page.wait_for_selector('#dialList .cmp-card', timeout=15000); page.wait_for_timeout(300)
             # first card (tw) is auto-opened → a & b sides
             a = page.evaluate('''() => [...document.querySelectorAll('#dialList .cmp-card:first-child .cmp-listen')].map(b => b.getAttribute('data-speak'))''')
             page.locator('#dialList .cmp-card:first-child .cmp-listen').nth(0).click(); page.wait_for_timeout(250)
@@ -244,7 +244,7 @@ def main():
             check('Regional · Cantonese 唔該 → dl-cantonese-01-b.mp3 (native zh-HK clip)', st['src'].endswith('/audio/sample/dl-cantonese-01-b.mp3') and st['paused'] is False, st['src'][-44:])
             page.locator('#dialPills [data-dial-region="all"]').click(); page.wait_for_timeout(300)
 
-            page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(500)
+            page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_selector('#textbookList .tb-card', timeout=15000); page.wait_for_timeout(300)
             page.locator('#textbookList .tb-card:first-child .cmp-listen').nth(0).click(); page.wait_for_timeout(250)
             st = mp3s()
             check('Textbook · first card textbook line → tb-01-tb.mp3', st['src'].endswith('/audio/sample/tb-01-tb.mp3') and st['paused'] is False, st['src'][-44:])
@@ -252,7 +252,7 @@ def main():
             st = mp3s()
             check('Textbook · first card real line → tb-01-real.mp3', st['src'].endswith('/audio/sample/tb-01-real.mp3') and st['paused'] is False, st['src'][-44:])
 
-            page.locator('.mode-tab[data-tab="connectors"]').click(); page.wait_for_timeout(700)
+            page.locator('.mode-tab[data-tab="connectors"]').click(); page.wait_for_selector('#glueList .glue-card', timeout=15000); page.wait_for_timeout(400)
             m = first_mapped('#glueList')
             check('Glue · first SAMPLE card example 我想去，但是今天太忙了。 maps to cg-001-ex.mp3', m and m['url'] == 'audio/sample/cg-001-ex.mp3', m)
             page.locator('#glueList .glue-card[data-glue-id="cg-001"] [data-speak]').first.click(); page.wait_for_timeout(250)
@@ -260,7 +260,7 @@ def main():
             check('Glue · 🔊 example → <audio> cg-001-ex.mp3 @1.0x', st['src'].endswith('/audio/sample/cg-001-ex.mp3') and st['paused'] is False and abs(st['rate'] - 1.0) < 0.01, st['src'][-44:])
 
             # ── 5. Pro lock intact (locked vocab card → Pro modal, no audio) ──
-            page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_timeout(400)
+            page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_selector('#vocList .voc-card', timeout=15000); page.wait_for_timeout(300)
             locked_n = page.locator('#vocList .voc-card.is-locked').count()
             before = mp3s()['src']
             page.locator('#vocList .voc-card.is-locked').first.click(); page.wait_for_timeout(300)
@@ -283,7 +283,7 @@ def main():
             check('Mobile · failed network requests 0 (before the intentional fallback request)', not failed_reqs, failed_reqs[:3])
 
             # ── 8. Fallback: broken MP3 → speechSynthesis zh-CN (the only expected network failure) ──
-            page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(400)
+            page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_selector('#survList .surv-card', timeout=15000); page.wait_for_timeout(300)
             n_console = len(console_errors); n_fail = len(failed_reqs)
             ctx.route('**/audio/sample/sv-food-01.mp3*', lambda route: route.abort())
             page.evaluate('() => { window.__ttsCalls = []; }')
@@ -321,7 +321,7 @@ def main():
             dpg.locator('.tone-tile[data-tone="tone-4"]').click(); dpg.wait_for_timeout(300)
             ds = dpg.evaluate('() => window.MalPopZH.mp3State()')
             check('Desktop 1280×900 · tone tile 骂 → py-tone-4.mp3 playing', ds['src'].endswith('/audio/sample/py-tone-4.mp3') and ds['paused'] is False, ds['src'][-40:])
-            dpg.locator('.mode-tab[data-tab="patterns"]').click(); dpg.wait_for_timeout(700)
+            dpg.locator('.mode-tab[data-tab="patterns"]').click(); dpg.wait_for_selector('#patList .pat-card', timeout=15000); dpg.wait_for_timeout(500)
             dpg.locator('#patList [data-speak]').first.click(); dpg.wait_for_timeout(250)
             ds = dpg.evaluate('() => window.MalPopZH.mp3State()')
             check('Desktop · Patterns first example → pt-b-01-ex1.mp3 playing', ds['src'].endswith('/audio/sample/pt-b-01-ex1.mp3') and ds['paused'] is False, ds['src'][-44:])
