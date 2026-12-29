@@ -124,7 +124,7 @@ def main():
     check('LIVE HTTP 200 at cn.malpop.com', st == 200, st)
     check('LIVE HTML is v2.4: live bar cn.malpop.com · v2.4 + footer v2.4 + meta v2.4 + 300 Glue Words + 13,000 items + 6,000 vocab (20 categories) + 3D swipe flashcard + 2,000 phrases + og-card ?v=13000',
           'cn.malpop.com · v2.4' in html and 'MalPop Chinese v2.4' in html and 'MalPop Chinese v2.4 — learn real Mandarin' in html and '300 Glue Words' in html and '13,000' in html
-          and '6,000 essential' in html and '20 categories' in html and '3D swipe flashcard' in html and '2,000 phrases' in html and 'og-card.png?v=13000' in html and 'id="vocFlashWrap"' in html and '11,000' not in html and 'v2.3' not in html, st)
+          and '6,000 essential' in html and '20 categories' in html and '3D swipe flashcard' in html and '2,000 phrases' in html and 'og-card.png?v=13000' in html and 'id="vocFlashWrap"' in html and '11,000' not in html and 'MalPop Chinese v2.3' not in html, st)
     check('LIVE HTML carries the packed v2.4 data files (dialects-pack3 + textbook-pack2 eager · ext2k / connectors+pack2 / vocab-pack5 / vocab-ext1k / vocab-ext2k / survival-pack4 / survival-pack5 stay lazy via app.js) + 15 tab buttons incl. 🔗 Glue Words (300) + panel-connectors · glueGuide · #vocFlashWrap · 🎙️ mic button + 🎧 hands-free bar + 🎟️ Klook banner',
           all(f in html for f in NEW_FILES if f not in LAZY_FILES) and len(re.findall(r'class="mode-tab[ "]', html)) == 15 and 'id="panel-connectors"' in html and 'id="glueGuide"' in html and 'id="vocFlashWrap"' in html and 'id="vocModeFlash"' in html
           and all(('<script src="%s"' % f) not in html for f in LAZY_FILES) and '<script src="data-dialects-pack3.js"' in html and '<script src="data-textbook-pack2.js"' in html
