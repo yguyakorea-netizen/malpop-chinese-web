@@ -70,7 +70,7 @@
 
 # MalPop Chinese v1.4 — web app (cn.malpop.com) · 10 learner UI languages · 🚨 emergency tel: bar · 🖼️ 9:16 travel wallpaper
 
-Standalone, mobile-first Mandarin Chinese-learning web app built by Onvia Trading Inc. (MalPop).
+Standalone, mobile-first Mandarin Chinese-learning web app built by ONVIA TRADING Co., Ltd. (MalPop).
 Pure HTML / CSS / JS, **zero external requests, zero build step, zero CDN** — the folder can be
 served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in
 Capacitor for Android (`capacitor.config.json`, `package.json`).
