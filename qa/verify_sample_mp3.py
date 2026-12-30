@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""MalPop Chinese — free-sample native MP3 QA (audio/sample/*.mp3 · 163 clips · MP3-first playback).
+"""MalPop Chinese — free-sample native MP3 QA (audio/sample/*.mp3 · 363 clips · MP3-first playback).
 
 Covers the v2.4 audio upgrade:
   • every audio/sample/*.mp3 the app maps (window.MalPopZH.sampleAudioMap) is HTTP 200 · audio/mpeg · > 600 B
@@ -115,11 +115,11 @@ def main():
 
             # ── 1. HTML / script cache-bust + map ──
             html = page.content()
-            check('index.html loads cache-busted app.js?v=20261230s2 (v2.5 build)', 'app.js?v=20261230s2' in html)
+            check('index.html loads cache-busted app.js?v=20261230core200 (core-200 build)', 'app.js?v=20261230core200' in html)
             amap = page.evaluate('() => window.MalPopZH.sampleAudioMap')
-            check('sampleAudioMap exposed to the page · 163 unique clip ids', isinstance(amap, dict) and len(amap) == 163 and len(set(amap.values())) == 163, len(amap or {}))
+            check('sampleAudioMap exposed to the page · 363 unique clip ids', isinstance(amap, dict) and len(amap) == 363 and len(set(amap.values())) == 363, len(amap or {}))
 
-            # ── 2. HTTP 200 for all 163 MP3s ──
+            # ── 2. HTTP 200 for all 363 MP3s ──
             bad = []
             total_bytes = 0
             for k, fid in amap.items():
@@ -131,7 +131,7 @@ def main():
                         bad.append((fid, st, ctype, n))
                 except Exception as ex:
                     bad.append((fid, 'ERR', str(ex)[:60], 0))
-            check('all 163 audio/sample/*.mp3 → HTTP 200 · audio/mpeg · > 600 B', not bad, bad[:4] or ('%.0f KB' % (total_bytes / 1024)))
+            check('all 363 audio/sample/*.mp3 → HTTP 200 · audio/mpeg · > 600 B', not bad, bad[:4] or ('%.0f KB' % (total_bytes / 1024)))
 
             # ── 3. Sounds tab: tone tile · slow 0.8x · syllable tile · shared 马 · 便→便宜 ──
             def mp3s():
@@ -339,7 +339,7 @@ def main():
                     H = max(im.height for im in ims) + 44
                     sheet = _I.new('RGB', (W, H), (251, 245, 234))
                     dr = _D.Draw(sheet)
-                    dr.text((10, 10), 'MalPop Chinese - free-sample native MP3 (163 clips, audio/sample/, MP3-first 1.0x/0.8x/0.75x) - %s' % base, fill=(21, 36, 63))
+                    dr.text((10, 10), 'MalPop Chinese - free-sample native MP3 (363 clips, audio/sample/, MP3-first 1.0x/0.8x/0.75x) - %s' % base, fill=(21, 36, 63))
                     x = 10
                     for im in ims:
                         sheet.paste(im, (x, 34)); x += im.width + 10

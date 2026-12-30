@@ -9,7 +9,7 @@ Checks (A~G):
   D. exact-locale compact (920) still beats zh-TW Enhanced (340)
   E. no zh voice at all → pickVoice() null → speak() triggers t('ttsNoVoice') toast ONCE per session (10 UI languages)
   F. voiceschanged listener resets the voice cache (safe addEventListener binding + onvoiceschanged fallback in source)
-  G. MP3-first 163 clips untouched (sampleAudioMap 163 keys · still used before TTS)
+  G. MP3-first 363 clips untouched (sampleAudioMap 363 keys · still used before TTS)
 
 Usage: python3 qa/verify_smart_voice.py
 """
@@ -207,10 +207,10 @@ def main():
             check('G1 · voiceschanged resets the voice cache: compact → (voiceschanged) → Xiaoxiao Natural · empty → null → (voiceschanged) → Google 普通话',
                   vc['aName'] == 'Chinese (China) compact' and vc['bName'] == 'Microsoft Xiaoxiao Natural' and vc['c0'] is None and vc['c1Name'] == 'Google 普通话（中国大陆）', vc)
 
-            # ── H · MP3-first untouched (163 keys) ──
+            # ── H · MP3-first untouched (363 keys) ──
             mp = page.evaluate('''() => { const m = MalPopZH.sampleAudioMap; const u = Array.from(new Set(Object.values(m))); return { keys: Object.keys(m).length, urls: u.length, hello: MalPopZH.sampleAudioFor('你好') }; }''')
-            check('H · MP3-first untouched: SAMPLE_AUDIO_MAP 163 keys → 163 unique clips · sampleAudioFor(你好) mapped (MP3 path precedes TTS)',
-                  mp['keys'] == 163 and mp['urls'] == 163 and bool(mp['hello']), mp)
+            check('H · MP3-first untouched: SAMPLE_AUDIO_MAP 363 keys → 363 unique clips · sampleAudioFor(你好) mapped (MP3 path precedes TTS)',
+                  mp['keys'] == 363 and mp['urls'] == 363 and bool(mp['hello']), mp)
 
             check('I · console errors 0 · page errors 0', not cerr and not perr, (cerr[:2], perr[:2]))
             b.close()

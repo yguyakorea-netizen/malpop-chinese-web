@@ -6,7 +6,7 @@ v2.5 = 📚 Vocab 6,000 → 7,000 (+1,000 lazy data-vocab-ext3k.js · 10 NEW cat
        🧳 Survival 2,000 → 3,000 (+1,000 lazy data-survival-pack6.js · 10 NEW categories × 100 · sv6-<cat>-01…100 · 50 SAMPLE / 950 PRO) ·
        🧩 Patterns 3,000 → 4,000 (+1,000 lazy data-patterns-ext3k.js · 10 NEW categories × 100 · pt-y-1001…2000 · all PRO) ·
        global search 16,000 · smart TTS voice picker (zh-CN exact 1000 · +40 Natural/Neural/Premium/Enhanced/Wavenet/Siri/Google/Online ·
-       −80 eSpeak/compact · voiceschanged safe binding · once-per-session ttsNoVoice toast ×10 UI languages) · MP3-first 163 clips kept ·
+       −80 eSpeak/compact · voiceschanged safe binding · once-per-session ttsNoVoice toast ×10 UI languages) · MP3-first 363 clips kept ·
        og-card ?v=16000 · i18n v2.5 (vocSub 30 categories · survSub 28 situations).
 
 Usage: python3 qa/verify_v25.py --target local|live [--url https://cn.malpop.com/] [--out PATH] [--no-shot] [--wait-build 0]
@@ -382,15 +382,15 @@ def main():
               gs1 and gs1.get('id') == 'vc3-baby-1' and gs2 and gs2.get('hit') and gs3 and gs3.get('hit'), (gs1, gs2, gs3))
         page.locator('#gSearchClose').click(); page.wait_for_timeout(250)
 
-        # ── MP3 163 HTTP 200 ──
+        # ── MP3 363 HTTP 200 ──
         mp3 = page.evaluate('''async () => {
             const map = MalPopZH.sampleAudioMap; const ids = Array.from(new Set(Object.values(map)));
             const urls = ids.map(id => 'audio/sample/' + id + '.mp3');
             const out = await Promise.all(urls.map(async u => { try { const r = await fetch(u, { cache: 'no-store' }); const b = await r.blob(); return [u, r.status, b.size]; } catch (e) { return [u, 'ERR', 0]; } }));
             return { keys: Object.keys(map).length, urls: urls.length, bad: out.filter(x => x[1] !== 200).slice(0, 5), badN: out.filter(x => x[1] !== 200).length };
         }''')
-        check('🔊 Existing MP3 163 clips untouched: SAMPLE_AUDIO_MAP 163 keys → 163 unique audio/sample/*.mp3 · all HTTP 200 · 0 bad',
-              mp3['keys'] == 163 and mp3['urls'] == 163 and mp3['badN'] == 0, mp3)
+        check('🔊 MP3 363 clips (163 v2.4 + 200 core-200): SAMPLE_AUDIO_MAP 363 keys → 363 unique audio/sample/*.mp3 · all HTTP 200 · 0 bad',
+              mp3['keys'] == 363 and mp3['urls'] == 363 and mp3['badN'] == 0, mp3)
 
         # ── quick smart voice sanity on the live/local page ──
         vq = page.evaluate('''() => {
