@@ -2,7 +2,7 @@
    Pure vanilla JS. No external requests, no CDN.
    Data files: data-pinyin.js · data-patterns.js + pack2..pack5 (1,000) · data-places-cn.js (30) · data-cfood.js (30) ·
    data-survival.js + pack2 + pack3 (400) · data-dialects.js (160, 6 regions) · data-textbook.js (100)
-               · data-vocab.js + pack2 + pack3 + pack4 (3,000 words) · data-vibe.js (50 politeness trios) · data-rizz.js (30 flirting/compliment lines)
+               · data-vocab.js + pack2 + pack3 + pack4 (3,000 words) · data-vibe.js (50) + data-vibe-pack2.js (+50 → 100 politeness trios) · data-rizz.js (30 flirting/compliment lines)
    v2.1: 🔗 Glue Words 100 (connectors · adverbs · particles · fillers · casual↔polite pairs · data-connectors-100.js lazy · 15 SAMPLE / 85 PRO) · global search 7,700 → 7,800 · 15 tabs · search badge labels fixed (GS_LABEL · 10 UI languages)
    v2.2: 10,000-item club — 📚 Vocab 3,000 → 4,000 (+1,000 lazily loaded data-vocab-pack5.js · vc-<cat>-301..400 · 50 SAMPLE) · 🧳 Survival 400 → 1,000 (+600 lazily loaded data-survival-pack4.js · 8 categories × 125) ·
          🌏 Regional 200 → 400 (+200 data-dialects-pack3.js eager) · 📚 Textbook vs Real 100 → 300 (+200 data-textbook-pack2.js eager) · 🔗 Glue Words 100 → 300 (+200 data-connectors-pack2.js lazy after data-connectors-100.js) ·
@@ -6061,7 +6061,7 @@
     renderVocFlash(items);
   }
 
-  /* ═══════════════ VIBE SLIDER (50) + RIZZ (30) ═══════════════ */
+  /* ═══════════════ VIBE SLIDER (100) + RIZZ (200) ═══════════════ */
   function vbFiltered() {
     var items = vibeData().items;
     if (state.vibeCat === 'all') return items;
@@ -7794,7 +7794,7 @@
     root.innerHTML = html;
   }
 
-  /* ── Vibe Lab Quiz (active temperature quiz from the 50 Vibe trios) ── */
+  /* ── Vibe Lab Quiz (active temperature quiz from the 100 Vibe trios) ── */
   function labPool() {
     var items = vibeData().items;
     if (!isPro()) items = items.filter(function (x) { return x.tier !== 'pro'; });
