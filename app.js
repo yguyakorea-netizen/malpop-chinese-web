@@ -6553,7 +6553,7 @@
       wallImg = new Image();
       wallImg.onload = function () { wallImgReady = true; renderWallpaper(); };
       wallImg.onerror = function () { wallImgReady = false; };
-      wallImg.src = 'assets/baopop-mascot.png';
+      wallImg.src = 'assets/malpop-3d-handflag-chinese-256.webp';
     } catch (e) {}
   }
   function wallState() {
