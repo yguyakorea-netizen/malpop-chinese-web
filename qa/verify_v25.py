@@ -422,7 +422,7 @@ def main():
         if not args.no_shot:
             page.evaluate("() => MalPopZH.selectTab('vocab')"); page.wait_for_timeout(500)
             page.evaluate("() => { const b = document.querySelector('#vocPills .pill[data-voc-cat=\"baby\"]'); if (b) b.click(); }"); page.wait_for_timeout(400)
-            page.evaluate("() => document.querySelector('#vocPills').scrollIntoView({ block: 'start' })"); page.wait_for_timeout(250)
+            page.evaluate("() => { document.querySelector('#vocPills').scrollIntoView({ block: 'center' }); window.scrollBy(0, -140); }"); page.wait_for_timeout(250)
             spath = os.path.join(SHOTS, 'm_vocab_baby.png'); page.screenshot(path=spath); shots.append((spath, 'Mobile 390 · Vocab 7,000 · baby category (vc3-baby-1, 5 SAMPLE)'))
             page.locator('#gSearchBtn').click(); page.wait_for_timeout(500)
             page.locator('#gSearchInput').fill('宝宝'); page.wait_for_timeout(600)
@@ -430,11 +430,11 @@ def main():
             spath = os.path.join(SHOTS, 'm_search.png'); page.screenshot(path=spath); shots.append((spath, 'Mobile 390 · Global search 16,000 · 宝宝 → vc3-baby-1'))
             page.locator('#gSearchClose').click(); page.wait_for_timeout(200)
             page.evaluate("() => MalPopZH.selectTab('patterns')"); page.wait_for_timeout(500)
-            page.evaluate("() => document.querySelector('#patPills').scrollIntoView({ block: 'start' })"); page.wait_for_timeout(250)
+            page.evaluate("() => { document.querySelector('#patPills').scrollIntoView({ block: 'center' }); window.scrollBy(0, -140); }"); page.wait_for_timeout(250)
             spath = os.path.join(SHOTS, 'm_patterns.png'); page.screenshot(path=spath); shots.append((spath, 'Mobile 390 · Patterns 4,000 (1,240 · 1,230 · 1,530)'))
             page.evaluate("() => MalPopZH.selectTab('survival')"); page.wait_for_timeout(500)
             page.evaluate("() => { const b = document.querySelector('#survPills .pill[data-surv-cat=\"beach\"]'); if (b) b.click(); }"); page.wait_for_timeout(400)
-            page.evaluate("() => document.querySelector('#survPills').scrollIntoView({ block: 'start' })"); page.wait_for_timeout(250)
+            page.evaluate("() => { document.querySelector('#survPills').scrollIntoView({ block: 'center' }); window.scrollBy(0, -140); }"); page.wait_for_timeout(250)
             spath = os.path.join(SHOTS, 'm_survival_beach.png'); page.screenshot(path=spath); shots.append((spath, 'Mobile 390 · Survival 3,000 · beach (sv6-beach-01, 5 SAMPLE)'))
 
         check('Mobile 390×844 · zero console errors · zero page errors · zero failed requests',
@@ -458,10 +458,10 @@ def main():
               (dov, dcerr[:2], dperr[:2]))
         if not args.no_shot:
             dp.evaluate("() => { const b = document.querySelector('#vocPills .pill[data-voc-cat=\"baby\"]'); if (b) b.click(); }"); dp.wait_for_timeout(400)
-            dp.evaluate("() => document.querySelector('#vocPills').scrollIntoView({ block: 'start' })"); dp.wait_for_timeout(250)
+            dp.evaluate("() => { document.querySelector('#vocPills').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); }"); dp.wait_for_timeout(250)
             spath = os.path.join(SHOTS, 'd_vocab_baby.png'); dp.screenshot(path=spath); shots.append((spath, 'Desktop 1280 · Vocab 7,000 · new category (30 categories total)'))
             dp.evaluate("() => MalPopZH.selectTab('patterns')"); dp.wait_for_timeout(500)
-            dp.evaluate("() => document.querySelector('#patPills').scrollIntoView({ block: 'start' })"); dp.wait_for_timeout(250)
+            dp.evaluate("() => { document.querySelector('#patPills').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); }"); dp.wait_for_timeout(250)
             spath = os.path.join(SHOTS, 'd_patterns.png'); dp.screenshot(path=spath); shots.append((spath, 'Desktop 1280 · Patterns 4,000 · 1,240 / 1,230 / 1,530'))
         dctx.close()
 
