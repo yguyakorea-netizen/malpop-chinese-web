@@ -7,7 +7,7 @@ intercepted in the browser and aborted (counted, not fetched), so a QA run costs
 
 A. repo  : audio/sample still exactly 363 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 363 keys ·
            B2_AUDIO_MAP 3,570 keys / 3,570 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror (survival 1,750) ·
-           legacy + wave-1/2/3 + Rizz keys intact · wave-4 keys point at chinese/audio/b2/<id> · index.html app.js?v=20261231b2pro3570 + id="vipPass" + privacy.html
+           legacy + wave-1/2/3 + Rizz keys intact · wave-4 keys point at chinese/audio/b2/<id> · index.html app.js?v=20261231polish4 + id="vipPass" + privacy.html
 B. http  : all 363 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFor() = repo-local first → B2 URL second → null (smart TTS) third
 D. ui    : guest Pro lock kept on wave-3 clip sv5-bank-06 · Pro → Survival sv5-bank-06 1.0x / 0.8x B2 URL ·
@@ -34,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
 os.makedirs(OUTDIR, exist_ok=True)
-VER = 'app.js?v=20261231b2pro3570'
+VER = 'app.js?v=20261231polish4'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/chinese/audio/b2/'
 PRO_KEY = 'malpop_zh_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
