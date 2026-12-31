@@ -22,7 +22,7 @@ ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
 os.makedirs(OUTDIR, exist_ok=True)
 LIVE = 'https://cn.malpop.com/'
-VER = 'app.js?v=20261231b2pro10570'
+VER = 'app.js?v=20270101b2pro11570'
 PRO_KEY = 'malpop_zh_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
 
