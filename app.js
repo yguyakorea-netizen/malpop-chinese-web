@@ -3137,7 +3137,7 @@
        Humor 29 (ch-272 … ch-300 · complete) · Literal vs Natural 165 (cl-005 … cl-200 · complete) ·
        Textbook vs real 346 (tb-09-real … tb-214-tb · 176 real + 170 textbook) · Vocab 346 (vc-food-06 … vc-verb-47-ex · 173 words + 173 examples) ·
        Places 30 (pl-01-phrase … pl-30-phrase · complete) · C-food 31 (cf-01-order … cf-30-order · 27 order + 4 check · complete);
-       remaining after wave 10: Textbook 165 · Vocab 12,772 · Dialects 642 (deferred — zh-HK Cantonese lines need their own voice) · Places/C-food names 60 (global search only).
+       remaining after wave 10: Textbook 165 · Vocab 12,772 · Dialects 628 keys / 686 rows (deferred — 61 zh-HK Cantonese rows need their own voice) · Places/C-food names 55 (global search only: Places 30 · C-food 25).
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/chinese/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
      Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 363 clips) FIRST → B2 stream (this map · 9,570 clips)
