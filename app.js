@@ -20297,6 +20297,30 @@
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     $$('[data-i18n-title]').forEach(function (el) { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
   }
+  /* 🈯 Native phonetic engine v1.1 (malpop-phonetic.min.js) — Chinese-site pronunciation line:
+     ko UI → natural Hangul · ja UI → natural カタカナ · every other UI → the existing pinyin line, unchanged. */
+  var SITE_LANG = 'zh';
+  function nativePhon(text, hint) {
+    var h = (hint == null) ? '' : String(hint);
+    try {
+      if (window.MalPopPhonetic && window.MalPopPhonetic.toNative) {
+        var out = window.MalPopPhonetic.toNative(SITE_LANG, String(text == null ? '' : text), state.lang, h);
+        if (out) return String(out);
+      }
+    } catch (e) {}
+    return h;
+  }
+  function phonLangAttr() {
+    return state.lang === 'ko' ? ' lang="ko"' : (state.lang === 'ja' ? ' lang="ja"' : ' lang="zh-Latn-pinyin"');
+  }
+  function phonTag(tag, cls, text, hint) {
+    var p = nativePhon(text, hint);
+    if (!p) return '';
+    return '<' + tag + ' class="' + cls + ' notranslate"' + phonLangAttr() + ' translate="no">' + esc(p) + '</' + tag + '>';
+  }
+  function phonRow(text, hint, cls) {
+    return phonTag('div', cls || 'phonetic', text, hint);
+  }
   function setLang(l) {
     if (LANGS.indexOf(l) === -1) l = 'en';
     state.lang = l;
@@ -20538,7 +20562,7 @@
       '<div class="jp-row">' +
         '<div class="jp-main">' +
           '<div class="jp-big" lang="zh-Hans">' + esc(it.hanzi) + '</div>' +
-          '<div class="phonetic" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+          phonRow(it.hanzi, it.pinyin) +
         '</div>' +
         '<button class="speak-big" type="button" data-speak="' + esc(it.hanzi) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
       '</div>' +
@@ -20644,12 +20668,12 @@
       '<div class="cmp-body"' + (open ? '' : ' hidden') + '>' +
         '<div class="cmp-row cmpr-a">' +
           '<span class="cmp-region">' + esc(la) + '</span>' +
-          '<span class="cmp-phrase"><span class="cmp-jp" lang="zh-Hans">' + esc(it.a.hanzi) + '</span><span class="phonetic" lang="zh-Latn-pinyin">' + esc(it.a.pinyin) + '</span></span>' +
+          '<span class="cmp-phrase"><span class="cmp-jp" lang="zh-Hans">' + esc(it.a.hanzi) + '</span>' + phonTag('span', 'phonetic', it.a.hanzi, it.a.pinyin) + '</span>' +
           '<button class="cmp-listen" type="button" data-speak="' + esc(it.a.hanzi) + '" data-lang="' + esc(it.a.lang || 'zh-CN') + '" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
         '</div>' +
         '<div class="cmp-row cmpr-dial">' +
           '<span class="cmp-region">' + esc(flag + ' ' + lb) + '</span>' +
-          '<span class="cmp-phrase"><span class="cmp-jp" lang="zh-Hant">' + esc(it.b.hanzi) + '</span><span class="phonetic cmp-kana" lang="zh-Latn-pinyin">' + esc(it.b.pinyin) + '</span></span>' +
+          '<span class="cmp-phrase"><span class="cmp-jp" lang="zh-Hant">' + esc(it.b.hanzi) + '</span>' + phonTag('span', 'phonetic cmp-kana', it.b.hanzi, it.b.pinyin) + '</span>' +
           '<button class="cmp-listen" type="button" data-speak="' + esc(it.b.hanzi) + '" data-lang="' + esc(it.b.lang || 'zh-CN') + '" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
         '</div>' +
         '<div class="cmp-meaning"><span class="cmp-mean-lbl">' + esc(t('dialMeaning')) + '</span> ' + esc(pick(it.meaning)) + '</div>' +
@@ -20688,12 +20712,12 @@
       '</div>' +
       '<div class="tb-row tb-textbook">' +
         '<span class="tb-tag">📖 ' + esc(t('textbookTextbook')) + '</span>' +
-        '<div class="tb-phrase"><div class="tb-jp" lang="zh-Hans">' + esc(it.textbook.hanzi) + '</div><div class="phonetic" lang="zh-Latn-pinyin">' + esc(it.textbook.pinyin) + '</div></div>' +
+        '<div class="tb-phrase"><div class="tb-jp" lang="zh-Hans">' + esc(it.textbook.hanzi) + '</div>' + phonRow(it.textbook.hanzi, it.textbook.pinyin) + '</div>' +
         '<button class="cmp-listen" type="button" data-speak="' + esc(it.textbook.hanzi) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="Listen textbook line">🔊</button>' +
       '</div>' +
       '<div class="tb-row tb-real">' +
         '<span class="tb-tag">🧑 ' + esc(t('textbookReal')) + '</span>' +
-        '<div class="tb-phrase"><div class="tb-jp" lang="zh-Hans">' + esc(it.real.hanzi) + '</div><div class="phonetic" lang="zh-Latn-pinyin">' + esc(it.real.pinyin) + '</div></div>' +
+        '<div class="tb-phrase"><div class="tb-jp" lang="zh-Hans">' + esc(it.real.hanzi) + '</div>' + phonRow(it.real.hanzi, it.real.pinyin) + '</div>' +
         '<button class="cmp-listen" type="button" data-speak="' + esc(it.real.hanzi) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="Listen real line">🔊</button>' +
       '</div>' +
       '<div class="meaning">' + esc(pick(it.meaning)) + '</div>' +
@@ -20761,7 +20785,7 @@
   function patExHtml(ex) {
     return '<div class="pat-ex">' +
       '<div class="pat-ex-h" lang="zh-Hans">' + esc(ex.h) + '</div>' +
-      '<div class="pat-ex-p" lang="zh-Latn-pinyin">' + esc(ex.p) + '</div>' +
+      phonRow(ex.h, ex.p, 'pat-ex-p') +
       '<div class="pat-ex-t">' + esc(pick(ex.t)) + '</div>' +
       '<div class="pat-ex-acts">' +
         '<button class="act act-primary" type="button" data-speak="' + esc(ex.h) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
@@ -20893,7 +20917,7 @@
       '<div class="jp-row">' +
         '<div class="jp-main">' +
           '<div class="jp-big" lang="zh-Hans">' + esc(it.zh) + '</div>' +
-          '<div class="phonetic" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+          phonRow(it.zh, it.pinyin) +
         '</div>' +
         '<button class="speak-big" type="button" data-speak="' + esc(it.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
       '</div>' +
@@ -20901,7 +20925,7 @@
       '<div class="voc-ex">' +
         '<div class="voc-ex-lbl">' + esc(t('vocExLabel')) + '</div>' +
         '<div class="pat-ex-h" lang="zh-Hans">' + esc(it.ex.zh) + '</div>' +
-        '<div class="pat-ex-p" lang="zh-Latn-pinyin">' + esc(it.ex.pinyin) + '</div>' +
+        phonRow(it.ex.zh, it.ex.pinyin, 'pat-ex-p') +
         '<div class="voc-ex-t">' + esc(pick(it.ex.t)) + '</div>' +
         '<div class="actions">' +
           '<button class="act act-primary" type="button" data-speak="' + esc(it.ex.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
@@ -21164,14 +21188,14 @@
     var num = String(it.id).split('-').pop();
     var front = '<span class="fc-chip">' + esc((c ? c.icon + ' ' + pick(c.name) : '') + ' · #' + num) + '</span>' +
       '<span class="fc-zh notranslate" translate="no" lang="zh-Hans">' + esc(it.zh) + '</span>' +
-      '<span class="fc-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</span>' +
+      phonTag('span', 'fc-py', it.zh, it.pinyin) +
       '<button class="fc-tts" type="button" data-speak="' + esc(it.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="' + esc(t('listen')) + '">🔊</button>' +
       (locked ? '<span class="fc-lock">👑 ' + esc(t('fcLocked')) + '</span>' : '<span class="fc-hint">' + esc(t('fcFlipHint')) + '</span>');
     var back = locked
       ? '<span class="fc-mean">' + esc(pick(it.t)) + '</span><span class="fc-lock">👑 ' + esc(t('fcLocked')) + '</span>'
       : '<span class="fc-mean">' + esc(pick(it.t)) + '</span>' +
         '<span class="fc-ex-zh notranslate" translate="no" lang="zh-Hans">' + esc(it.ex.zh) + '</span>' +
-        '<span class="fc-ex-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.ex.pinyin) + '</span>' +
+        phonTag('span', 'fc-ex-py', it.ex.zh, it.ex.pinyin) +
         '<span class="fc-ex-mean">' + esc(pick(it.ex.t)) + '</span>' +
         '<button class="fc-tts" type="button" data-speak="' + esc(it.ex.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="' + esc(t('listen')) + '">🔊</button>';
     return '<div class="fc-card" id="vocFlash" data-fc-flip="' + esc(it.id) + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(t('fcFlipHint')) + ': ' + esc(it.zh) + '">' +
@@ -21301,7 +21325,7 @@
     var L = it.levels[lv] || it.levels[1];
     return '<div class="vb-lv-tag">' + esc(t(vbLvKey(lv))) + '</div>' +
       '<div class="vb-jp" lang="zh-Hans">' + esc(L.zh) + '</div>' +
-      '<div class="phonetic" lang="zh-Latn-pinyin">' + esc(L.pinyin) + '</div>' +
+      phonRow(L.zh, L.pinyin) +
       '<div class="meaning">' + esc(pick(L.t)) + '</div>' +
       '<div class="tip-box"><span class="tip-tag">' + esc(t('vibeTag')) + '</span><p>' + esc(pick(L.note)) + '</p></div>' +
       '<div class="actions">' +
@@ -21428,7 +21452,7 @@
       '<div class="jp-row">' +
         '<div class="jp-main">' +
           '<div class="jp-big rz-jp" lang="zh-Hans">' + esc(it.zh) + '</div>' +
-          '<div class="phonetic" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+          phonRow(it.zh, it.pinyin) +
         '</div>' +
         '<button class="speak-big" type="button" data-speak="' + esc(it.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
       '</div>' +
@@ -22213,7 +22237,7 @@
       return '<article class="card parity-card biz-card is-locked" data-biz-id="' + esc(it.id) + '" data-pro-open="business" role="button" tabindex="0" aria-label="' + esc(it.zh + ' — ' + t('bizLockAria')) + '">' +
         top +
         '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
-        '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+        phonRow(it.zh, it.pinyin, 'parity-py phonetic') +
         '<p class="parity-en" lang="en" translate="no">' + esc(it.en) + '</p>' +
         '<button class="lock-row" type="button" data-pro-open="business"><span>' + esc(t('bizLockAria')) + '</span><span class="lock-arrow" aria-hidden="true">›</span></button>' +
       '</article>';
@@ -22221,7 +22245,7 @@
     return '<article class="card parity-card biz-card" data-biz-id="' + esc(it.id) + '">' +
       top +
       '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
-      '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+      phonRow(it.zh, it.pinyin, 'parity-py phonetic') +
       '<p class="parity-en" lang="en" translate="no">' + esc(it.en) + '</p>' +
       '<div class="tip-box parity-tip"><span class="tip-tag">' + esc(t('bizTipTag')) + '</span><p lang="en" translate="no">' + esc(it.tip) + '</p></div>' +
       parityActsHTML(it.zh, 'business:' + it.id) +
@@ -22263,7 +22287,7 @@
       (unlocked ? (it.tier === 'sample' && !isPro() ? '<span class="pc-sample parity-sample">' + esc(t('pSample')) + '</span>' : '') : '<span class="pro-badge">👑 PRO</span>') +
     '</div>';
     var head = '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
-      '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>';
+      phonRow(it.zh, it.pinyin, 'parity-py phonetic');
     var surface = '<div class="hm-box hm-surface"><span class="hm-tag">' + esc(t('humSurfaceTag')) + '</span><p lang="en" translate="no">' + esc(it.literal) + '</p></div>';
     if (!unlocked) {
       return '<article class="card parity-card hum-card is-locked" data-hum-id="' + esc(it.id) + '" data-pro-open="humor" role="button" tabindex="0" aria-label="' + esc(it.zh + ' — ' + t('humLockAria')) + '">' +
@@ -22316,7 +22340,7 @@
     '</div>';
     var wrong = '<div class="lit-row lit-wrong"><span class="lit-tag">' + esc(t('litWrongTag')) + '</span>' +
       '<p class="lit-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.wrong) + '</p>' +
-      '<p class="lit-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.wrongPinyin) + '</p></div>';
+      phonRow(it.wrong, it.wrongPinyin, 'lit-py phonetic') + '</div>';
     if (!unlocked) {
       return '<article class="card parity-card lit-card is-locked" data-lit-id="' + esc(it.id) + '" data-pro-open="literal" role="button" tabindex="0" aria-label="' + esc(it.wrong + ' — ' + t('litLockAria')) + '">' +
         top + wrong +
@@ -22331,7 +22355,7 @@
       '<div class="lit-arrow" aria-hidden="true">↓</div>' +
       '<div class="lit-row lit-right"><span class="lit-tag">' + esc(t('litRightTag')) + '</span>' +
         '<p class="lit-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</p>' +
-        '<p class="lit-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+        phonRow(it.zh, it.pinyin, 'lit-py phonetic') +
         '<p class="lit-en" lang="en" translate="no">' + esc(it.en) + '</p></div>' +
       '<div class="tip-box parity-tip"><span class="tip-tag">' + esc(t('litWhyTag')) + '</span><p lang="en" translate="no">' + esc(it.why) + '</p></div>' +
       parityActsHTML(it.zh, 'literal:' + it.id) +
@@ -22379,16 +22403,16 @@
       head = '<div class="glue-pair">' +
         '<div class="glue-pair-row glue-pair-casual"><span class="glue-pair-tag">' + esc(t('glueCasualTag')) + '</span>' +
           '<b class="glue-pair-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</b>' +
-          '<span class="glue-pair-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</span></div>' +
+          phonTag('span', 'glue-pair-py phonetic', it.zh, it.pinyin) + '</div>' +
         '<div class="glue-pair-arrow" aria-hidden="true">↔</div>' +
         '<div class="glue-pair-row glue-pair-polite"><span class="glue-pair-tag">' + esc(t('gluePoliteTag')) + '</span>' +
           '<b class="glue-pair-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.polite) + '</b>' +
-          '<span class="glue-pair-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.politePinyin) + '</span></div>' +
+          phonTag('span', 'glue-pair-py phonetic', it.polite, it.politePinyin) + '</div>' +
       '</div>' +
       '<p class="parity-en">' + esc(pick(it.t)) + '</p>';
     } else {
       head = '<h3 class="parity-zh notranslate" lang="zh-Hans" translate="no">' + esc(it.zh) + '</h3>' +
-        '<p class="parity-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(it.pinyin) + '</p>' +
+        phonRow(it.zh, it.pinyin, 'parity-py phonetic') +
         '<p class="parity-en">' + esc(pick(it.t)) + '</p>';
     }
     var easy = '<div class="glue-easy' + (unlocked ? '' : ' is-blurred') + '"' + (unlocked ? '' : ' aria-hidden="true"') + '><span class="hm-tag">' + esc(t('glueEasyTag')) + '</span><p>' + esc(pick(it.easy)) + '</p></div>';
@@ -22401,7 +22425,7 @@
     var ex = it.ex || {};
     var exHtml = '<div class="glue-ex"><span class="hm-tag">' + esc(t('glueExTag')) + '</span>' +
       '<p class="glue-ex-zh notranslate" lang="zh-Hans" translate="no">' + esc(ex.zh) + '</p>' +
-      '<p class="glue-ex-py phonetic notranslate" lang="zh-Latn-pinyin" translate="no">' + esc(ex.pinyin) + '</p>' +
+      phonRow(ex.zh, ex.pinyin, 'glue-ex-py phonetic') +
       '<p class="glue-ex-t">' + esc(pick(ex.t)) + '</p></div>';
     return '<article class="card parity-card glue-card" data-glue-id="' + esc(it.id) + '">' + top + head + easy + exHtml +
       parityActsHTML(ex.zh || it.zh, 'connectors:' + it.id) +
@@ -22750,7 +22774,7 @@
           return '<div class="gs-item" data-id="' + esc(h.id) + '" data-gs-key="' + esc(h.key) + '">' +
             '<div class="gs-main">' +
               '<div class="gs-zh" lang="zh-Hans">' + esc(h.main) + '</div>' +
-              '<div class="gs-py" lang="zh-Latn-pinyin">' + esc(h.pinyin) + '</div>' +
+              phonRow(h.main, h.pinyin, 'gs-py') +
               '<div class="gs-mean">' + esc(h.meaning) + '</div>' +
             '</div>' +
             '<div class="gs-acts">' +
@@ -22949,7 +22973,7 @@
     if (!rv.active || !rv.queue.length) {
       html += '<div class="rev-start-row"><button class="btn-primary big" type="button" data-rev-start>🔁 ' + esc(t('revStart')) + '</button></div>';
       html += '<div class="rev-list">' + due.slice(0, 20).map(function (x) {
-        return '<div class="rev-row"><span class="rev-row-zh notranslate" translate="no" lang="zh-Hans">' + esc(x.zh) + '</span><span class="rev-row-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(x.py) + '</span><span class="rev-row-src">' + esc(x.src) + '</span></div>';
+        return '<div class="rev-row"><span class="rev-row-zh notranslate" translate="no" lang="zh-Hans">' + esc(x.zh) + '</span>' + phonTag('span', 'rev-row-py', x.zh, x.py) + '<span class="rev-row-src">' + esc(x.src) + '</span></div>';
       }).join('') + '</div>';
       root.innerHTML = html;
       return;
@@ -22960,7 +22984,7 @@
       '<div class="rev-meta"><span>' + esc(fmt('labQof', { i: rv.idx + 1, n: rv.queue.length })) + '</span><span>' + esc(cur.src) + '</span></div>' +
       '<article class="card rev-card" data-id="' + esc(cur.id) + '">' +
         '<div class="rev-big notranslate" translate="no" lang="zh-Hans">' + esc(cur.zh) + '</div>' +
-        '<div class="rev-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(cur.py) + '</div>' +
+        phonRow(cur.zh, cur.py, 'rev-py') +
         '<div class="actions">' +
           '<button class="act act-primary" type="button" data-speak="' + esc(cur.speak || cur.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
           '<button class="act act-soft" type="button" data-speak="' + esc(cur.speak || cur.zh) + '" data-lang="zh-CN" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
@@ -23029,7 +23053,7 @@
             return '<button class="' + cls + '" type="button" data-lab-opt="' + i + '"' + (lab.answered ? ' disabled' : '') + '>' +
               '<span class="qz-key">' + keys[i] + '</span>' +
               '<span class="qz-opt-main notranslate" translate="no" lang="zh-Hans">' + esc(o.L.zh) + '</span>' +
-              '<span class="qz-opt-sub notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(o.L.pinyin) + '</span>' +
+              phonTag('span', 'qz-opt-sub', o.L.zh, o.L.pinyin) +
               '<span class="lab-opt-t">' + esc(pick(o.L.t)) + '</span>' +
             '</button>';
           }).join('') +
@@ -23072,14 +23096,14 @@
       return '<article class="card place-card" data-id="' + esc(it.id) + '">' +
         '<div class="card-top"><span class="chip cat-chip">📍 ' + esc(pick(it.city)) + '</span><span class="chip pat-num">#' + esc(it.id.split('-').pop()) + '</span>' + srsBtnHtml('place', it.id) + '</div>' +
         '<div class="place-name notranslate" translate="no" lang="zh-Hans">' + esc(it.zh) + '</div>' +
-        '<div class="place-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+        phonRow(it.zh, it.pinyin, 'place-py') +
         '<div class="place-en">' + esc(pick(it.name)) + '</div>' +
         '<div class="meaning">' + esc(pick(it.sum)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('placesTipTag')) + '</span><p>' + esc(pick(it.tip)) + '</p></div>' +
         '<div class="place-phrase">' +
           '<div class="voc-ex-lbl">' + esc(t('placesPhraseTag')) + '</div>' +
           '<div class="pat-ex-h notranslate" translate="no" lang="zh-Hans">' + esc(it.phrase.zh) + '</div>' +
-          '<div class="pat-ex-p notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.phrase.pinyin) + '</div>' +
+          phonRow(it.phrase.zh, it.phrase.pinyin, 'pat-ex-p') +
           '<div class="voc-ex-t">' + esc(pick(it.phrase.t)) + '</div>' +
           '<div class="actions">' +
             '<button class="act act-primary" type="button" data-speak="' + esc(it.phrase.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
@@ -23109,14 +23133,14 @@
       return '<article class="card cfood-card" data-id="' + esc(it.id) + '">' +
         '<div class="card-top"><span class="chip pat-num">#' + esc(it.id.split('-').pop()) + '</span>' + spiceBar(it.spice) + srsBtnHtml('cfood', it.id) + '</div>' +
         '<div class="cfood-name notranslate" translate="no" lang="zh-Hans">' + esc(it.zh) + '</div>' +
-        '<div class="cfood-py notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.pinyin) + '</div>' +
+        phonRow(it.zh, it.pinyin, 'cfood-py') +
         '<div class="place-en">' + esc(pick(it.name)) + '</div>' +
         '<div class="meaning">' + esc(pick(it.what)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('cfoodTipTag')) + '</span><p>' + esc(pick(it.tip)) + '</p></div>' +
         '<div class="cfood-phrases">' +
           '<div class="voc-ex-lbl">' + esc(t('cfoodOrderTag')) + '</div>' +
           '<div class="pat-ex-h notranslate" translate="no" lang="zh-Hans">' + esc(it.order.zh) + '</div>' +
-          '<div class="pat-ex-p notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.order.pinyin) + '</div>' +
+          phonRow(it.order.zh, it.order.pinyin, 'pat-ex-p') +
           '<div class="voc-ex-t">' + esc(pick(it.order.t)) + '</div>' +
           '<div class="actions">' +
             '<button class="act act-primary" type="button" data-speak="' + esc(it.order.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
@@ -23125,7 +23149,7 @@
           '</div>' +
           '<div class="voc-ex-lbl cfood-check-lbl">' + esc(t('cfoodCheckTag')) + '</div>' +
           '<div class="pat-ex-h notranslate" translate="no" lang="zh-Hans">' + esc(it.check.zh) + '</div>' +
-          '<div class="pat-ex-p notranslate" translate="no" lang="zh-Latn-pinyin">' + esc(it.check.pinyin) + '</div>' +
+          phonRow(it.check.zh, it.check.pinyin, 'pat-ex-p') +
           '<div class="voc-ex-t">' + esc(pick(it.check.t)) + '</div>' +
           '<div class="actions">' +
             '<button class="act act-primary" type="button" data-speak="' + esc(it.check.zh) + '" data-lang="zh-CN" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
