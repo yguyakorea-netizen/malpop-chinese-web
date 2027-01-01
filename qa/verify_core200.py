@@ -10,7 +10,7 @@ Checks (local server by default · --live runs the same checks against https://c
   C. UI: Survival sv-food-02 Listen 1.0x / Slow 0.8x / 🔁 3× loop 1.0→0.8→1.0 · new pack6 situation cinema sv6-cinema-01
          Patterns pt-b-03 ex1/ex2 · travel pt-t-03 ex1 · daily pt-d-41 ex1 · shared-text pt-b-04 ex2 → sv-food-03.mp3
          legacy pt-b-01 ex1 → pt-b-01-ex1.mp3 · Guest Pro lock → Pro record unlocks
-  D. Preserved: search index 16,000 · Vocab 7,000 · Patterns 4,000 · Survival 3,000 · 148/105 SAMPLE
+  D. Preserved: search index 16,060 · Vocab 7,000 · Patterns 4,000 · Survival 3,000 · 148/105 SAMPLE
   E. Desktop 1280 + mobile 390/360/320: no horizontal overflow · .actions buttons never clip · console/page errors 0
 
 Usage: python3 qa/verify_core200.py [--live] [--report PATH]
@@ -22,7 +22,7 @@ ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
 os.makedirs(OUTDIR, exist_ok=True)
 LIVE = 'https://cn.malpop.com/'
-VER = 'app.js?v=20270101onvia1'
+VER = 'app.js?v=20270102biz200'
 PRO_KEY = 'malpop_zh_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
 
@@ -309,7 +309,7 @@ def main():
         check(tag + ': Patterns daily pt-d-03 ex2 Listen → audio/sample/pt-d-03-ex2.mp3',
               st8['src'].endswith('/pt-d-03-ex2.mp3') and st8['paused'] is False, st8['src'][-40:])
 
-        # Pro record → PRO cards unlock, counts still 16,000
+        # Pro record → PRO cards unlock, counts still 16,060
         pg.click('#patPills [data-pat-level="beginner"]'); pg.wait_for_timeout(300)
         pg.evaluate("(v) => { try { localStorage.setItem('malpop_zh_pro_v1', v); } catch (e) {} }", PRO_VAL)
         pg.reload(wait_until='networkidle')
@@ -325,7 +325,7 @@ def main():
         if gi != 16000:
             pg.locator('#gSearchBtn').click()
             try:
-                pg.wait_for_function('() => window.MalPopZH.gsIndex().length === 16000', timeout=15000)
+                pg.wait_for_function('() => window.MalPopZH.gsIndex().length === 16060', timeout=15000)
             except Exception:
                 pass
             gi = pg.evaluate('() => window.MalPopZH.gsIndex().length')
@@ -333,8 +333,8 @@ def main():
         cnt = pg.evaluate("""() => ({ voc: MalPopZH.vocabData().items.length, pat: MalPopZH.patternsData().items.length,
             sv: MalPopZH.survivalData().items.length, svS: MalPopZH.survivalData().items.filter(x => x.tier === 'sample').length,
             patS: MalPopZH.patternsData().items.filter(x => x.tier === 'sample').length })""")
-        check(tag + ' preserved: 16,000 items — Vocab 7,000 · Patterns 4,000 (105 SAMPLE) · Survival 3,000 (148 SAMPLE) · search 16,000',
-              gi == 16000 and cnt == {'voc': 7000, 'pat': 4000, 'sv': 3000, 'svS': 148, 'patS': 105}, [gi, cnt])
+        check(tag + ' preserved: 16,060 items — Vocab 7,000 · Patterns 4,000 (105 SAMPLE) · Survival 3,000 (148 SAMPLE) · search 16,060',
+              gi == 16060 and cnt == {'voc': 7000, 'pat': 4000, 'sv': 3000, 'svS': 148, 'patS': 105}, [gi, cnt])
 
         # Desktop layout
         dm = overflow_metrics(pg, '#patList')
