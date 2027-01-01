@@ -23740,9 +23740,9 @@
        love   · rz-01 「跟你聊天好开心。」 → local audio/sample/rz-01.mp3
        work   · sv6-office-71 「欢迎加入我们团队。」 → B2 sv6-office-71.mp3 */
   var WHY_SCENES = {
-    travel: { text: '可以便宜一点吗？', roman: 'Kěyǐ piányi yìdiǎn ma?', t: { en: 'Can you make it a little cheaper?', ko: '좀 깎아 주실 수 있어요?', es: '¿Puede hacerme un poquito de descuento?', ja: '少し安くなりませんか？', vi: 'Bớt chút nữa được không?', th: 'ลดได้อีกหน่อยไหม', fr: 'Vous pouvez baisser un peu le prix ?', de: 'Können Sie es etwas günstiger machen?', id: 'Bisa lebih murah sedikit?', pt: 'Pode fazer um pouquinho mais barato?' } },
-    love: { text: '跟你聊天好开心。', roman: 'Gēn nǐ liáotiān hǎo kāixīn.', t: { en: 'I love talking with you.', ko: '너랑 얘기하면 정말 즐거워.', es: 'Me encanta hablar contigo.', ja: 'あなたと話すとすごく楽しい。', vi: 'Nói chuyện với bạn vui lắm.', th: 'คุยกับคุณแล้วสนุกมาก', fr: "J'adore discuter avec toi.", de: 'Mit dir zu plaudern macht richtig Spaß.', id: 'Senang sekali mengobrol denganmu.', pt: 'Adoro conversar com você.' } },
-    work: { text: '欢迎加入我们团队。', roman: 'Huānyíng jiārù wǒmen tuánduì.', t: { en: 'Welcome to our team.', ko: '우리 팀에 오신 것을 환영합니다.', es: 'Bienvenido a nuestro equipo.', ja: '私たちのチームへようこそ。', vi: 'Chào mừng đến với đội ngũ của chúng tôi.', th: 'ยินดีต้อนรับสู่ทีมงานของเรา', fr: 'Bienvenue dans notre équipe.', de: 'Willkommen in unserem Team.', id: 'Selamat datang di tim kami.', pt: 'Bem-vindo à nossa equipe.' } }
+    travel: { text: '可以便宜一点吗？', roman: 'Kěyǐ piányi yìdiǎn ma?', phon: { ko: '커이 피엔이 이디엔 마?', ja: 'クーイー ピエンイー イーディエン マ？' }, t: { en: 'Can you make it a little cheaper?', ko: '좀 깎아 주실 수 있어요?', es: '¿Puede hacerme un poquito de descuento?', ja: '少し安くなりませんか？', vi: 'Bớt chút nữa được không?', th: 'ลดได้อีกหน่อยไหม', fr: 'Vous pouvez baisser un peu le prix ?', de: 'Können Sie es etwas günstiger machen?', id: 'Bisa lebih murah sedikit?', pt: 'Pode fazer um pouquinho mais barato?' } },
+    love: { text: '跟你聊天好开心。', roman: 'Gēn nǐ liáotiān hǎo kāixīn.', phon: { ko: '껀 니 랴오톈 하오 카이신.', ja: 'ゲン ニー リャオティエン ハオ カイシン。' }, t: { en: 'I love talking with you.', ko: '너랑 얘기하면 정말 즐거워.', es: 'Me encanta hablar contigo.', ja: 'あなたと話すとすごく楽しい。', vi: 'Nói chuyện với bạn vui lắm.', th: 'คุยกับคุณแล้วสนุกมาก', fr: "J'adore discuter avec toi.", de: 'Mit dir zu plaudern macht richtig Spaß.', id: 'Senang sekali mengobrol denganmu.', pt: 'Adoro conversar com você.' } },
+    work: { text: '欢迎加入我们团队。', roman: 'Huānyíng jiārù wǒmen tuánduì.', phon: { ko: '환잉 지아루 워먼 투안두이.', ja: 'ホアンイン ジアルー ウォーメン トゥアンドゥイ。' }, t: { en: 'Welcome to our team.', ko: '우리 팀에 오신 것을 환영합니다.', es: 'Bienvenido a nuestro equipo.', ja: '私たちのチームへようこそ。', vi: 'Chào mừng đến với đội ngũ của chúng tôi.', th: 'ยินดีต้อนรับสู่ทีมงานของเรา', fr: 'Bienvenue dans notre équipe.', de: 'Willkommen in unserem Team.', id: 'Selamat datang di tim kami.', pt: 'Bem-vindo à nossa equipe.' } }
   };
   var whySceneId = null;
   var whyPlayingBtn = null;
@@ -23757,13 +23757,38 @@
     try { return sampleAudioFor(sc.text); } catch (e) { return null; }
   }
 
+  /* 🈯 WHY pronunciation line — follows the UI language's own script:
+     ko UI → natural Hangul pronunciation · ja UI → natural Katakana pronunciation
+     · every other UI → the existing pinyin line. */
+  function whyPhonFor(sc) {
+    if (!sc) return '';
+    if (state.lang === 'ko') return (sc.phon && sc.phon.ko) || sc.roman || '';
+    if (state.lang === 'ja') return (sc.phon && sc.phon.ja) || sc.roman || '';
+    return sc.roman || '';
+  }
+  function whyPhonLang(sc) {
+    if (state.lang === 'ko' && sc && sc.phon && sc.phon.ko) return 'ko';
+    if (state.lang === 'ja' && sc && sc.phon && sc.phon.ja) return 'ja';
+    return 'zh-Latn-pinyin';
+  }
+  function whyPaintPhon(sc) {
+    var rom = $('#whyRoman');
+    if (!rom) return;
+    var txt = whyPhonFor(sc);
+    rom.textContent = txt;
+    rom.lang = whyPhonLang(sc);
+    rom.hidden = !txt;
+  }
+
   function whySyncLang() {
     var p1 = $('#whyPlay1x'), p08 = $('#whyPlaySlow');
     if (p1) p1.setAttribute('aria-label', t('whyPlayAria'));
     if (p08) p08.setAttribute('aria-label', t('whySlowAria'));
     if (!whySceneId) return;
+    var sc = whyScene(whySceneId);
     var mean = $('#whyMeaning');
-    if (mean) mean.textContent = whyMeaningFor(whyScene(whySceneId));
+    if (mean) mean.textContent = whyMeaningFor(sc);
+    whyPaintPhon(sc);
   }
 
   function whyPaint() {
@@ -23788,9 +23813,9 @@
     if (!sc) return;
     whySceneId = sceneId;
     whyErred = false;
-    var card = $('#whyCard'), el = $('#whyTarget'), rom = $('#whyRoman'), mean = $('#whyMeaning');
+    var card = $('#whyCard'), el = $('#whyTarget'), mean = $('#whyMeaning');
     if (el) el.textContent = sc.text;
-    if (rom) rom.textContent = sc.roman;
+    whyPaintPhon(sc);
     if (mean) mean.textContent = whyMeaningFor(sc);
     if (card) card.hidden = false;
     $$('.why-chip').forEach(function (b) {
@@ -23929,6 +23954,7 @@
     speak: speak,
     speakLoop3: speakLoop3,
     whyScenes: WHY_SCENES,
+    whyPhonFor: whyPhonFor,
     whySelect: whySelect,
     whyPlay: whyPlay,
     stopLoop: stopLoop,
