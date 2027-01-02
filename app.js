@@ -19832,6 +19832,7 @@
     if (mp3.el) { try { mp3.el.onended = null; mp3.el.onerror = null; mp3.el.pause(); } catch (e) {} }
   }
   function playMp3(url, rate, onEnd, onFail) {
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     var el = mp3El();
     if (!el || !url) return false;
     if (typeof whyStop === 'function') whyStop();
@@ -19944,6 +19945,7 @@
     return speakTts(text, rate, lang);
   }
   function speakTts(text, rate, lang) {
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     rate = rate || 1;
     lang = lang || 'zh-CN';
     if (typeof whyStop === 'function') whyStop();
@@ -22479,6 +22481,7 @@
     return hfSpeakTts(text, rate, lang, onEnd);
   }
   function hfSpeakTts(text, rate, lang, onEnd) {
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     var done = false;
     function fin() { if (done) return; done = true; onEnd(); }
     try {
@@ -23854,6 +23857,7 @@
     var sc = whyScene(whySceneId);
     var a = whyAudioEl();
     if (!sc || !a) return;
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     var src = whySrcFor(sc);
     if (!src) { whyPlayFailed(); return; }
     whyErred = false;
@@ -24049,6 +24053,7 @@
   function tabooPlay(id, rate) {
     var it = tabooItem(id), a = tabooAudioEl();
     if (!it || !a) return;
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     rate = rate < 1 ? 0.8 : 1.0;
     var src = TB.audioBase + it.audio;
     try { stopMp3(); stopLoop(true); if (typeof whyStop === 'function') whyStop(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
@@ -24230,6 +24235,17 @@
     survivalData: survival, textbookData: textbookData,
     bmHas: bmHas, toggleBookmark: toggleBookmark, readBookmarks: readBookmarks,
     hfState: hf, hfStart: hfStart, hfPlay: hfPlay, hfClose: hfClose, hfPrev: hfPrev, hfNext: hfNext, hfCycleSpeed: hfCycleSpeed,
+    /* 🚇 Commute 10 (commute.js) hooks */
+    _toast: showToast,
+    _phon: nativePhon,
+    _clip: sampleAudioFor,
+    _stopMedia: function () {
+      try { stopMp3(); } catch (e) {}
+      try { stopLoop(true); } catch (e) {}
+      try { stopTabooAudio(); } catch (e) {}
+      try { whyStop(); } catch (e) {}
+      try { hfClose(); } catch (e) {}
+    },
     micStart: micStart, micStop: micStop, micSupported: micSupported, MIC_LOCALE: MIC_LOCALE,
     KLOOK_URL: KLOOK_URL,
     /* v2.0 · 3-Min Course */

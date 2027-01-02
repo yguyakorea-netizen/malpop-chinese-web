@@ -81,6 +81,7 @@
 <link rel="stylesheet" href="taboos.css?v=20270102a">
 <link rel="stylesheet" href="scroll-ux.css?v=20270102scroll1">
 <link rel="stylesheet" href="lang-picker.css?v=20270102lp1">
+<link rel="stylesheet" href="commute.css?v=20270102cm1">
 <style>@media (min-width:900px){#stampMount.pst-inset{margin-left:28px;margin-right:28px}}</style>
 <style id="rizzQuickCss">
   .rizz-quick { margin: 8px 16px 0; display: flex; justify-content: center; }
@@ -281,6 +282,9 @@
     <p class="tone-legend" id="toneLegend" hidden></p>
     <p class="hero-trust" id="heroTrust" data-i18n="heroTrust">16,060 items · 16,630 native AI MP3 · by ONVIA</p>
   </section>
+
+  <!-- 🚇 Commute 10 — 10-minute commute audio · offline pack · story card (commute.js · ₩0 server cost) -->
+  <div class="cm-entry" id="cmEntryMount"></div>
 
   <!-- 💘 Rizz quick-jump chip → Vibe tab · Rizz mode (10 UI languages · data-i18n="rizzChip") -->
   <div class="rizz-quick" id="rizzQuick">
@@ -812,7 +816,7 @@
 <script src="data-cfood.js"></script>
 <script src="malpop-phonetic.min.js?v=20270102v13" defer></script>
 <script src="lang-picker.js?v=20270102lp1"></script>
-<script src="app.js?v=20270102arrow13"></script>
+<script src="app.js?v=20270102commute1"></script>
 <script src="tab-polish.js?v=20261231ux" defer></script>
 <script src="scroll-tabs.js?v=20261231a" defer></script>
 <script src="scroll-ux.js?v=20270102scroll1" defer></script>
@@ -849,5 +853,7 @@ window.MALPOP_STAMP_CFG = {
 </script>
 <script src="stamp.js?v=20270101onvia1" defer></script>
 <script src="hermes.js?v=20270102l10n1"></script>
+<!-- 🚇 Commute 10 — 10-minute audio playlist · offline pack (Cache API) · 1080×1920 story card -->
+<script src="commute.js?v=20270102cm1" defer></script>
 </body>
 </html>
