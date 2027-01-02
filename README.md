@@ -1,5 +1,7 @@
 # MalPop Chinese v2.5 — web app (cn.malpop.com)
 
+> **B2 batch 19 (2027-01-02) — 🎙️ P0 패턴 예문 누락 백필 Wave 2: +93 클립 → B2 16,723** (16,630 → 16,723 · sample-tier 패턴 48개 · `pt-b-105` 「这个怎么样？」 … `pt-d-214-ex2` 「幸好赶上了最后一班车。」 · zh-CN-XiaoxiaoNeural · ETag==MD5 93/93 · ASR 93/93 ≥ 0.80 · site spoken 17,086 = 363 local + 16,723 B2 · `app.js?v=20270102pat366`)
+
 Standalone, mobile-first Mandarin Chinese learning web app built by ONVIA Co., Ltd. (MalPop) for **10 learner UI languages** (en · ko · ja · es · vi · th · fr · de · id · pt).
 Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. The folder can be served as static files from GitHub Pages (`cn.malpop.com`, see `CNAME`) or wrapped in Capacitor for Android (`capacitor.config.json`, `package.json`).
 
