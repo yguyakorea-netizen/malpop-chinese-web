@@ -82,6 +82,7 @@
 <link rel="stylesheet" href="scroll-ux.css?v=20270102scroll1">
 <link rel="stylesheet" href="lang-picker.css?v=20270102lp1">
 <link rel="stylesheet" href="commute.css?v=20270102cm1">
+<link rel="stylesheet" href="sit-accordion.css?v=20270102acc1">
 <style>@media (min-width:900px){#stampMount.pst-inset{margin-left:28px;margin-right:28px}}</style>
 <style id="rizzQuickCss">
   .rizz-quick { margin: 8px 16px 0; display: flex; justify-content: center; }
@@ -501,21 +502,17 @@
         <div class="klook-txt"><b data-i18n="klookBannerTitle">🎟️ Travel tickets &amp; tours · Klook</b><small data-i18n="klookBannerSub">Airport trains, attraction tickets and day tours — book ahead on Klook.</small></div>
         <a class="klook-cta" id="klookSurvival" href="https://saleinfo.co.kr/rO5HgH" target="_blank" rel="noopener noreferrer sponsored" data-affiliate="klook"><span data-i18n="klookBannerBtn">Book on Klook ↗</span></a>
       </div>
-      <div class="search-wrap">
-        <span class="search-ico" aria-hidden="true">🔍</span>
-        <input id="survSearch" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" data-i18n-ph="survSearch" placeholder="Search Chinese, pinyin or English…" aria-label="Search phrases">
-        <button id="survSearchClear" class="search-clear" type="button" hidden data-i18n-aria="survClear" aria-label="Clear search">✕</button>
+      <!-- 🔍 Survival v3.0 (2027-01-02) — top search box + 1-line category accordion (sit-accordion.css · sit-accordion.js) -->
+      <div class="sit-search" role="search" aria-label="Search situations and phrases">
+        <div class="sit-search-box">
+          <svg class="sit-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20.5 20.5"/></svg>
+          <input id="sitSearchInput" class="sit-search-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search Chinese, pinyin or English…" data-i18n-ph="survSearch" data-i18n-aria="survSearch" aria-label="Search situations and phrases">
+          <button type="button" class="sit-search-clear" id="sitSearchClear" aria-label="Clear search" data-i18n-aria="survClear" hidden>×</button>
+        </div>
       </div>
-      <div class="pills" id="survPills" aria-label="Category filter"></div>
-      <div class="cat-banner" id="survBanner"></div>
-      <div class="list-meta">
-        <span class="count" id="survCount">3,000 phrases</span>
-        <span id="survHint" data-i18n="metaHint"></span>
-        <button class="hf-start" type="button" data-hf-start="survival" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
-      </div>
-      <div class="card-list" id="survList"></div>
-      <div class="more-row"><button class="more-btn" type="button" id="survMore" hidden></button></div>
-      <div class="empty" id="survEmpty" hidden></div>
+      <div id="sitAccordion" class="sit-acc" role="region" aria-label="Situation categories"></div>
+      <div id="sitSearchPanel" class="sit-search-res" hidden></div>
+      <div class="sit-hf"><button class="hf-start" type="button" data-hf-start="survival" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button></div>
       <p class="kit-affiliate" id="survAffiliate" data-i18n="kitAffiliate">Affiliate link: we may earn a small commission at no extra cost to you.</p>
     </section>
 
@@ -855,5 +852,6 @@ window.MALPOP_STAMP_CFG = {
 <script src="hermes.js?v=20270102l10n1"></script>
 <!-- 🚇 Commute 10 — 10-minute audio playlist · offline pack (Cache API) · 1080×1920 story card -->
 <script src="commute.js?v=20270102cm1" defer></script>
+<script src="sit-accordion.js?v=20270102acc1" defer></script>
 </body>
 </html>

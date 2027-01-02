@@ -21544,7 +21544,7 @@
     var on = !!state.saved[it.id];
     return '<article class="card surv-card' + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
       '<div class="card-top">' +
-        '<span class="chip cat-chip">' + esc(c ? c.icon + ' ' + pick(c.name) : '') + '</span>' +
+        '<span class="chip cat-chip">' + esc(c ? c.icon + ' ' + ((window.MalPopSitAcc && window.MalPopSitAcc.catName) ? window.MalPopSitAcc.catName(c) : pick(c.name)) : '') + '</span>' +
         (it.tier === 'sample'
           ? '<span class="sample-badge">' + esc(t('sample')) + '</span>'
           : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
@@ -21569,35 +21569,11 @@
     '</article>';
   }
 
+  /* 🧳 2027-01-02 v3.0 — Survival renders through sit-accordion.js (top search box + 1-line category
+     accordion · collapsed by default). Kept as one delegate so setPro / setLang / lazy-pack callbacks
+     and ⭐ star toggles all refresh the accordion; the classic pills/list renderer is retired. */
   function renderSurv() {
-    if (!$('#survList')) return;
-    renderSurvPills();
-    renderSurvBanner();
-    var list = survFiltered();
-    var box = $('#survList');
-    var empty = $('#survEmpty');
-    var more = $('#survMore');
-    var count = $('#survCount');
-    var hint = $('#survHint');
-    var all = survival().items;
-    var sCount = all.filter(function (x) { return x.tier === 'sample'; }).length;
-    if (hint) hint.textContent = fmt('metaHint', { s: sCount, p: all.length - sCount });
-    if (count) count.textContent = list.length === 1 ? t('survCountOne') : fmt('survCount', { n: list.length });
-    var inp = $('#survSearch');
-    if (inp && inp.value !== state.survQuery) inp.value = state.survQuery;
-    var clr = $('#survSearchClear');
-    if (clr) clr.hidden = !state.survQuery;
-    var show = list.slice(0, state.survPage * PAGE);
-    box.innerHTML = show.map(survCard).join('');
-    if (!list.length) {
-      empty.hidden = false;
-      empty.textContent = state.survCat === 'saved' && !state.survQuery.trim() ? t('survEmptySaved') : t('survEmptySearch');
-    } else { empty.hidden = true; }
-    if (more) {
-      var left = list.length - show.length;
-      if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); }
-      else more.hidden = true;
-    }
+    if (window.MalPopSitAcc && typeof window.MalPopSitAcc.render === 'function') window.MalPopSitAcc.render();
   }
 
   /* ═══════════════ DIALECTS / REGIONAL ═══════════════ */
@@ -23807,7 +23783,7 @@
     if (key === 'rizz') state.vibeMode = 'rizz';
     if (key === 'place' ) state.vibeMode = 'slider';
     if (key === 'vocab') { state.vocCat = 'all'; state.vocQuery = ''; state.vocPage = 1; vocFlashIdx = 0; vocFlashOrder = null; }
-    else if (key === 'survival') { state.survCat = 'all'; state.survQuery = ''; state.survPage = 1; }
+    else if (key === 'survival') { state.survCat = 'all'; state.survQuery = ''; state.survPage = 1; if (window.MalPopSitAcc && window.MalPopSitAcc.reset) window.MalPopSitAcc.reset(); }
     else if (key === 'patterns') { state.patLevel = 'all'; state.patQuery = ''; }
     else if (key === 'dialects') { state.dialRegion = 'all'; state.dialOpen = null; }
     else if (key === 'vibe' || key === 'rizz') { state.vibeCat = 'all'; state.vibePage = 1; state.rizzGroup = 'all'; state.rizzPage = 1; }
@@ -25243,7 +25219,7 @@
     setVocMode: setVocMode, flipVocFlash: flipVocFlash, vocFlashSwipe: vocFlashSwipe, stepVocFlash: stepVocFlash,
     toggleVocFlashShuffle: toggleVocFlashShuffle, toggleVocFlashAuto: toggleVocFlashAuto, renderVocFlash: renderVocFlash,
     vocFlashItems: vocFlashItems, vocFlashState: function () { return { idx: vocFlashIdx, flip: vocFlipped, shuffle: vocFlashShuffle, auto: vocFlashAuto }; },
-    survivalData: survival, textbookData: textbookData,
+    survivalData: survival, survival: survival, _survCard: survCard, _savedCount: savedCount, textbookData: textbookData,
     bmHas: bmHas, toggleBookmark: toggleBookmark, readBookmarks: readBookmarks,
     hfState: hf, hfStart: hfStart, hfPlay: hfPlay, hfClose: hfClose, hfPrev: hfPrev, hfNext: hfNext, hfCycleSpeed: hfCycleSpeed,
     /* 🚇 Commute 10 (commute.js) hooks */
