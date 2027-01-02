@@ -20321,6 +20321,20 @@
   function phonRow(text, hint, cls) {
     return phonTag('div', cls || 'phonetic', text, hint);
   }
+  /* 🔤 v1.2 tone legend — cn 4성조(¹높게 ²올림 ³내렸다올림 ⁴내림) · vi 6성조(²내림 ³올림 ⁴꺾임 ⁵끊어올림 ⁶무겁게)
+     ko/ja UI에서만 1줄 노출, 그 외 UI는 숨김 (엔진 toneLegend). */
+  function toneLegendSync() {
+    var el = $('#toneLegend');
+    if (!el) return;
+    var txt = '';
+    try {
+      if (window.MalPopPhonetic && window.MalPopPhonetic.toneLegend) txt = window.MalPopPhonetic.toneLegend(SITE_LANG, state.lang) || '';
+    } catch (e) { txt = ''; }
+    if (txt && state.lang === 'ko') txt = '성조 ' + txt;
+    else if (txt && state.lang === 'ja') txt = '声調 ' + txt;
+    el.textContent = txt;
+    el.hidden = !txt;
+  }
   function setLang(l) {
     if (LANGS.indexOf(l) === -1) l = 'en';
     state.lang = l;
@@ -20332,6 +20346,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     applyStaticI18n();
+    toneLegendSync();
     if (typeof whySyncLang === 'function') whySyncLang();
     updateReviewBadge();
     updateStreak();
@@ -23772,9 +23787,9 @@
        love   · rz-01 「跟你聊天好开心。」 → local audio/sample/rz-01.mp3
        work   · sv6-office-71 「欢迎加入我们团队。」 → B2 sv6-office-71.mp3 */
   var WHY_SCENES = {
-    travel: { text: '可以便宜一点吗？', roman: 'Kěyǐ piányi yìdiǎn ma?', phon: { ko: '커이 피엔이 이디엔 마?', ja: 'クーイー ピエンイー イーディエン マ？' }, t: { en: 'Can you make it a little cheaper?', ko: '좀 깎아 주실 수 있어요?', es: '¿Puede hacerme un poquito de descuento?', ja: '少し安くなりませんか？', vi: 'Bớt chút nữa được không?', th: 'ลดได้อีกหน่อยไหม', fr: 'Vous pouvez baisser un peu le prix ?', de: 'Können Sie es etwas günstiger machen?', id: 'Bisa lebih murah sedikit?', pt: 'Pode fazer um pouquinho mais barato?' } },
-    love: { text: '跟你聊天好开心。', roman: 'Gēn nǐ liáotiān hǎo kāixīn.', phon: { ko: '껀 니 랴오톈 하오 카이신.', ja: 'ゲン ニー リャオティエン ハオ カイシン。' }, t: { en: 'I love talking with you.', ko: '너랑 얘기하면 정말 즐거워.', es: 'Me encanta hablar contigo.', ja: 'あなたと話すとすごく楽しい。', vi: 'Nói chuyện với bạn vui lắm.', th: 'คุยกับคุณแล้วสนุกมาก', fr: "J'adore discuter avec toi.", de: 'Mit dir zu plaudern macht richtig Spaß.', id: 'Senang sekali mengobrol denganmu.', pt: 'Adoro conversar com você.' } },
-    work: { text: '欢迎加入我们团队。', roman: 'Huānyíng jiārù wǒmen tuánduì.', phon: { ko: '환잉 지아루 워먼 투안두이.', ja: 'ホアンイン ジアルー ウォーメン トゥアンドゥイ。' }, t: { en: 'Welcome to our team.', ko: '우리 팀에 오신 것을 환영합니다.', es: 'Bienvenido a nuestro equipo.', ja: '私たちのチームへようこそ。', vi: 'Chào mừng đến với đội ngũ của chúng tôi.', th: 'ยินดีต้อนรับสู่ทีมงานของเรา', fr: 'Bienvenue dans notre équipe.', de: 'Willkommen in unserem Team.', id: 'Selamat datang di tim kami.', pt: 'Bem-vindo à nossa equipe.' } }
+    travel: { text: '可以便宜一点吗？', roman: 'Kěyǐ piányi yìdiǎn ma?', phon: { ko: '커³이³ 피엔²이 이⁴디엔³ 마?', ja: 'クー³イー³ ピエン²イー イー⁴ディエン³ マ？' }, t: { en: 'Can you make it a little cheaper?', ko: '좀 깎아 주실 수 있어요?', es: '¿Puede hacerme un poquito de descuento?', ja: '少し安くなりませんか？', vi: 'Bớt chút nữa được không?', th: 'ลดได้อีกหน่อยไหม', fr: 'Vous pouvez baisser un peu le prix ?', de: 'Können Sie es etwas günstiger machen?', id: 'Bisa lebih murah sedikit?', pt: 'Pode fazer um pouquinho mais barato?' } },
+    love: { text: '跟你聊天好开心。', roman: 'Gēn nǐ liáotiān hǎo kāixīn.', phon: { ko: '껀¹ 니³ 랴오²톈¹ 하오³ 카이¹신¹.', ja: 'ゲン¹ ニー³ リャオ²ティエン¹ ハオ³ カイ¹シン¹。' }, t: { en: 'I love talking with you.', ko: '너랑 얘기하면 정말 즐거워.', es: 'Me encanta hablar contigo.', ja: 'あなたと話すとすごく楽しい。', vi: 'Nói chuyện với bạn vui lắm.', th: 'คุยกับคุณแล้วสนุกมาก', fr: "J'adore discuter avec toi.", de: 'Mit dir zu plaudern macht richtig Spaß.', id: 'Senang sekali mengobrol denganmu.', pt: 'Adoro conversar com você.' } },
+    work: { text: '欢迎加入我们团队。', roman: 'Huānyíng jiārù wǒmen tuánduì.', phon: { ko: '환¹잉² 지아¹루⁴ 워³먼 투안²두이⁴.', ja: 'ホアン¹イン² ジア¹루⁴ ウォー³メン トゥアン²ドゥイ⁴。' }, t: { en: 'Welcome to our team.', ko: '우리 팀에 오신 것을 환영합니다.', es: 'Bienvenido a nuestro equipo.', ja: '私たちのチームへようこそ。', vi: 'Chào mừng đến với đội ngũ của chúng tôi.', th: 'ยินดีต้อนรับสู่ทีมงานของเรา', fr: 'Bienvenue dans notre équipe.', de: 'Willkommen in unserem Team.', id: 'Selamat datang di tim kami.', pt: 'Bem-vindo à nossa equipe.' } }
   };
   var whySceneId = null;
   var whyPlayingBtn = null;
@@ -24133,6 +24148,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     applyStaticI18n();
+    toneLegendSync();
     initWhy();
     updateStreak();
     updateProPill();
