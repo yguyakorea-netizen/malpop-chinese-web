@@ -23263,6 +23263,20 @@
       return;
     }
 
+    // 🔒 PRO locked card (vocab · survival · textbook · patterns · vibe · rizz): its 듣기 1.0x / 느리게 0.8x / 🔊 / 3× loop / 복습 buttons open the Pro sheet — never play speech or show the browser TTS toast
+    var lkCard = tgt.closest('.card.is-locked');
+    if (lkCard && tgt.closest('[data-speak], [data-loop3], [data-srs-add]')) {
+      var lkReason = lkCard.classList.contains('voc-card') ? 'vocab'
+        : lkCard.classList.contains('surv-card') ? 'survival'
+        : lkCard.classList.contains('tb-card') ? 'textbook'
+        : lkCard.classList.contains('pat-card') ? 'patterns'
+        : lkCard.classList.contains('vb-card') ? 'vibe'
+        : lkCard.classList.contains('rz-card') ? 'rizz'
+        : (lkCard.getAttribute('data-pro-open') || 'generic');
+      openPro(lkReason);
+      return;
+    }
+
     // 🔁 3x loop buttons (Survival · Pattern · Rizz)
     var lb3 = tgt.closest('[data-loop3]');
     if (lb3) { speakLoop3(lb3.getAttribute('data-loop3'), lb3); return; }
