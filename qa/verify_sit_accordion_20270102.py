@@ -388,6 +388,11 @@ def run_playwright(base):
         check('pw.m.open.chips', len(o['chips']) == 5 and o['chipOn'] == o['chips'][0], o['chips'])
         check('pw.m.open.more', o['more'] != '' and re.search(r'\d', o['more']) is not None, o['more'])
         check('pw.m.open.no_overflow_x', o['overflowX'] == 0, o['overflowX'])
+        pg.evaluate("""() => { const it = document.querySelector('#sitAccordion .sit-item.open'); if (!it) return;
+          const bar = document.querySelector('.tabs-wrap'); let bt = 0;
+          if (bar) { const cs = getComputedStyle(bar); if ((cs.position === 'sticky' || cs.position === 'fixed') && !bar.classList.contains('is-hidden')) { const r = bar.getBoundingClientRect(); if (r.top <= 0) bt = Math.max(0, r.bottom); } }
+          window.scrollTo(0, Math.max(0, it.getBoundingClientRect().top + scrollY - bt - 8)); }""")
+        pg.wait_for_timeout(500)
         pg.screenshot(path=os.path.join(SHOTS, 'open_m390.png'))
 
         # 하위 상황 칩 전환
