@@ -1,6 +1,6 @@
 # MalPop Chinese v2.5 — web app (cn.malpop.com)
 
-> **B2 batch 20 (2027-01-02) — 🎙️ P0 맛보기(SAMPLE) 누락 Wave 4: +913 클립(915값) → B2 17,636** (16,723 → 17,636 · 감사 SAMPLE 결손 1,008값 중 패턴 예문 백필 93값 후 잔여 915값 = 913클립 · 같은 문장 2건 「啥」·「地铁」 한 클립 공유 · Business 20 · Connectors(word) 11 · Dialects 32 · Humor 27 · Literal 18 · Rizz 5 · Survival_Packs 30 · Textbook 27 · Vibe 18 · Vocab 727 · zh-CN-XiaoxiaoNeural · ETag==MD5 913/913 · ASR 2,149클립 전수 게이트: 2,052 ≥ 0.80 + 문맥 프롬프트 48 + 카나 읽기 교체 8 · 잔여 49건 ASR 오청취·숫자 표기 판정(내용 불일치 0) · `app.js?v=20270102p0sample4`)
+> **B2 batch 20 (2027-01-02) — 🎙️ P0 맛보기(SAMPLE) 누락 Wave 4: +913 클립(915값) → B2 17,636** (16,723 → 17,636 · 감사 SAMPLE 결손 1,008값 중 패턴 예문 백필 93값 후 잔여 915값 = 913클립 · 같은 문장 2건 「啥」·「地铁」 한 클립 공유 · Business 20 · Connectors(word) 11 · Dialects 32 · Humor 27 · Literal 18 · Rizz 5 · Survival_Packs 30 · Textbook 27 · Vibe 18 · Vocab 727 · zh-CN-XiaoxiaoNeural · ETag==MD5 913/913 · ASR 913클립 전수: 게이트 ≥0.80 877 + 문맥 프롬프트 17 → 894(97.9%) · 잔여 19건 ASR 오청취·방언·숫자 표기 판정(내용 불일치 0) · `app.js?v=20270102p0sample4`)
 
 > **B2 batch 19 (2027-01-02) — 🎙️ P0 패턴 예문 누락 백필 Wave 2: +93 클립 → B2 16,723** (16,630 → 16,723 · sample-tier 패턴 48개 · `pt-b-105` 「这个怎么样？」 … `pt-d-214-ex2` 「幸好赶上了最后一班车。」 · zh-CN-XiaoxiaoNeural · ETag==MD5 93/93 · ASR 93/93 ≥ 0.80 · site spoken 17,086 = 363 local + 16,723 B2 · `app.js?v=20270102pat366`)
 
